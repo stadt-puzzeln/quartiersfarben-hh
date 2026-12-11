@@ -21,17 +21,24 @@ Data: Hamburg Urban Data Platform, OGC API Features at `https://api.hamburg.de/d
 | Production build | `npm run build` → `build/` |
 | Fetch land-use data | `uv run etl.py` → `landuse.geojson` (ALKIS `NutzungFlurstueck`, ~330k parcels) |
 | Build vector tiles | `scripts/build_tiles.sh` → `static/tiles/{z}/{x}/{y}.pbf` (GDAL `ogr2ogr`, layer `landuse-data`) |
+| Export smoke test | `npm run build`, `node_modules/.bin/vite preview --port 5199 --strictPort &`, then `uv run scripts/export_smoke.py` → `export-check/` |
+| PDF fonts (TTF) | `uv run scripts/extract_pdf_fonts.py` → `src/assets/fonts/*.ttf` (from the embedded web-font CSS) |
 
 `landuse.geojson` and `static/tiles/` are gitignored; CI (`.github/workflows/build-tiles.yml`)
 rebuilds and commits the tiles daily.
 
 ## Where things are
 
-- `src/lib/settings.js`: app config (bounds, center, radius options, postcard size, category order)
+- `src/lib/settings.js`: app config (bounds, center, radius options, postcard size + `printExport`, category order)
+- `src/lib/postcardFormat.js`: postcard geometry derived from the size in settings (viewBoxes, units per mm, `@page` size)
 - `src/lib/colors.json`: land-use classes → categories → colours
 - `src/components/map/Map.svelte`: map, analysis circle, live land-use analysis
 - `src/components/postcard/`: front (d3 treemap + mini-map) and back (map disk, legend, QR)
-- `src/lib/postcardExport.js`, `src/components/PrintAndDownload.svelte`: download + print
+- `src/lib/postcardExport.js`: one export pipeline (side SVG → frame with bleed/crop marks → SVG/PNG/PDF) + kiosk print
+- `src/components/PrintAndDownload.svelte`: download options (format, sides, print-shop options) / kiosk print button
+- `src/lib/postcardMapDisk.js`: map disk on the back (raster snapshot; print resolution on export)
+- `src/lib/geo/analysisUrlHash.js`: permalink hash `#zoom/lat/lng&r=…&t=…&c=1&lang=…`
+- `docs/kiosk.md`: kiosk machine setup (printer paper, Firefox/Chromium silent printing)
 - `src/lib/geo/hamburgGeocode.js`: address search (Zentraler AdressService, `gages_vereinfacht`)
 
 ## Gotchas
@@ -46,13 +53,27 @@ rebuilds and commits the tiles daily.
   Rewind GeoJSON before passing it to d3 projections, otherwise `fitSize` fits the whole globe.
 - **UDP API:** never send `?properties=` to `alkis_vereinfacht`; it drops the geometry.
 - After changing `etl.py` classification, rebuild the tiles (`uv run etl.py && scripts/build_tiles.sh`).
+- **Postcard size lives only in `settings.js`.** Components and exports read it via `postcardFormat.js`
+  (both sides share one unit scale, 444 units across the short side). Don't hardcode mm or viewBoxes.
+- **No `<foreignObject>` on the postcards:** svg2pdf can't render it and it breaks PNG rasterising.
+  Use `<text>` + `wrapText()` (`src/lib/svgTextWrap.js`).
+- **Svelte copies a nested `<style>` verbatim** (`{@html …}` inside it stays literal text), and the
+  preprocessor parses any `<style>…</style>` it finds, even inside comments. Inject SVG font CSS from JS.
+- **svg2pdf ignores a nested SVG's own `<style>`** (for `<image href="*.svg">`). Use presentation
+  attributes in SVGs that end up on the card (see `static/stadtpuzzeln-logo-horizontal.svg`).
+- **CSS has no `A6` page keyword.** Chromium drops `@page { size: A6 }` and prints on the default paper;
+  use millimetres.
 
 ## Verifying changes
 
 - `npm run build` must pass.
+- Exports: run `scripts/export_smoke.py` against `vite preview` (restart the preview after every build,
+  it keeps serving the old HTML). It checks PDF page sizes and fonts, PNG size and dpi, SVG
+  attributes and the kiosk print page size, and renders the PDFs to PNG for a visual check.
 - Headless Chromium can screenshot the sidebar and the overlays, but **not the MapLibre canvas**
-  (it never goes idle). Check map logic via tiles, node scripts or console logs instead.
-- `npm install` fails inside the Zed-embedded shell (`EALLOWSCRIPTS`); use a normal terminal.
+  (it never goes idle). Check map logic via tiles, node scripts or console logs instead. Playwright
+  with SwiftShader does render the map though, so the exported back side's map disk can be inspected.
+- `npm install` fails with Zed's bundled npm (`EALLOWSCRIPTS`); the nvm node/npm on `PATH` works.
 
 ## Working agreements
 

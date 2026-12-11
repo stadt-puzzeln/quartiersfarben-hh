@@ -111,21 +111,37 @@ Land-use analysis uses a **circle** around the map focal point only. Configurati
 
 If you use **your own** land-use tiles (see Data Processing Pipeline above for how this project builds them): vector tiles must expose a property whose name is set in `settings.js` as `landuseFieldname` (here: `"nutzung"`). Values in that property are mapped to diagram categories via `colors.json` → `landuseMapping`; category labels and palette come from `categories` and `palettes` in the same file. The app expects the tile layer name used in your map style (here: `landuse-data`, see `scripts/build_tiles.sh`).
 
+## Downloads and printing
+
+The sidebar offers the postcard as **PDF** (vector, front and back as pages 1 and 2),
+**PNG** (300 dpi; A6 = 1240 × 1748 px) or **SVG**, for the front, the back or both. For print
+shops there are two options: **bleed** (3 mm per side) and **crop marks**. All sizes derive from
+`postcardWidth`/`postcardHeight` and `printExport` in [`src/lib/settings.js`](src/lib/settings.js)
+(geometry in [`src/lib/postcardFormat.js`](src/lib/postcardFormat.js), pipeline in
+[`src/lib/postcardExport.js`](src/lib/postcardExport.js)).
+
+The PDF embeds TTF versions of the postcard fonts (`src/assets/fonts/`, generated with
+`uv run scripts/extract_pdf_fonts.py`). Colours are RGB; print shops convert them to CMYK.
+
+**Permalinks:** the URL hash stores everything needed to reproduce a card, e.g.
+`#16/53.5511/9.9937&r=500&t=Mein%20Kiez&c=1&lang=en` (zoom/lat/lng, radius, front text,
+coordinates on/off, language; defaults are left out).
+
 ## Kiosk mode
 
-For use in public settings, Quartierfarben can be run in "kiosk mode", which offers a single print button instead of download buttons for the postcard images. Only printing the postcard front (the treemap visualizaton) is supported in kiosk mode -- it is assumed that postcards pre-printed with the back side are provided on site.
+For use in public settings, the app can run in "kiosk mode": a single print button instead of
+the download options. Kiosk mode prints the postcard front only, at exactly 105 × 148 mm. It
+assumes blank cards, or cards with a pre-printed back side, are in the printer.
 
-To activate kiosk mode in the app, append the `?kiosk` url parameter *before* the `#` sign in the url, for example:
+Append `?kiosk` *before* the `#` sign in the URL:
 
 ```
 quartiersfarben.stadtpuzzeln.de/?kiosk#13/53.5511/9.9937
 ```
 
-You can start most browsers in kiosk mode, which causes the app to be displayed in full screen, disables any user interface elements, and supports printing without showing a dialog. E.g. for Firefox, the command to launch the app in kiosk mode would be:
-
-```
-"C:\Program Files\Mozilla Firefox\firefox.exe" -kiosk -private-window https://quartiersfarben.stadtpuzzeln.de/?kiosk
-```
+Browsers in kiosk mode print without a dialog, but they print on the **printer's default
+paper**. Set the printer to A6 and follow the setup in [`docs/kiosk.md`](docs/kiosk.md)
+(Firefox and Chromium-based browsers).
 
 ## Contributing
 

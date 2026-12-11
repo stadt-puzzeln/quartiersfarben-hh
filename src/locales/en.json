@@ -46,9 +46,28 @@
     "postcardPlaceholder": "Text on the front"
   },
   "buttons": {
-    "downloadFront": "Download",
-    "downloadBack": "Download backside",
+    "download": "Download",
+    "downloading": "Creating …",
     "printFront": "Print"
+  },
+  "export": {
+    "title": "Download postcard",
+    "formatLabel": "Format",
+    "formatHints": {
+      "pdf": "PDF: print-ready, front and back in one file",
+      "png": "PNG: image at {dpi} dpi",
+      "svg": "SVG: vector graphic for further editing"
+    },
+    "sidesLabel": "Sides",
+    "sides": {
+      "both": "Both",
+      "front": "Front",
+      "back": "Back"
+    },
+    "printShopLabel": "For a print shop",
+    "bleed": "{mm} mm bleed",
+    "cropMarks": "Crop marks",
+    "error": "The export didn't work. Please try again."
   },
   "postcard": {
     "front": {

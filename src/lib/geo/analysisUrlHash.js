@@ -1,23 +1,65 @@
 import { getViewportCenterLngLat } from "./viewportAnalysisCenter.js";
+import {
+  analysisRadiusInMeters,
+  analysisRadiusOptions,
+  defaultLanguage,
+} from "$lib/settings.js";
+
+// Permalink: everything needed to reproduce a card lives in the URL hash.
+//
+//   #zoom/lat/lng&r=500&t=Mein%20Kiez&c=1&lang=en
+//
+// The map part has the same shape as MapLibre's default hash (lat/lng are the analysis
+// point). Card parameters follow MapLibre's `&key=value` convention for extra hash fields
+// and are only written when they differ from the defaults, so plain links stay short:
+//   r     analysis radius in m (one of analysisRadiusOptions; default analysisRadiusInMeters)
+//   t     text on the front (default: empty → the Stadtteil name is shown)
+//   c     1 = show coordinates on the card
+//   lang  "de" | "en" (default defaultLanguage)
+
+const SUPPORTED_LANGS = ["de", "en"];
+/** Keeps shared links sane; the front title shrinks to fit anyway. */
+const MAX_TEXT_LENGTH = 120;
 
 /**
- * Same shape as MapLibre’s default hash: #zoom/lat/lng
- * Lat/lng are the analysis point at the map container center (full-viewport map + UI overlays).
+ * @typedef {{ radius?: number, text?: string, coords?: boolean, lang?: string }} CardParams
+ * @typedef {{ zoom: number, lat: number, lng: number }} MapView
+ */
+
+/**
+ * @param {string} hashStr window.location.hash
+ * @returns {(MapView & CardParams) | (CardParams & { zoom?: undefined }) | null}
+ *   map view (if present and valid) plus any valid card parameters
  */
 export function parseAnalysisHash(hashStr) {
   const raw = (hashStr || "").replace(/^#/, "").trim();
   if (!raw) return null;
-  const parts = raw.split("/");
-  if (parts.length < 3) return null;
-  const zoom = parseFloat(parts[0]);
-  const lat = parseFloat(parts[1]);
-  const lng = parseFloat(parts[2]);
-  if (![zoom, lat, lng].every((n) => Number.isFinite(n))) return null;
-  return { zoom, lat, lng };
+  const [path, ...pairs] = raw.split("&");
+  const params = new URLSearchParams(pairs.join("&"));
+
+  /** @type {CardParams} */
+  const card = {};
+  const r = Number(params.get("r"));
+  if (analysisRadiusOptions.includes(r)) card.radius = r;
+  if (params.has("t")) card.text = (params.get("t") ?? "").slice(0, MAX_TEXT_LENGTH);
+  if (params.has("c")) card.coords = params.get("c") === "1";
+  const lang = params.get("lang");
+  if (lang && SUPPORTED_LANGS.includes(lang)) card.lang = lang;
+
+  const parts = path.split("/");
+  const [zoom, lat, lng] = parts.slice(0, 3).map((p) => parseFloat(p));
+  if (parts.length < 3 || ![zoom, lat, lng].every((n) => Number.isFinite(n))) {
+    return Object.keys(card).length ? card : null;
+  }
+  return { zoom, lat, lng, ...card };
 }
 
-/** Precision matches maplibre-gl/src/ui/hash.ts getHashString (non-feedback). */
-export function formatAnalysisHash(map) {
+/**
+ * @param {import('maplibre-gl').Map} map
+ * @param {CardParams} [card] current card state; defaults are left out of the hash
+ */
+export function formatAnalysisHash(map, card = {}) {
+  // Precision matches maplibre-gl/src/ui/hash.ts getHashString (non-feedback).
   const zoom = Math.round(map.getZoom() * 100) / 100;
   const [lng, lat] = getViewportCenterLngLat(map);
   const precision = Math.ceil(
@@ -26,5 +68,13 @@ export function formatAnalysisHash(map) {
   const m = Math.pow(10, precision);
   const rLng = Math.round(lng * m) / m;
   const rLat = Math.round(lat * m) / m;
-  return `#${zoom}/${rLat}/${rLng}`;
+
+  const extra = [];
+  if (card.radius && card.radius !== analysisRadiusInMeters) extra.push(`r=${card.radius}`);
+  const text = (card.text ?? "").trim();
+  if (text) extra.push(`t=${encodeURIComponent(text.slice(0, MAX_TEXT_LENGTH))}`);
+  if (card.coords) extra.push("c=1");
+  if (card.lang && card.lang !== defaultLanguage) extra.push(`lang=${card.lang}`);
+
+  return `#${zoom}/${rLat}/${rLng}${extra.map((e) => `&${e}`).join("")}`;
 }

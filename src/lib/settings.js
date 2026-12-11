@@ -70,9 +70,25 @@ export const postcardFooter =
 
 export const labelContrast = 1.3;
 
-export const postcardWidth = 105; // in mm
+/**
+ * Postcard trim size in mm (A6). The single source of truth for layout, downloads and
+ * printing: everything else derives from these two numbers via `src/lib/postcardFormat.js`.
+ * The front is portrait (width × height), the back is the same card turned to landscape.
+ */
+export const postcardWidth = 105;
 
-export const postcardHeight = 148; // in mm
+export const postcardHeight = 148;
+
+/** Print-shop export options (downloads with "Beschnitt" / crop marks). */
+export const printExport = {
+  /** Bleed added on every side, in mm. Usually 2–3 mm; confirm with the print shop. */
+  bleedMm: 3,
+  /** Crop marks: gap between trim corner and mark, and mark length, in mm. */
+  cropMarkOffsetMm: 3,
+  cropMarkLengthMm: 5,
+  /** Raster resolution for PNG downloads. 300 dpi → A6 = 1240 × 1748 px. */
+  pngDpi: 300,
+};
 
 export const postcardMargin = 0; // in layout units,
 
