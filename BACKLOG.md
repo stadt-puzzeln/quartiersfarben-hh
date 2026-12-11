@@ -131,8 +131,7 @@ Builds on what S0 teaches us. The app is a static site today, so this needs a sm
 
 ## Housekeeping / tech debt (rolling)
 
-- [ ] **Deploy the site:** `quartiersfarben.stadtpuzzeln.de` resolves to All-Inkl but serves a 404, and HTTPS shows the generic `*.kasserver.com` certificate. The QR code and the postcard text already point there. Needs a deploy (static `build/`) and an SSL certificate (Let's Encrypt in KAS).
-- [ ] Decide on `static/csl-logo.svg` (CityScienceLab) and `static/hamburg-logo.png`: unused and uncommitted. Hamburg's official logo has usage restrictions.
+- [ ] **Deploy the site** (Paul is on it): `quartiersfarben.stadtpuzzeln.de` resolves to All-Inkl but serves a 404, and HTTPS shows the generic `*.kasserver.com` certificate. The QR code and the postcard text already point there. Needs a deploy (static `build/`) and an SSL certificate (Let's Encrypt in KAS).
 - [ ] Lockfiles: `package-lock.json` / `yarn.lock` have local platform churn (macOS → Linux entries). Decide on one package manager and regenerate cleanly.
 - [ ] Idea: QR code per card that opens exactly this place (permalink), instead of the static home page link
 - [ ] Real Stadtpuzzeln social links in `settings.js` (still placeholders)
