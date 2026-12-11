@@ -3,14 +3,14 @@
     "language": "Language"
   },
   "meta": {
-    "description": "A map based tool to create a postcard showing the landuse distribution in your neighborhood"
+    "description": "A map based tool to create a postcard showing the land-use distribution in your Hamburg neighbourhood"
   },
-  "description": "From woods to water, from industry to park—the character of the land shapes our environment. <span class='font-bold'>Quartierfarben</span> makes the diversity of the urban canton visible in a small snapshot: explore your neighbourhood and download a personal postcard.",
+  "description": "From woods to water, from industry to park—the way land is used shapes our environment. <span class='font-bold'>Quartiersfarben</span> makes the diversity of Hamburg visible in a small snapshot: explore your neighbourhood and download a personal postcard.",
   "footer": {
-    "background": "Quartierfarben was initially developed for Berlin under the name '<a class='underline' target='_blank' href='https://kiezcolors.odis-berlin.de/'>Kiezcolors</a>' by ODIS and CityLAB Berlin. The Research Unit Cartography at TU Wien adapted it for Vienna with '<a class='underline' target='_blank' href='https://cartolab.at/graetzlfarben/'>Grätzlfarben</a>'. The <a href='https://www.bs.ch/daten/databs/dcc' class='underline' target='_blank'>DCC Data Competence Center</a> of the Statistical Office of the Canton Basel-Stadt reused the project for its own Canton. The code for this project can by found on <a class='underline' target='_blank' href='https://github.com/statabs/quartierfarben'>GitHub.</a>",
-    "impressumHtml": "Quartierfarben was published as part of <a class='underline' target='_blank' href='https://statistik.bs.ch/files/dossiers/141-2604.pdf'>Dossier Basel</a>. Subscribe to the dossier <a class='underline' target='_blank' href='https://www.bs.ch/publikationen/dossier-basel'>here</a>. <br><br>The visualisation is based on aggregated land-cover data. The map shows how land is used, not who may use it. Green or sports areas may be private or only partly accessible. <br><br>Data sources and methodology are documented in the <a class='underline' target='_blank' href='https://github.com/statabs/quartierfarben'>Quartierfarben GitHub repository</a>. <br><br>Location search uses the <a class='underline' target='_blank' href='https://www.bs.ch/bvd/grundbuch-und-vermessungsamt/geo/geodaten/api#suchdienst'>MapBS search API</a> (Fachstelle Geoinformation). <br><br><strong>Credits:</strong><br><a class='underline' target='_blank' href='https://kiezcolors.odis-berlin.de/'>Kiezcolors</a> by ODIS Berlin<br><a class='underline' target='_blank' href='https://cartolab.at/graetzlfarben'>Grätzlfarben</a> by the Research Unit Cartography<br>of the TU Wien",
-    "accessibilityStatement": "We strive to make this application as accessible as possible. You can send accessibility feedback by e-mail to opendata@bs.ch.",
-    "imprint": "Imprint: <br> This is a prototype – Data and functionality without warranty! Developed at the <a href='https://statistik.bs.ch/' class='underline' target='_blank'>Statistical Office of the Canton Basel-Stadt</a>"
+    "background": "Quartiersfarben was initially developed for Berlin under the name '<a class='underline' target='_blank' href='https://kiezcolors.odis-berlin.de/'>Kiezcolors</a>' by ODIS and CityLAB Berlin. The Research Unit Cartography at TU Wien adapted it for Vienna with '<a class='underline' target='_blank' href='https://cartolab.at/graetzlfarben/'>Grätzlfarben</a>', and the Statistical Office Basel-Stadt for its canton with '<a class='underline' target='_blank' href='https://github.com/statabs/quartierfarben'>Quartierfarben</a>'. <a class='underline' target='_blank' href='https://stadtpuzzeln.de/'>Stadtpuzzeln</a> brought it to Hamburg. The code for this project can be found on <a class='underline' target='_blank' href='https://github.com/stadtpuzzeln/quartiersfarben-hh'>GitHub.</a>",
+    "impressumHtml": "Quartiersfarben Hamburg is a project by <a class='underline' target='_blank' href='https://stadtpuzzeln.de/'>Stadtpuzzeln</a>. <br><br>The visualisation is based on geodata from the <a class='underline' target='_blank' href='http://www.urbandataplatform.hamburg/'>Urban Data Platform Hamburg</a> (Freie und Hansestadt Hamburg, LGV), licensed under dl-de/by-2-0 or CC BY 4.0. The map shows how land is used, not who may use it. Green or sports areas may be private or only partly accessible. <br><br>Location search uses the <a class='underline' target='_blank' href='https://metaver.de/trefferanzeige?docuuid=73017BFD-0A5C-4C97-91E4-FB78F9698C72'>Zentraler AdressService Hamburg</a> (gazetteer, LGV). The basemap is from <a class='underline' target='_blank' href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a>. <br><br><strong>Credits:</strong><br><a class='underline' target='_blank' href='https://kiezcolors.odis-berlin.de/'>Kiezcolors</a> by ODIS Berlin<br><a class='underline' target='_blank' href='https://cartolab.at/graetzlfarben'>Grätzlfarben</a> by the Research Unit Cartography of TU Wien<br><a class='underline' target='_blank' href='https://github.com/statabs/quartierfarben'>Quartierfarben</a> by the Statistical Office Basel-Stadt",
+    "accessibilityStatement": "We strive to make this application as accessible as possible. You can send accessibility feedback by e-mail to paul@stadtpuzzeln.de.",
+    "imprint": "Imprint: <br> This is a prototype – data and functionality without warranty! A project by <a href='https://stadtpuzzeln.de/' class='underline' target='_blank'>Stadtpuzzeln</a>"
   },
   "siteFooter": {
     "srTitle": "Footer",
@@ -29,18 +29,18 @@
     "ombudsstelle": "Ombuds office",
     "impressumHeading": "Imprint",
     "barrierefreiheitHeading": "Accessibility",
-    "copyright": "© {year} Statistisches Amt Basel-Stadt"
+    "copyright": "© {year} Stadtpuzzeln"
   },
   "inputs": {
-    "searchLabel": "Search for an address in Basel-Stadt:",
+    "searchLabel": "Search for an address in Hamburg:",
     "searchPlaceholder": "Search",
     "noSearchResults": "No results",
     "wahlkreis": "Electoral District",
-    "wohnviertel": "Neighborhood",
+    "wohnviertel": "District",
     "useCircle": "Use circle",
     "analysisMode": "Analysis Mode",
     "selectWahlkreis": "Select Electoral District",
-    "selectWohnviertel": "Select Neighborhood",
+    "selectWohnviertel": "Select District",
     "showCoordinates": "Show coordinates on postcard",
     "postcardLabel": "Would you like to send your postcard with a personal message? You can enter it here:",
     "postcardPlaceholder": "Text on the front"
@@ -57,17 +57,17 @@
     },
     "back": {
       "headline": "How much space do we really need to live, get around, and take a deep breath?",
-      "urlLine": "statistik.bs.ch/quartierfarben",
-      "promoBlurb": "Basel is compact and diverse: forests, meadows and water meet industry, traffic and urban life. On the website you can explore your immediate neighbourhood and download it as a personal postcard.",
-      "footerShort": "statistik.bs.ch"
+      "urlLine": "quartiersfarben.stadtpuzzeln.de",
+      "promoBlurb": "Hamburg is large and diverse: forests, meadows and water meet industry, traffic and urban life. On the website you can explore your immediate neighbourhood and download it as a personal postcard.",
+      "footerShort": "stadtpuzzeln.de"
     }
   },
   "map": {
     "radius": "Radius",
+    "radiusAria": "Choose analysis radius",
     "basemapAria": "Choose basemap",
     "basemapOptions": {
       "none": "None",
-      "grund_grau": "Grey base map",
       "osm": "OpenStreetMap"
     }
   }

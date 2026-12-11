@@ -1,0 +1,55 @@
+name: Build land-use tiles
+
+# Rebuilds the ALKIS land-use vector tiles from the Urban Data Platform Hamburg
+# and commits them to static/tiles/. Runs daily, on demand, and whenever the
+# ETL or tile script changes.
+
+on:
+  schedule:
+    - cron: "0 4 * * *" # daily 04:00 UTC
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "etl.py"
+      - "scripts/build_tiles.sh"
+      - ".github/workflows/build-tiles.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-tiles
+  cancel-in-progress: true
+
+jobs:
+  tiles:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install GDAL (ogr2ogr)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gdal-bin
+
+      - name: Fetch land-use data
+        run: uv run etl.py
+
+      - name: Build vector tiles
+        run: bash scripts/build_tiles.sh
+
+      - name: Commit tiles
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f static/tiles
+          if git diff --cached --quiet; then
+            echo "No tile changes."
+          else
+            git commit -m "chore: rebuild land-use tiles [skip ci]"
+            git push
+          fi

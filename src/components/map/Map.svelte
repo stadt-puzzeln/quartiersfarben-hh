@@ -22,7 +22,9 @@
     initialMapZoom,
     mapMaxZoom,
     mapMinZoom,
-    analysisRadiusInMeters
+    analysisRadiusInMeters,
+    analysisRadiusOptions,
+    colors as themeColors
   } from "$lib/settings.js";
   import {
     getViewportCenterLngLat
@@ -216,7 +218,12 @@
 
   $: applyBasemapVisibility($basemapId);
 
-  $: drawAndCount(map);
+  // Constrain zoom for the chosen radius BEFORE recounting, so the analysis
+  // circle always fits the viewport (queryRenderedFeatures only sees on-screen
+  // features — a circle overflowing the map would silently undercount).
+  $: applyRadiusZoomConstraint(map, $circleRadius);
+
+  $: drawAndCount(map, $circleRadius);
 
   $: setBounds($newBounds);
 
@@ -224,7 +231,42 @@
 
   $circleRadius = analysisRadiusInMeters;
 
-  const drawAndCount = function (map) {
+  const RADIUS_ACTIVE_COLOR = themeColors.primary;
+
+  /** Format a radius (m) for the control: 1000 → "1 km", else "N m". */
+  function formatRadius(m) {
+    return m >= 1000 ? `${m / 1000} km` : `${m} m`;
+  }
+
+  function setRadius(r) {
+    $circleRadius = r;
+  }
+
+  /**
+   * Highest zoom at which a circle of `radius` m stays fully inside the map
+   * container (so the whole analysis area is rendered and counted). Derived from
+   * Web-Mercator ground resolution at the current latitude.
+   */
+  function maxZoomForRadius(map, radius) {
+    if (!map || !radius) return mapMaxZoom;
+    const rect = map.getContainer().getBoundingClientRect();
+    const minSide = Math.min(rect.width, rect.height);
+    if (!minSide) return mapMaxZoom;
+    const lat = getViewportCenterLngLat(map)[1];
+    const groundResZ0 = 156543.03392 * Math.cos((lat * Math.PI) / 180); // m/px at zoom 0
+    const margin = 0.88; // leave the circle a little breathing room from the edge
+    // circle diameter (px) = 2·radius·2^z / groundResZ0  ≤  minSide·margin
+    const zFit = Math.log2((minSide * margin * groundResZ0) / (2 * radius));
+    return Math.max(mapMinZoom, Math.min(mapMaxZoom, zFit));
+  }
+
+  /** Clamp the map's max zoom so the current radius circle fits (auto-zooms out if needed). */
+  function applyRadiusZoomConstraint(map, radius) {
+    if (!map) return;
+    map.setMaxZoom(maxZoomForRadius(map, radius));
+  }
+
+  const drawAndCount = function (map, radius = get(circleRadius)) {
     if (!map || !map.getLayer("landuse")) return;
 
     const canvas = document.getElementById("myCanvas");
@@ -233,7 +275,7 @@
     $mapCenter = [mC[0].toFixed(5), mC[1].toFixed(5)];
 
     const polygonGeom = getCircleGeom(map, {
-      radius: $circleRadius,
+      radius,
       steps: 16,
       center: mC,
     });
@@ -268,7 +310,7 @@
     $areaSizes = sizes;
     $totalSize = sumSizes;
 
-    drawCanvasCircle(map, canvas, $circleRadius);
+    drawCanvasCircle(map, canvas, radius);
   };
 
   onMount(() => {
@@ -326,6 +368,7 @@
 
     function onWindowResize() {
       resizeMap();
+      applyRadiusZoomConstraint(map, get(circleRadius));
       scheduleLanduseRecompute(200);
     }
     window.addEventListener("resize", onWindowResize);
@@ -481,12 +524,37 @@
   <div
     class="pointer-events-auto absolute bottom-[1rem] right-[1rem] z-50 flex max-w-[min(100%-2rem,20rem)] flex-col items-end gap-y-2"
   >
-    <span
-      class="shrink-0 text-right text-base font-medium leading-snug text-gray-900 lg:text-[18px]"
-      style="text-shadow: 1px 0 #fff, -1px 0 #fff, 0 1px #fff, 0 -1px #fff;"
-    >
-      {appText.map.radius}: {$circleRadius}&nbsp;m
-    </span>
+    <div class="flex shrink-0 flex-col items-end gap-y-1">
+      <span
+        class="text-right text-sm font-medium leading-snug text-gray-900 lg:text-base"
+        style="text-shadow: 1px 0 #fff, -1px 0 #fff, 0 1px #fff, 0 -1px #fff;"
+      >
+        {appText.map.radius}
+      </span>
+      <div
+        role="group"
+        aria-label={appText.map.radiusAria}
+        class="inline-flex overflow-hidden rounded-full border border-gray-400 bg-white/95 shadow-md"
+      >
+        {#each analysisRadiusOptions as r, i}
+          <button
+            type="button"
+            on:click={() => setRadius(r)}
+            aria-pressed={$circleRadius === r}
+            class="px-[0.8rem] py-[0.35rem] text-sm font-semibold leading-none transition-colors lg:text-base
+              {i > 0 ? 'border-l border-gray-300' : ''}
+              {$circleRadius === r
+                ? 'text-white'
+                : 'text-gray-800 hover:bg-gray-100'}"
+            style={$circleRadius === r
+              ? `background-color:${RADIUS_ACTIVE_COLOR};`
+              : ""}
+          >
+            {formatRadius(r)}
+          </button>
+        {/each}
+      </div>
+    </div>
     <div class="flex max-w-[min(100%,20rem)] flex-col items-end gap-y-1">
       <BasemapDropdown
         ariaLabel={appText.map.basemapAria}

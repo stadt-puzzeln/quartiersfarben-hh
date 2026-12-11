@@ -1,5 +1,5 @@
 <script>
-  import KantonBsLogo from "$components/KantonBsLogo.svelte";
+  import BrandLogo from "$components/BrandLogo.svelte";
   import SidebarLangDropdown from "$components/SidebarLangDropdown.svelte";
 
   /** @type {string} */
@@ -29,7 +29,7 @@
       class="flex h-[50px] min-h-[50px] w-full min-w-0 flex-row flex-nowrap items-center justify-start gap-2 px-[1.5rem] sm:gap-3 sm:px-[2rem] lg:h-[70px] lg:min-h-[70px] print:h-auto print:min-h-0"
     >
       <div class="min-w-0 flex-1 basis-0 self-center">
-        <KantonBsLogo compact headerRow />
+        <BrandLogo compact headerRow />
       </div>
       <div class="self-center">
         <SidebarLangDropdown ariaLabel={languageAriaLabel} />

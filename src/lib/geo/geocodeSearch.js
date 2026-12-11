@@ -1,12 +1,12 @@
-import { getMapBsApiKey, searchMapBs } from "$lib/geo/mapBsGeocode.js";
+import { searchHamburgAddresses } from "$lib/geo/hamburgGeocode.js";
 
 /**
- * Address search (Kanton Basel-Stadt Search API).
+ * Address search (Hamburg — Zentraler AdressService / gages_vereinfacht).
  *
  * @param {string} term
- * @param {{ limit?: number }} [opts]
- * @returns {Promise<Array<{ display_name: string, lon: number, lat: number, layer_name?: string }>>}
+ * @param {{ limit?: number, signal?: AbortSignal }} [opts]
+ * @returns {Promise<Array<{ display_name: string, lon: number, lat: number }>>}
  */
 export async function searchAddresses(term, opts) {
-  return searchMapBs(term, getMapBsApiKey(), opts);
+  return searchHamburgAddresses(term, opts);
 }

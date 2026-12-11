@@ -1,6 +1,6 @@
-# Quartierfarben, aka Grätzlfarben, aka Kiezcolors
+# Quartiersfarben Hamburg, aka Grätzlfarben, aka Kiezcolors
 
-*Quartierfarben* is a map based tool that creates a postcard showing the landuse distribution in your neighborhood in Basel-Stadt. It is based on the [Kiezcolors](https://kiezcolors.odis-berlin.de) tool of the [Open Data Informationsstelle Berlin](https://odis-berlin.de/) and the [Grätzlfarben](https://cartolab.at/graetzlfarben/) of the [TU Wien](https://cartography.tuwien.ac.at/).
+*Quartiersfarben* is a map based tool that creates a postcard showing the land-use distribution in your neighbourhood in Hamburg. It is a project by [Stadtpuzzeln](https://stadtpuzzeln.de/), adapted from the [Quartierfarben](https://github.com/statabs/quartierfarben) tool of the Statistical Office Basel-Stadt, which is based on the [Kiezcolors](https://kiezcolors.odis-berlin.de) tool of the [Open Data Informationsstelle Berlin](https://odis-berlin.de/) and the [Grätzlfarben](https://cartolab.at/graetzlfarben/) of the [TU Wien](https://cartography.tuwien.ac.at/).
 By zooming in and out you can pick a location and position it inside the circle. *Quartierfarben* then maps the individual areas onto a tree map diagram.
 You can print the resulting motive as a postcard and share it!
 
@@ -42,99 +42,41 @@ To deploy your app, simply copy the `build` folder to your web server.
 
 ## Data Processing Pipeline & Tile-Creation
 
-The data processing was done in Python and marimo.
-
-Check it out on molab: [![Open in molab](https://molab.marimo.io/molab-shield.svg)](https://molab.marimo.io/notebooks/nb_sCzG84NCwnu8Za71PuSefC)
-
-### Sources (WFS)
-All datasets are retrieved from the Canton Basel-Stadt WFS using robust requests with retries and backoff.
-
-| Theme | WFS layer(s) / prefix | Key fields used |
-|---|---|---|
-| **Bodenbedeckung (land cover)** | `ms:BS_Bodenbedeckungen*` | `bs_art_txt`, `gml_id`, `geometry` |
-| **Gebäudekategorien** | `DM_Gebaeudeinformationen_DatenmarktGebaeudekategorie` | `gebaeudekategorieid`, `geometry` |
-| **Öffentlicher Raum** | `OR_OeffentlicherRaum_Allmend`, `OR_OeffentlicherRaum_Noerg` | `geometry` |
-| **Kultur (POI)** | `BI_KulturUnterhaltung` | `bi_subkategorie`, `geometry` |
-| **Schulstandorte** (Basel) | `ms:SC*` | `sc_schultyp`, `geometry` |
-| **Schulstandorte** (Riehen/Bettingen) | `ms:SO*` | `so_schultyp`, `geometry` |
-
-### Retrieval
-- Capabilities via OWSLib; features via `GetFeature` (preferring GeoJSON, falling back to GML).
-- Jittered requests + retries to avoid rate-limits/outages.
-- Working CRS for geometry ops: **LV95 (EPSG:2056)**.
-
-### Pipeline (high-level)
-1. **Bodenbedeckung base layer**  
-   - Load all `ms:BS_Bodenbedeckungen*`.  
-   - Add a sequential `laufnr` (1-based) to ensure row-unique IDs.
-
-2. **Attach building categories (Gebäudekategorien → Gebäude)**  
-   - Filter buildings: `bs_art_txt == "Gebaeude.Gebaeude"`.  
-   - `sjoin(intersects)` to attach `gebaeudekategorieid`.  
-   - If a building hits **multiple** categories, resolve by **largest % area overlap** (intersection area ÷ building area).  
-   - Map `gebaeudekategorieid` to German labels and construct `nutzung = "Gebäude - <Label>"`.
-
-3. **Classify public space for “übrige befestigte”**  
-   - Dissolve `OR_OeffentlicherRaum_*` into a single geometry.  
-   - For `bs_art_txt == "befestigt.uebrige_befestigte.uebrige_befestigte"`, compute coverage % inside public space.  
-   - Threshold = **50 %** (configurable).  
-   - Add `oeffentlicher_raum_pct` and label `öffentlicher Raum` vs `kein öffentlicher Raum`.  
-   - For these features (only), if no building category applies, set  
-     `nutzung = "befestigt - uebrige befestigte - <öffentlicher Raum|kein öffentlicher Raum>"`.  
-   - Otherwise (general fallback), `nutzung` = cleaned `bs_art_txt` (dots → ` - `, underscores → space).
-
-4. **Kultur overrides (nearest point → building)**  
-   - From `BI_KulturUnterhaltung` points: nearest-building join in LV95.  
-   - **Max distance = 50 m**.  
-   - Where matched building exists, override  
-     `nutzung = "Gebäude - <bi_subkategorie>"`.
-
-5. **Schulstandorte overrides (points **inside** buildings only)**  
-   - Prepare points:  
-     - Basel (`ms:SC*`): convert non-point geometries to **centroids**.  
-     - Riehen/Bettingen (`ms:SO*`): use as-is.  
-     - Build unified `schultyp` (`sc_schultyp` or `so_schultyp`).  
-     - Concatenate to `gdf_schulstandorte`.  
-   - Nearest-building join with **MAX_DISTANCE = 0 m** (point must lie inside the building).  
-   - Where matched, final override:  
-     `nutzung = "Gebäude - <schultyp>"`.  
-   - (School overrides take precedence over Kultur where both apply.)
-
-6. **Export**  
-   - Reproject to **WGS84 (EPSG:4326)**. Necessary for `tippecanoe`
-   - Write `landuse.geojson`.
-
-### Tiles (Vector MBTiles/PMTiles directory)
-Tiles are generated with `tippecanoe`.
-This command can vary on the size of your city/region.
+The pipeline has two steps: fetch the land-use data (`etl.py`), then build vector tiles from it (`scripts/build_tiles.sh`). Both run in CI daily via [`.github/workflows/build-tiles.yml`](.github/workflows/build-tiles.yml), or locally:
 
 ```bash
-tippecanoe \
-  --output-to-directory ./static/tiles \
-  --layer landuse-data \
-  --force --no-tile-compression \
-  --minimum-zoom=12 --maximum-zoom=17 \
-  --full-detail=17 --low-detail=12 \
-  --no-tiny-polygon-reduction \
-  --detect-shared-borders \
-  --extend-zooms-if-still-dropping \
-  --no-feature-limit --no-tile-size-limit \
-  ./{input-file}.geojson
+uv run etl.py            # -> landuse.geojson (~270 MB)
+scripts/build_tiles.sh   # -> static/tiles/{z}/{x}/{y}.pbf
 ```
 
-* Rebuilt daily at **05:00 UTC** via GitHub Actions.
-* Uses `uv` to execute the marimo script (PEP-723 header drives Python & deps), then runs `tippecanoe`, and commits `static/tiles/`.
+### Source
 
-### Notes & Limitations
+The single source is **ALKIS "tatsächliche Nutzung"** (actual land use per parcel) from the [Urban Data Platform Hamburg](https://api.hamburg.de/datasets/v1), served as OGC API - Features:
 
-* WFS services may rate-limit or briefly refuse connections. The loader retries with backoff and polite jitter between layer requests.
-* Ambiguous building category joins are resolved by **largest percent area**, not absolute area; adjust to taste.
-* Distance thresholds: Kultur **50 m**, Schulen **0 m (inside)**—both configurable.
-* All spatial analysis in **EPSG:2056**; export in **EPSG:4326** for tippecanoe.
+- Dataset `alkis_vereinfacht`, collection **`NutzungFlurstueck`** (~330k MultiPolygons, WGS84).
+- The land-use class is the property **`nutzart`** (25 values, e.g. `Wohnbauflaeche`, `Strassenverkehr`, `Wald`, `Fliessgewaesser`).
+
+### `etl.py`
+
+- Pages through all features (`limit`/`offset`) with retries/backoff.
+- Keeps only the geometry and writes the `nutzart` value as the property **`nutzung`**.
+- No reprojection is needed — the API already serves WGS84 (EPSG:4326).
+- Note: do **not** request a property subset via `?properties=` on this service — it drops the geometry. `etl.py` fetches full features and slims them client-side.
+- Two `nutzart` classes are too coarse and are split via the parcel's `bez` (function) sub-field into synthetic `nutzung` classes (`classify()` in `etl.py`): `Sport Freizeit Und Erholungsflaeche` → `Gruenanlage` for park-like functions, and `Industrie Und Gewerbeflaeche` → `HandelDienstleistung` for retail/services (`Handel`, `Handel und Dienstleistung`) so the inner city reads as commerce, not industry.
+
+The `nutzung` values map to the 10 diagram categories in [`src/lib/colors.json`](src/lib/colors.json) → `landuseMapping`. `etl.py` prints the `nutzung` histogram on every run; keep the mapping in sync if new classes appear.
+
+### `scripts/build_tiles.sh`
+
+Uses **GDAL's MVT driver** (`ogr2ogr`) instead of `tippecanoe`, so no extra tooling is required — only `gdal-bin`. It writes `static/tiles/` with layer name `landuse-data` (z10–z14). GDAL emits gzip-compressed `.pbf`; because the app serves tiles as plain static files (no `Content-Encoding`), the script decompresses them in place to raw MVT.
+
+### Optional refinement
+
+For finer building resolution you could overlay building footprints (`alkis_vereinfacht` → `GebaeudeBauwerk`) to split residential from non-residential buildings, as the Basel version does. The current pipeline keeps it simple: parcel-level actual use, which already distinguishes `Wohnbauflaeche`, `Industrie Und Gewerbeflaeche`, etc.
 
 ## Data Licence
 
-The landuse data *Bodenbedeckung* and all other data used in this project can be downloaded [in the Dataportal](https://data.bs.ch/) or via WFS [from the Geopotal](https://www.bs.ch/bvd/grundbuch-und-vermessungsamt/geo/geodaten/geodienste#wfsbs) of the Canton of Basel-Stadt and is licenced under CC BY 4.0 + OpenStreetMap.
+The land-use data (ALKIS *tatsächliche Nutzung*) and the other geodata used here come from the [Urban Data Platform Hamburg](http://www.urbandataplatform.hamburg/) (Freie und Hansestadt Hamburg, LGV) and are licensed under dl-de/by-2-0 or CC BY 4.0. The basemap is © OpenStreetMap contributors.
 
 ## Adapting to your city
 

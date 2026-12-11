@@ -1,28 +1,33 @@
 /**
- * Basel-Stadt WMTS (EPSG:3857) via mapcache REST templates.
- * MapLibre uses OSM tile grid {z}/{x}/{y}; this service expects TileMatrix=z, TileRow=y, TileCol=x.
- * @see https://wmts.geo.bs.ch/EPSG/3857/1.0.0/WMTSCapabilities.xml
+ * Basemap configuration.
+ *
+ * Hamburg deployment: OpenStreetMap raster tiles as the only basemap
+ * (plus "none" to view the pure land-use colours).
+ *
+ * NOTE (production): the default OSM tile servers (`tile.openstreetmap.org`)
+ * are rate-limited and their usage policy forbids heavy production use
+ * (https://operations.osmfoundation.org/policies/tiles/). Before going live,
+ * point `osmTiles` at your own tile cache or a provider that permits your
+ * traffic (e.g. MapTiler, Carto, Thunderforest, or a self-hosted OSM raster).
  */
-const BS_WMTS = "https://wmtscache.fgi.cloud.bs.ch/mapcache/wmts/1.0.0";
 
 /** @type {const} */
-export const BASEMAP_IDS = ["none", "grund_grau", "osm"];
+export const BASEMAP_IDS = ["osm", "none"];
 
 /** MapLibre layer ids (raster layers above landuse). */
 export const BASEMAP_LAYER_IDS = {
   osm: "basemap-osm",
-  grund_grau: "basemap-grund-grau",
 };
 
-/** WMTS: Stadtplan grau (Grundkarte). */
-export const basemapWmtsTiles = {
-  grund_grau: `${BS_WMTS}/SP_Stadtplan_2021_grau/default/v1/3857/{z}/{y}/{x}.png`,
-};
+/** OpenStreetMap raster tile template(s). */
+export const osmTiles = [
+  "https://a.tile.openstreetmap.org/{z}/{x}/{y}.png",
+  "https://b.tile.openstreetmap.org/{z}/{x}/{y}.png",
+  "https://c.tile.openstreetmap.org/{z}/{x}/{y}.png",
+];
 
 /** HTML snippets for the active basemap (shown next to the control). */
 export const basemapAttribution = {
   none: "",
-  osm: "© <a target='_blank' rel='noopener' href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a>",
-  grund_grau:
-    "© <a target='_blank' rel='noopener' href='https://www.geo.bs.ch/'>Geodaten Kanton Basel-Stadt</a> (Stadtplan grau)",
+  osm: "© <a target='_blank' rel='noopener' href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a>-Mitwirkende",
 };

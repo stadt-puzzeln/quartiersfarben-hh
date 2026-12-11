@@ -3,39 +3,40 @@
 // Load color configuration from JSON file (single source of truth)
 import colorConfig from "./colors.json";
 
-export const projectTitle = "Quartierfarben";
+export const projectTitle = "Quartiersfarben";
 
 /** Browser tab / `<title>` (and default `og:title`). */
-export const documentTitle = `${projectTitle} | Kanton Basel-Stadt`;
+export const documentTitle = `${projectTitle} | Hamburg`;
 
-export const og_siteName = "Statistisches Amt @ Kanton Basel-Stadt";
+export const og_siteName = "Quartiersfarben Hamburg — Stadtpuzzeln";
 
-export const url = "https://statistik.bs/quartierfarben/"; //for sharing
+export const url = "https://quartiersfarben.stadtpuzzeln.de/"; //for sharing — TODO: confirm final URL
 
-/** Kanton logo link in the app header (Statistisches Amt portal). */
-export const kantonLogoHref = "https://statistik.bs.ch/";
+/** Logo link in the app header (Stadtpuzzeln). */
+export const kantonLogoHref = "https://stadtpuzzeln.de/";
 
 /** Site footer: external links (forks can override). */
+// TODO: replace social placeholders with Stadtpuzzeln's real handles.
 export const footerLinks = {
-  startseite: "https://www.bs.ch/",
-  datenschutz: "https://www.bs.ch/datenschutzerklaerung",
-  ombudsstelle: "https://www.bs.ch/ombudsstelle",
-  aboutUs: "https://www.bs.ch/pd/statistik",
-  geoinformation: "https://www.bs.ch/bvd/grundbuch-und-vermessungsamt/geo",
+  startseite: "https://stadtpuzzeln.de/",
+  datenschutz: "https://stadtpuzzeln.de/datenschutz",
+  ombudsstelle: "https://stadtpuzzeln.de/",
+  aboutUs: "https://stadtpuzzeln.de/",
+  geoinformation: "https://www.hamburg.de/politik-und-verwaltung/behoerden/bsw/aemter/lgv",
   kiezcolors: "https://kiezcolors.odis-berlin.de/",
   graetzlfarben: "https://cartolab.at/graetzlfarben/",
-  githubRepo: "https://github.com/statabs/quartierfarben",
-  /** Statistisches Amt Basel-Stadt on GitHub (organization). */
-  socialGithub: "https://github.com/statabs",
-  socialInstagram: "https://www.instagram.com/statistikbs/",
-  socialLinkedin: "https://www.linkedin.com/company/statistik-bs",
-  socialYoutube: "https://www.youtube.com/@statistikbaselstadt",
+  githubRepo: "https://github.com/stadtpuzzeln/quartiersfarben-hh",
+  /** Stadtpuzzeln on GitHub (organization). */
+  socialGithub: "https://github.com/stadtpuzzeln",
+  socialInstagram: "https://www.instagram.com/stadtpuzzeln/",
+  socialLinkedin: "https://stadtpuzzeln.de/",
+  socialYoutube: "https://stadtpuzzeln.de/",
 };
 
-export const feedbackEmail = "opendata@bs.ch";
+export const feedbackEmail = "paul@stadtpuzzeln.de";
 
 /** Default mailto subject when using the Feedback link. */
-export const feedbackSubjectPrefix = "Feedback Quartierfarben - ";
+export const feedbackSubjectPrefix = "Feedback Quartiersfarben Hamburg - ";
 
 /** Desktop sidebar width (px). Must match `lg:w-[…]` on `.sidebar-panel` in `+page.svelte`. */
 export const sidebarWidthLgPx = 432;
@@ -51,7 +52,7 @@ export const defaultLanguage = "de";
 /** When true: Herunterladen + optional Rückseite. When false (`?kiosk`): Drucken only. */
 export const printBackUI = true;
 
-export const downloadFilename = "Quartierfarben-postcard";
+export const downloadFilename = "Quartiersfarben-Hamburg-Postkarte";
 
 export const backsideSuffix = "-backside";
 
@@ -65,7 +66,7 @@ export const colors = {
 // Postcard (diagram) settings
 
 export const postcardFooter =
-  "Geo-Tag 2024 — opendatabs.github.io/quartierfarben"; // leave empty to hide footer
+  "stadtpuzzeln.de — Quartiersfarben Hamburg"; // leave empty to hide footer
 
 export const labelContrast = 1.3;
 
@@ -79,12 +80,12 @@ export const postcardMargin = 0; // in layout units,
 
 //should be bigger than city boundingbox, because city boundingbox borders should be possible to be dragged to center of screen, where the landuse analysis takes place
 export const mapBounds = [
-  [7.4, 47.47], // Southwest coordinates
-  [7.85, 47.66], // Northeast coordinates
+  [9.6, 53.35], // Southwest coordinates
+  [10.4, 53.75], // Northeast coordinates
 ];
 
 /** MapLibre `center`: [longitude, latitude] — default analysis point until the map moves. */
-export const initialMapCenter = [7.58814, 47.55814]; // Basel
+export const initialMapCenter = [9.9937, 53.5511]; // Hamburg Rathausmarkt
 
 export const initialMapZoom = 13;
 
@@ -92,7 +93,12 @@ export const mapMinZoom = 12;
 
 export const mapMaxZoom = 16.5;
 
-export const analysisRadiusInMeters = 250;
+export const analysisRadiusInMeters = 250; // default analysis radius
+
+/** Selectable analysis radii (meters), offered in the map radius control. */
+// 1000 m was dropped: ~4× the area of 500 m means far more parcels per move, and
+// the turf intersect/area recompute made panning/zooming noticeably sluggish.
+export const analysisRadiusOptions = [250, 500];
 
 // Transform JSON structure to match expected format
 // Category order (must match the order in JSON palettes)
@@ -102,6 +108,7 @@ const CATEGORY_ORDER = [
   "forest",
   "living",
   "building",
+  "commerce",
   "water",
   "leisure",
   "industry",

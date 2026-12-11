@@ -23,7 +23,7 @@ export const areaModes = [
  */
 export const circleLocationNeighbourhood = {
   data: wohnviertelData,
-  nameProperty: "wov_name",
+  nameProperty: "stadtteil_name",
 };
 
 /**

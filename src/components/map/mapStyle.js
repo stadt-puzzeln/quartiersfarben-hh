@@ -1,5 +1,5 @@
 import { landuses, categories, landuseFieldname } from "$lib/settings.js";
-import { basemapWmtsTiles } from "$lib/basemapTiles.js";
+import { osmTiles } from "$lib/basemapTiles.js";
 
 const landuseColors = [];
 Object.keys(landuses).forEach((key) => {
@@ -8,10 +8,7 @@ Object.keys(landuses).forEach((key) => {
 });
 
 const osmAttribution =
-  "&copy; <a target='_blank' href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> contributors &copy; <a target='_blank' href='https://carto.com/attributions'>CARTO</a>";
-
-const wmtsAttribution =
-  "&copy; <a target='_blank' href='https://www.geo.bs.ch/'>Geodaten Kanton Basel-Stadt</a>";
+  "&copy; <a target='_blank' href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a>-Mitwirkende";
 
 export default function (location) {
   return {
@@ -25,21 +22,15 @@ export default function (location) {
     sources: {
       osm: {
         type: "raster",
-        tiles: ["https://c.tile.openstreetmap.org/{z}/{x}/{y}.png"],
+        tiles: osmTiles,
         tileSize: 256,
         attribution: osmAttribution,
-      },
-      "basemap-grund-grau": {
-        type: "raster",
-        tiles: [basemapWmtsTiles.grund_grau],
-        tileSize: 256,
-        attribution: wmtsAttribution,
       },
       "landuse-source": {
         type: "vector",
         tiles: [location + "tiles/{z}/{x}/{y}.pbf"],
         minzoom: 10,
-        maxzoom: 13,
+        maxzoom: 14,
       },
     },
     layers: [
@@ -67,34 +58,11 @@ export default function (location) {
         },
       },
       {
-        id: "landuse-line",
-        type: "line",
-        source: "landuse-source",
-        "source-layer": "fleachen",
-        maxzoom: 24,
-        paint: {
-          "line-opacity": 0.5,
-          "line-color": "#000000",
-        },
-      },
-      {
-        id: "basemap-grund-grau",
-        type: "raster",
-        source: "basemap-grund-grau",
-        layout: {
-          visibility: "none",
-        },
-        paint: {
-          "raster-opacity": 0.5,
-        },
-        minzoom: 0,
-      },
-      {
         id: "basemap-osm",
         type: "raster",
         source: "osm",
         layout: {
-          visibility: "none",
+          visibility: "visible",
         },
         paint: {
           "raster-saturation": -1,

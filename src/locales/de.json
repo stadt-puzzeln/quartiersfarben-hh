@@ -3,13 +3,13 @@
     "language": "Sprache"
   },
   "meta": {
-    "description": "Vom Wald zum Wasser, von der Industrie zum Park: Entdecken Sie die Bodenbedeckung in Ihrer Nachbarschaft und erstellen Sie eine persönliche Postkarte."
+    "description": "Vom Wald zum Wasser, von der Industrie zum Park: Entdecken Sie die Flächennutzung in Ihrer Hamburger Nachbarschaft und erstellen Sie eine persönliche Postkarte."
   },
-  "description": "Vom Wald zum Wasser, von der Industrie zum Park – die Beschaffenheit des Bodens prägt unser Umfeld. <span class='font-bold'>Quartierfarben</span> macht die Vielfalt des Stadtkantons im kleinen Ausschnitt sichtbar: Erkunden Sie Ihre Nachbarschaft und laden Sie eine persönliche Postkarte herunter.",
+  "description": "Vom Wald zum Wasser, von der Industrie zum Park – die Nutzung des Bodens prägt unser Umfeld. <span class='font-bold'>Quartiersfarben</span> macht die Vielfalt Hamburgs im kleinen Ausschnitt sichtbar: Erkunden Sie Ihre Nachbarschaft und laden Sie eine persönliche Postkarte herunter.",
   "footer": {
-    "background": "Quartierfarben wurde ursprünglich für Berlin unter dem Namen '<a class='underline' target='_blank' href='https://kiezcolors.odis-berlin.de/'>Kiezcolors</a>' von ODIS und dem CityLAB Berlin entwickelt. Die Forschungsgruppe Kartographie der TU Wien hat das Projekt für Wien mit '<a class='underline' target='_blank' href='https://cartolab.at/graetzlfarben/'>Grätzlfarben</a>' weiterentwickelt. Das Statistische Amt Basel-Stadt hat es für den Kanton Basel-Stadt weitergeführt. Den Code finden Sie auf <a class='underline' target='_blank' href='https://github.com/statabs/quartierfarben'>GitHub</a>.",
-    "impressumHtml": "Quartierfarben wurde im Rahmen des <a class='underline' target='_blank' href='https://statistik.bs.ch/files/dossiers/141-2604.pdf'>Dossier Basel</a> veröffentlicht. Abonnieren Sie das Dossier <a class='underline' target='_blank' href='https://www.bs.ch/publikationen/dossier-basel'>hier</a>. <br><br>Die Darstellung basiert auf aggregierten Bodenbedeckungsdaten. Die Karte zeigt nur, wie der Boden genutzt wird, nicht aber durch wen. Grün- oder Sportflächen können privat oder eingeschränkt zugänglich sein. <br><br>Die Datenquellen und Methodik sind im <a class='underline' target='_blank' href='https://github.com/statabs/quartierfarben'>GitHub-Projekt Quartierfarben</a> beschrieben. <br><br>Die Ortssuche verwendet den <a class='underline' target='_blank' href='https://www.bs.ch/bvd/grundbuch-und-vermessungsamt/geo/geodaten/api#suchdienst'>Suchdienst</a> der Fachstelle Geoinformation. <br><br><strong>Credits:</strong><br><a class='underline' target='_blank' href='https://kiezcolors.odis-berlin.de/'>Kiezcolors</a> der ODIS Berlin<br><a class='underline' target='_blank' href='https://cartolab.at/graetzlfarben'>Grätzlfarben</a> des Forschungsbereich Kartographie der TU Wien",
-    "accessibilityStatement": "Wir bemühen uns, diese Anwendung möglichst zugänglich zu gestalten. Hinweise zur Barrierefreiheit können Sie uns per E-Mail an opendata@bs.ch mitteilen."
+    "background": "Quartiersfarben wurde ursprünglich für Berlin unter dem Namen '<a class='underline' target='_blank' href='https://kiezcolors.odis-berlin.de/'>Kiezcolors</a>' von ODIS und dem CityLAB Berlin entwickelt. Die Forschungsgruppe Kartographie der TU Wien hat das Projekt für Wien mit '<a class='underline' target='_blank' href='https://cartolab.at/graetzlfarben/'>Grätzlfarben</a>' weiterentwickelt, das Statistische Amt Basel-Stadt für den Kanton Basel-Stadt mit '<a class='underline' target='_blank' href='https://github.com/statabs/quartierfarben'>Quartierfarben</a>'. <a class='underline' target='_blank' href='https://stadtpuzzeln.de/'>Stadtpuzzeln</a> hat es für Hamburg umgesetzt. Den Code finden Sie auf <a class='underline' target='_blank' href='https://github.com/stadtpuzzeln/quartiersfarben-hh'>GitHub</a>.",
+    "impressumHtml": "Quartiersfarben Hamburg ist ein Projekt von <a class='underline' target='_blank' href='https://stadtpuzzeln.de/'>Stadtpuzzeln</a>. <br><br>Die Darstellung basiert auf Geodaten der <a class='underline' target='_blank' href='http://www.urbandataplatform.hamburg/'>Urban Data Platform Hamburg</a> (Freie und Hansestadt Hamburg, LGV), lizenziert unter dl-de/by-2-0 bzw. CC BY 4.0. Die Karte zeigt, wie der Boden genutzt wird, nicht aber durch wen. Grün- oder Sportflächen können privat oder eingeschränkt zugänglich sein. <br><br>Die Ortssuche verwendet den <a class='underline' target='_blank' href='https://metaver.de/trefferanzeige?docuuid=73017BFD-0A5C-4C97-91E4-FB78F9698C72'>Zentralen AdressService Hamburg</a> (Gazetteer, LGV). Die Hintergrundkarte stammt von <a class='underline' target='_blank' href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a>. <br><br><strong>Credits:</strong><br><a class='underline' target='_blank' href='https://kiezcolors.odis-berlin.de/'>Kiezcolors</a> der ODIS Berlin<br><a class='underline' target='_blank' href='https://cartolab.at/graetzlfarben'>Grätzlfarben</a> des Forschungsbereichs Kartographie der TU Wien<br><a class='underline' target='_blank' href='https://github.com/statabs/quartierfarben'>Quartierfarben</a> des Statistischen Amts Basel-Stadt",
+    "accessibilityStatement": "Wir bemühen uns, diese Anwendung möglichst zugänglich zu gestalten. Hinweise zur Barrierefreiheit können Sie uns per E-Mail an paul@stadtpuzzeln.de mitteilen."
   },
   "siteFooter": {
     "srTitle": "Fusszeile",
@@ -28,18 +28,18 @@
     "ombudsstelle": "Ombudsstelle",
     "impressumHeading": "Impressum",
     "barrierefreiheitHeading": "Barrierefreiheit",
-    "copyright": "© {year} Statistisches Amt Basel-Stadt"
+    "copyright": "© {year} Stadtpuzzeln"
   },
   "inputs": {
-    "searchLabel": "Nach einer Adresse in Basel-Stadt suchen:",
+    "searchLabel": "Nach einer Adresse in Hamburg suchen:",
     "searchPlaceholder": "Suche",
     "noSearchResults": "Keine Suchergebnisse",
     "wahlkreis": "Wahlkreis",
-    "wohnviertel": "Wohnviertel",
+    "wohnviertel": "Stadtteil",
     "useCircle": "Kreis verwenden",
     "analysisMode": "Analyse-Modus",
     "selectWahlkreis": "Wahlkreis auswählen",
-    "selectWohnviertel": "Wohnviertel auswählen",
+    "selectWohnviertel": "Stadtteil auswählen",
     "showCoordinates": "Koordinaten auf Postkarte anzeigen",
     "postcardLabel": "Wollen Sie Ihre Postkarte mit einer persönlichen Nachricht verschicken? Dann können Sie diese hier eintragen:",
     "postcardPlaceholder": "Text auf Vorderseite"
@@ -56,17 +56,17 @@
     },
     "back": {
       "headline": "Wie viel Platz brauchen wir eigentlich, um zu wohnen, uns fortzubewegen und mal tief durchzuatmen?",
-      "urlLine": "statistik.bs.ch/quartierfarben",
-      "promoBlurb": "Basel ist klein und vielfältig: Wald, Wiesen und Wasser treffen auf Industrie, Verkehr und urbanes Leben. Auf der Webseite können Sie Ihre unmittelbare Nachbarschaft erkunden und als persönliche Postkarte herunterladen.",
-      "footerShort": "statistik.bs.ch"
+      "urlLine": "quartiersfarben.stadtpuzzeln.de",
+      "promoBlurb": "Hamburg ist groß und vielfältig: Wald, Wiesen und Wasser treffen auf Industrie, Verkehr und urbanes Leben. Auf der Webseite können Sie Ihre unmittelbare Nachbarschaft erkunden und als persönliche Postkarte herunterladen.",
+      "footerShort": "stadtpuzzeln.de"
     }
   },
   "map": {
     "radius": "Radius",
+    "radiusAria": "Analyseradius wählen",
     "basemapAria": "Hintergrundkarte wählen",
     "basemapOptions": {
       "none": "Keine",
-      "grund_grau": "Grundkarte Grau",
       "osm": "OpenStreetMap"
     }
   }
