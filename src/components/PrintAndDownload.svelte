@@ -46,16 +46,7 @@
     if (svg._groups) {
       b64 = encode(svg.node().outerHTML);
     } else {
-      const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
-      const style = document.createElementNS(
-        "http://www.w3.org/2000/svg",
-        "style",
-      );
-      style.type = "text/css";
-      // prettier-ignore
-      style.innerHTML = font('Outfit');
-      defs.appendChild(style);
-      svg.appendChild(defs);
+      // Back side: its fonts (Fira Mono, IBM Plex Sans) are already embedded in its own <defs>.
       b64 = encode(svg.outerHTML);
     }
 
@@ -124,7 +115,7 @@
   }
 </script>
 
-<!-- Kanton BS symbol: designsystem/dist/assets/symbols/download.svg -->
+<!-- Download icon from the design system (designsystem/dist/assets/symbols/download.svg) -->
 <div class="flex w-full flex-col gap-[1.25rem]">
   <button
     type="button"

@@ -67,6 +67,13 @@
   const ADDR_Y2 = yMm(59);
   const ADDR_Y3 = yMm(71);
 
+  /** Logo: horizontal Stadtpuzzeln lockup, 5 mm from top, aligned with the left text column */
+  const LOGO_ASPECT = 689.8 / 183.9; // viewBox of stadtpuzzeln-logo-horizontal.svg
+  const LOGO_H = yMm(12);
+  const LOGO_W = LOGO_H * LOGO_ASPECT;
+  const LOGO_X = LEFT_TEXT_X;
+  const LOGO_Y = yMm(5);
+
   /** QR: 7 mm right of vertical center, 15×15 mm, 3 mm from bottom */
   const QR_SIZE = xMm(15);
   const QR_X = MID_X + xMm(7);
@@ -158,14 +165,14 @@
     stroke-width="0.75"
   />
 
-  <!-- Logo: top-left, slightly larger and shifted up -->
+  <!-- Logo: Stadtpuzzeln, top-left on the text column -->
   <image
-    href="{base}/Stat_Amt_Logo.svg"
-    x="0"
-    y="-11"
-    width="171"
-    height="85.5"
-    preserveAspectRatio="xMidYMid meet"
+    href="{base}/stadtpuzzeln-logo-horizontal.svg"
+    x={LOGO_X}
+    y={LOGO_Y}
+    width={LOGO_W}
+    height={LOGO_H}
+    preserveAspectRatio="xMinYMin meet"
   />
 
   <!-- Live map disk / pie fallback -->
@@ -289,7 +296,7 @@
 
   <!-- QR: 7 mm right of center vertical, 15×15 mm, 3 mm from bottom -->
   <image
-    href="{base}/qr.png"
+    href="{base}/qr.svg"
     x={QR_X}
     y={QR_Y}
     width={QR_SIZE}

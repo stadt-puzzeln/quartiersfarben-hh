@@ -1,8 +1,8 @@
 <script>
-  import { kantonLogoHref } from "$lib/settings.js";
+  import { brandLogoHref } from "$lib/settings.js";
 
   /** @type {string} */
-  export let href = kantonLogoHref;
+  export let href = brandLogoHref;
 
   export let targetBlank = true;
 

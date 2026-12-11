@@ -13,7 +13,7 @@ export const og_siteName = "Quartiersfarben Hamburg — Stadtpuzzeln";
 export const url = "https://quartiersfarben.stadtpuzzeln.de/"; //for sharing — TODO: confirm final URL
 
 /** Logo link in the app header (Stadtpuzzeln). */
-export const kantonLogoHref = "https://stadtpuzzeln.de/";
+export const brandLogoHref = "https://stadtpuzzeln.de/";
 
 /** Site footer: external links (forks can override). */
 // TODO: replace social placeholders with Stadtpuzzeln's real handles.
@@ -25,9 +25,9 @@ export const footerLinks = {
   geoinformation: "https://www.hamburg.de/politik-und-verwaltung/behoerden/bsw/aemter/lgv",
   kiezcolors: "https://kiezcolors.odis-berlin.de/",
   graetzlfarben: "https://cartolab.at/graetzlfarben/",
-  githubRepo: "https://github.com/stadtpuzzeln/quartiersfarben-hh",
+  githubRepo: "https://github.com/stadt-puzzeln/quartiersfarben-hh",
   /** Stadtpuzzeln on GitHub (organization). */
-  socialGithub: "https://github.com/stadtpuzzeln",
+  socialGithub: "https://github.com/stadt-puzzeln",
   socialInstagram: "https://www.instagram.com/stadtpuzzeln/",
   socialLinkedin: "https://stadtpuzzeln.de/",
   socialYoutube: "https://stadtpuzzeln.de/",
@@ -75,6 +75,9 @@ export const postcardWidth = 105; // in mm
 export const postcardHeight = 148; // in mm
 
 export const postcardMargin = 0; // in layout units,
+
+/** Dot marking the location on the front's Hamburg mini-map. */
+export const miniMapMarkerColor = "#e3000f";
 
 // Map settings
 
@@ -177,7 +180,7 @@ export const categories = buildCategoriesForSeason("always");
 // Landuse tiles settings
 export const landuseFieldname = "nutzung";
 
-// Basel landuses → categories (loaded from JSON - single source of truth)
+// ALKIS land uses → categories (loaded from JSON - single source of truth)
 export let landuses = {};
 for (const [landuse, category] of Object.entries(colorConfig.landuseMapping)) {
   landuses[landuse] = { category: category };

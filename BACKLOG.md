@@ -31,33 +31,22 @@ Why this order:
 
 ---
 
-## M0 — Commit baseline + housekeeping · P0 · S
+## M0 — Commit baseline + housekeeping · P0 · S ✅ (2026-12-11)
 
-The whole Hamburg adaptation (branding, geocoder, ETL, tiles workflow, logos) is **still uncommitted**: `git status` shows ~20 modified files and many untracked ones. Recent commits are still from the Basel era.
+- [x] Commit the Hamburg adaptation as the baseline (`b0bb1ae`; lockfile churn left out)
+- [x] Add `__pycache__/` to `.gitignore`
+- [x] Turn `AGENTS.md` into agent instructions pointing at this backlog
+- [x] Own remote: `origin` = `stadt-puzzeln/quartiersfarben-hh`, `upstream` = StataBS (fetch only, push blocked)
 
-- [ ] Review and commit the current working tree as the "Hamburg baseline"
-- [ ] Add `__pycache__/` to `.gitignore`
-- [ ] Turn `AGENTS.md` back into real agent instructions (project overview, how to build and verify, gotchas) and point it at this backlog
+## M1 — Hamburg cleanup: back side + mini-map · P0 · S ✅ (2026-12-11)
 
-## M1 — Hamburg cleanup: back side + mini-map · P0 · S
-
-**Back side (`src/components/postcard/PostcardBack.svelte`)**
-- [ ] Replace the Basel logo `static/Stat_Amt_Logo.svg` (top left of the back) with the Stadtpuzzeln logo (`static/stadtpuzzeln-logo.svg` or the `-mark` variant; pick whichever reads best at that size)
-- [ ] Regenerate `static/qr.png`. **It currently decodes to `https://statistik.bs.ch/quartierfarben`.** It should point to `https://quartiersfarben.stadtpuzzeln.de` (the URL already printed next to it). Better still, generate it as an SVG so it stays sharp in print.
-- [ ] Check the downloaded SVG: images are inlined, fonts are embedded (`downloadSVG()` still injects `font('Outfit')`, which the back side doesn't use)
-- [ ] Delete unused Basel assets (`Stat_Amt_Logo.svg`, and check `csl-logo.svg` and `hamburg-logo.png`, which nothing in `src/` references)
-
-**Front side mini-map: Hamburg outline + red dot (`src/components/postcard/PostcardFront.svelte`)**
-
-The code for the mini-map exists but the map doesn't show. Root cause: the rings in `src/lib/borders.js` are wound the GeoJSON/RFC 7946 way (counter-clockwise), but d3-geo expects clockwise. d3 therefore reads the polygon as "the whole globe minus Hamburg". `geoBounds` returns `[[-180,-90],[180,90]]`, so `fitSize` fits the whole world and Hamburg shrinks to nothing.
-- [ ] Rewind the border for d3 (reverse the rings, or use `@turf/rewind` with `reverse: true`)
-- [ ] Leave Neuwerk/Scharhörn (≈ 8.4° E, in the North Sea) out of the inset, or the mainland ends up a third of the size
-- [ ] Mark the location with a **red dot** instead of the 250 m circle (at this scale the circle is smaller than a pixel)
-- [ ] Final styling follows M3
-
-**Small cleanups that fit here**
-- [ ] Rename Basel leftovers in the code: `baselBorders`, `clampAnalysisPointToBasel`, `…WithinBasel` in `Map.svelte`, `kantonLogoHref`, Basel comments
-- [ ] README: remove or rewrite the Basel deployment sections
+- [x] Back side: Basel logo replaced by a new horizontal Stadtpuzzeln lockup (`static/stadtpuzzeln-logo-horizontal.svg`)
+- [x] QR code regenerated as vector `static/qr.svg` → `https://quartiersfarben.stadtpuzzeln.de` (the old one pointed to `statistik.bs.ch/quartierfarben`). Regenerate with `uv run scripts/make_qr.py [URL]`.
+- [x] Downloaded back SVG checked: self-contained (images inlined), no Basel references; removed the unused `Outfit` font injection
+- [x] Deleted Basel assets: `Stat_Amt_Logo.svg`, `qr.png`, `favicon.png` (Basel crest)
+- [x] Mini-map fixed: `src/lib/geo/miniMapOutline.js` rewinds the border for d3 and drops Neuwerk/Scharhörn; red location dot (`miniMapMarkerColor` in `settings.js`)
+- [x] Renamed Basel identifiers (`cityBorders`, `clampAnalysisPointToCity`, `brandLogoHref`, …), fixed the GitHub org link (`stadt-puzzeln`), README rewritten for Hamburg
+- [ ] Final mini-map / logo styling follows M3
 
 ## M2 — Export & print · P1 · M
 
@@ -142,6 +131,10 @@ Builds on what S0 teaches us. The app is a static site today, so this needs a sm
 
 ## Housekeeping / tech debt (rolling)
 
+- [ ] **Deploy the site:** `quartiersfarben.stadtpuzzeln.de` resolves to All-Inkl but serves a 404, and HTTPS shows the generic `*.kasserver.com` certificate. The QR code and the postcard text already point there. Needs a deploy (static `build/`) and an SSL certificate (Let's Encrypt in KAS).
+- [ ] Decide on `static/csl-logo.svg` (CityScienceLab) and `static/hamburg-logo.png`: unused and uncommitted. Hamburg's official logo has usage restrictions.
+- [ ] Lockfiles: `package-lock.json` / `yarn.lock` have local platform churn (macOS → Linux entries). Decide on one package manager and regenerate cleanly.
+- [ ] Idea: QR code per card that opens exactly this place (permalink), instead of the static home page link
 - [ ] Real Stadtpuzzeln social links in `settings.js` (still placeholders)
 - [ ] 1000 m radius: only once the analysis is faster (see M4 performance)
 - [ ] Optional: building footprints overlay for a finer split between living and work

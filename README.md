@@ -84,21 +84,21 @@ The application is built to be easily implemented in other cities if suitable da
 
 ### Reference implementation ([opendatabs/quartierfarben](https://github.com/opendatabs/quartierfarben))
 
-The **[opendatabs/quartierfarben](https://github.com/opendatabs/quartierfarben)** repository on GitHub is the **baseline fork-oriented app**: it still ships **optional Nominatim geocoding** (for regions without a canton search API like MapBS) and **polygon analysis modes** (e.g. choosing an area such as Wahlkreis or Wohnviertel from a dropdown). **This codebase removes those features** on purpose—smaller bundle, simpler UX, and less runtime work—while keeping circle analysis and optional neighbourhood labels for the postcard. If you need Nominatim or full polygon modes, compare against or port from that repo.
+The **[opendatabs/quartierfarben](https://github.com/opendatabs/quartierfarben)** repository on GitHub is the **baseline fork-oriented app**: it still ships **optional Nominatim geocoding** (for regions without an official address API) and **polygon analysis modes** (e.g. choosing an area such as Wahlkreis or Wohnviertel from a dropdown). **This codebase removes those features** on purpose—smaller bundle, simpler UX, and less runtime work—while keeping circle analysis and optional neighbourhood labels for the postcard. If you need Nominatim or full polygon modes, compare against or port from that repo.
 
 | What to adapt | Where |
 |---------------|--------|
 | **App name, map bounds, URLs, etc.** | [`src/lib/settings.js`](src/lib/settings.js) — at least: `projectTitle`, `og_siteName`, `mapBounds`, `initialMapCenter`, `url` |
-| **Address search (geocoding)** | [`src/lib/geo/geocodeSearch.js`](src/lib/geo/geocodeSearch.js) (`searchAddresses`) → [`src/lib/geo/mapBsGeocode.js`](src/lib/geo/mapBsGeocode.js). UI entry: [`src/components/search/requestAddress.js`](src/components/search/requestAddress.js) (used by the sidebar search). |
+| **Address search (geocoding)** | [`src/lib/geo/geocodeSearch.js`](src/lib/geo/geocodeSearch.js) (`searchAddresses`) → [`src/lib/geo/hamburgGeocode.js`](src/lib/geo/hamburgGeocode.js). UI entry: [`src/components/search/requestAddress.js`](src/components/search/requestAddress.js) (used by the sidebar search). |
 | **Categories and colors** | [`src/lib/colors.json`](src/lib/colors.json) — `categories`, `palettes`, and `landuseMapping` (see Land-use data below) |
 | **Analysis area & neighbourhood label** | [`src/lib/cityConfig.js`](src/lib/cityConfig.js) — see **Analysis (circle) & neighbourhood name** below |
 | **Texts and labels** | [`src/locales/`](src/locales/) |
-| **Map outline on postcard** | [`src/lib/borders.js`](src/lib/borders.js) — a GeoJSON FeatureCollection (e.g. `export default function () { return { type: "FeatureCollection", features: [...] }; }`) |
+| **Map outline on postcard** | [`src/lib/borders.js`](src/lib/borders.js) — a GeoJSON FeatureCollection (e.g. `export default function () { return { type: "FeatureCollection", features: [...] }; }`). Standard RFC 7946 winding is fine: [`miniMapOutline.js`](src/lib/geo/miniMapOutline.js) rewinds it for d3 and drops polygons outside `mapBounds`. |
 | **Tiles and static assets** | `static/` (tiles), plus any images |
 
 ### Geocoding (address search)
 
-**This deployment (Kanton Basel-Stadt)** uses the canton’s [Search / Suchdienst API](https://api.geo.bs.ch/search/v1/) ([documentation](https://www.bs.ch/bvd/grundbuch-und-vermessungsamt/geo/geodaten/api#suchdienst)).
+**This deployment (Hamburg)** uses the [Zentraler AdressService Hamburg](https://api.hamburg.de/datasets/v1/gages_vereinfacht) (Urban Data Platform, OGC API Features, collection `hauskoordinaten`). No API key is needed.
 
 ### Analysis (circle) & neighbourhood name
 
@@ -109,7 +109,7 @@ Land-use analysis uses a **circle** around the map focal point only. Configurati
 
 ### Land-use data
 
-If you use **your own** land-use tiles (see Data & Processing for how Basel builds them): vector tiles must expose a property whose name is set in `settings.js` as `landuseFieldname` (Basel: `"nutzung"`). Values in that property are mapped to diagram categories via `colors.json` → `landuseMapping`; category labels and palette come from `categories` and `palettes` in the same file. The app expects the tile layer name used in your map style (e.g. `landuse-data` in the tippecanoe example).
+If you use **your own** land-use tiles (see Data Processing Pipeline above for how this project builds them): vector tiles must expose a property whose name is set in `settings.js` as `landuseFieldname` (here: `"nutzung"`). Values in that property are mapped to diagram categories via `colors.json` → `landuseMapping`; category labels and palette come from `categories` and `palettes` in the same file. The app expects the tile layer name used in your map style (here: `landuse-data`, see `scripts/build_tiles.sh`).
 
 ## Kiosk mode
 
@@ -118,13 +118,13 @@ For use in public settings, Quartierfarben can be run in "kiosk mode", which off
 To activate kiosk mode in the app, append the `?kiosk` url parameter *before* the `#` sign in the url, for example:
 
 ```
-statistik.bs.ch/quartierfarben?kiosk#13/48.20996/16.3704
+quartiersfarben.stadtpuzzeln.de/?kiosk#13/53.5511/9.9937
 ```
 
 You can start most browsers in kiosk mode, which causes the app to be displayed in full screen, disables any user interface elements, and supports printing without showing a dialog. E.g. for Firefox, the command to launch the app in kiosk mode would be:
 
 ```
-"C:\Program Files\Mozilla Firefox\firefox.exe" -kiosk -private-window https://statistik.bs.ch/quartierfarben?kiosk
+"C:\Program Files\Mozilla Firefox\firefox.exe" -kiosk -private-window https://quartiersfarben.stadtpuzzeln.de/?kiosk
 ```
 
 ## Contributing
@@ -133,11 +133,11 @@ Before you create a pull request, write an issue so we can discuss your changes.
 
 ## Contributors
 
-ODIS Berlin / CityLAB Berlin has made the biggest contribution by developing and coding the initial [Kiezcolors](https://kiezcolors.odis-berlin.de) tool. On part of the research unit cartography at TU Wien, [Ester Scheck](https://github.com/ester-t-s) and [Florian Ledermann](https://github.com/floledermann) mostly worked on the code and the documentation while Sacha Schlumpf and Andrea Binn supported with feedback and brainstorming ideas. In the Statistisches Amt Kanton Basel-Stadt [Orhan Saeedi](https://github.com/osaeedi) and [Felix Michel](https://github.com/felixmichel) adapted it for their use case.
+ODIS Berlin / CityLAB Berlin has made the biggest contribution by developing and coding the initial [Kiezcolors](https://kiezcolors.odis-berlin.de) tool. On part of the research unit cartography at TU Wien, [Ester Scheck](https://github.com/ester-t-s) and [Florian Ledermann](https://github.com/floledermann) mostly worked on the code and the documentation while Sacha Schlumpf and Andrea Binn supported with feedback and brainstorming ideas. In the Statistisches Amt Kanton Basel-Stadt [Orhan Saeedi](https://github.com/osaeedi) and [Felix Michel](https://github.com/felixmichel) adapted it for their use case. [Stadtpuzzeln](https://stadtpuzzeln.de/) adapted it for Hamburg.
 
 ## Contact
 
-If you have any questions, please contact [opendata@bs.ch](mailto:opendata@bs.ch)
+If you have any questions, contact [Stadtpuzzeln](https://stadtpuzzeln.de/) or open an [issue](https://github.com/stadt-puzzeln/quartiersfarben-hh/issues).
 
 ## Content Licensing
 
@@ -146,5 +146,6 @@ Texts and content available as [CC BY 4.0](https://creativecommons.org/licenses/
 ## Related Projects
 
 - [opendatabs/quartierfarben](https://github.com/opendatabs/quartierfarben) — reference app (Nominatim + polygon analysis modes for forks)
+- [Quartierfarben Basel](https://statistik.bs.ch/quartierfarben)
 - [Kiezcolors Berlin](https://kiezcolors.odis-berlin.de)
 - [Grätzlfarben Wien](https://cartolab.at/graetzlfarben/)

@@ -12,7 +12,7 @@
   import getLanduseSizes from "$assets/scripts/getLanduseSizes";
   import getCircleGeom from "$assets/scripts/getCircleGeom";
   import booleanPointInPolygon from "@turf/boolean-point-in-polygon";
-  import baselBorders from "$lib/borders.js";
+  import cityBorders from "$lib/borders.js";
   import { circleLocationNeighbourhood } from "$lib/cityConfig.js";
   import {
     landuses,
@@ -62,7 +62,7 @@
 
   let map;
   let mapShell;
-  const baselBoundary = baselBorders();
+  const cityBoundary = cityBorders();
   /** Hide map until camera/hash sync is ready (avoids flash before layout is stable). */
   let showMapCanvas = false;
 
@@ -123,16 +123,16 @@
     return nearest;
   }
 
-  function clampAnalysisPointToBasel(pointCoords) {
+  function clampAnalysisPointToCity(pointCoords) {
     const centerPoint = {
       type: "Feature",
       geometry: { type: "Point", coordinates: pointCoords }
     };
-    if (isPointInFeatureCollection(centerPoint, baselBoundary)) {
+    if (isPointInFeatureCollection(centerPoint, cityBoundary)) {
       return pointCoords;
     }
 
-    const nearestFeature = getNearestFeatureByDistance(pointCoords, baselBoundary.features);
+    const nearestFeature = getNearestFeatureByDistance(pointCoords, cityBoundary.features);
     const nearestCoord = nearestFeature
       ? getNearestCoordinateByDistance(pointCoords, getFeatureCoordinates(nearestFeature))
       : null;
@@ -181,35 +181,35 @@
     const center = nextView.center ?? getViewportCenterLngLat(map);
     const zoom = nextView.zoom ?? map.getZoom();
     map.jumpTo({
-      center: clampAnalysisPointToBasel(center),
+      center: clampAnalysisPointToCity(center),
       zoom: getClampedZoom(zoom),
       duration: 0,
     });
   }
 
-  function keepAnalysisPointInsideBasel() {
+  function keepAnalysisPointInsideCity() {
     if (!map) return false;
     const currentAnalysisPoint = getViewportCenterLngLat(map);
-    const clampedAnalysisPoint = clampAnalysisPointToBasel(currentAnalysisPoint);
+    const clampedAnalysisPoint = clampAnalysisPointToCity(currentAnalysisPoint);
     if (isSamePoint(currentAnalysisPoint, clampedAnalysisPoint)) return false;
     map.jumpTo({ center: clampedAnalysisPoint, zoom: getClampedZoom(map.getZoom()), duration: 0 });
     return true;
   }
 
-  function zoomInWithinBasel() {
+  function zoomInWithinCity() {
     if (!map) return;
     const currentAnalysisPoint = getViewportCenterLngLat(map);
-    const clampedAnalysisPoint = clampAnalysisPointToBasel(currentAnalysisPoint);
+    const clampedAnalysisPoint = clampAnalysisPointToCity(currentAnalysisPoint);
     if (!isSamePoint(currentAnalysisPoint, clampedAnalysisPoint)) {
       map.jumpTo({ center: clampedAnalysisPoint, zoom: getClampedZoom(map.getZoom()), duration: 0 });
     }
     map.zoomIn({ around: clampedAnalysisPoint, duration: 200 });
   }
 
-  function zoomOutWithinBasel() {
+  function zoomOutWithinCity() {
     if (!map) return;
     const currentAnalysisPoint = getViewportCenterLngLat(map);
-    const clampedAnalysisPoint = clampAnalysisPointToBasel(currentAnalysisPoint);
+    const clampedAnalysisPoint = clampAnalysisPointToCity(currentAnalysisPoint);
     if (!isSamePoint(currentAnalysisPoint, clampedAnalysisPoint)) {
       map.jumpTo({ center: clampedAnalysisPoint, zoom: getClampedZoom(map.getZoom()), duration: 0 });
     }
@@ -296,7 +296,7 @@
         }
       }
 
-      if (!foundFeature && isPointInFeatureCollection(centerPoint, baselBoundary)) {
+      if (!foundFeature && isPointInFeatureCollection(centerPoint, cityBoundary)) {
         foundFeature = getNearestFeatureByDistance(mC, labelCfg.data.features);
       }
     }
@@ -438,14 +438,14 @@
       });
 
       map.on("moveend", function () {
-        keepAnalysisPointInsideBasel();
+        keepAnalysisPointInsideCity();
         const canvas = document.getElementById("myCanvas");
         drawCanvasCircle(map, canvas, $circleRadius);
         scheduleLanduseRecompute(100);
       });
 
       map.on("zoomend", function () {
-        keepAnalysisPointInsideBasel();
+        keepAnalysisPointInsideCity();
         const canvas = document.getElementById("myCanvas");
         drawCanvasCircle(map, canvas, $circleRadius);
         scheduleLanduseRecompute(100);
@@ -484,8 +484,8 @@
     <button
       type="button"
       class="button is-strong is-icon-only drop-shadow-xl"
-      on:click={zoomInWithinBasel}
-      on:keypress={zoomInWithinBasel}
+      on:click={zoomInWithinCity}
+      on:keypress={zoomInWithinCity}
       aria-label="Zoom in"
     >
       <svg
@@ -504,8 +504,8 @@
     <button
       type="button"
       class="button is-strong is-icon-only drop-shadow-xl"
-      on:click={zoomOutWithinBasel}
-      on:keypress={zoomOutWithinBasel}
+      on:click={zoomOutWithinCity}
+      on:keypress={zoomOutWithinCity}
       aria-label="Zoom out"
     >
       <svg

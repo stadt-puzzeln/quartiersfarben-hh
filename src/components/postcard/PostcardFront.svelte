@@ -12,7 +12,7 @@ https://observablehq.com/@d3/treemap
   } from "d3-hierarchy";
   import { select } from "d3-selection";
   import { transition } from "d3-transition";
-  import { geoMercator, geoPath, geoCircle } from "d3-geo";
+  import { geoMercator, geoPath } from "d3-geo";
   import {
     areaSizes,
     dimensions,
@@ -23,14 +23,18 @@ https://observablehq.com/@d3/treemap
     isMobile,
     screenWidth,
     mapCenter,
-    circleRadius,
     showCoordinates,
   } from "$lib/stores.js";
-  import { categories, postcardMargin } from "$lib/settings.js";
+  import {
+    categories,
+    postcardMargin,
+    miniMapMarkerColor,
+  } from "$lib/settings.js";
   import { FONT_STACK_MONO } from "$lib/fontMono.js";
   import { buildTreemapData } from "$lib/postcardTreemap.js";
 
   import geojson from "$lib/borders.js";
+  import { miniMapOutline } from "$lib/geo/miniMapOutline.js";
 
   /** Front title should match legend / numeric mono style. */
   const FONT_SANS = FONT_STACK_MONO;
@@ -82,7 +86,9 @@ https://observablehq.com/@d3/treemap
   }
 
   let projection;
-  let borders = geojson();
+  const borders = miniMapOutline(geojson());
+  /** Location marker on the mini-map (viewBox units; 3 ≈ 1.4 mm dot on A6) */
+  const MINI_MAP_MARKER_R = 3;
 
   import en from "$locales/en.json";
   import de from "$locales/de.json";
@@ -361,18 +367,17 @@ https://observablehq.com/@d3/treemap
       .attr("stroke-opacity", 1)
       .attr("vector-effect", "non-scaling-stroke");
 
-    const radiusInDegrees = $circleRadius / 111320; // 1 degree ≈ 111,320 meters
-    const centerNums = [Number($mapCenter[0]), Number($mapCenter[1])];
-    const circle = geoCircle().center(centerNums).radius(radiusInDegrees);
-    map
-      .append("path")
-      .datum(circle())
-      .attr("d", path)
-      .attr("fill", "none")
-      .attr("stroke", "#000000")
-      .attr("stroke-width", 1.15)
-      .attr("stroke-opacity", 1)
-      .attr("vector-effect", "non-scaling-stroke");
+    // Red dot for the location: the analysis circle itself would be < 1 px at this scale.
+    const marker = projection([Number($mapCenter[0]), Number($mapCenter[1])]);
+    if (marker) {
+      map
+        .append("circle")
+        .attr("class", "mini-map-marker")
+        .attr("cx", marker[0])
+        .attr("cy", marker[1])
+        .attr("r", MINI_MAP_MARKER_R)
+        .attr("fill", miniMapMarkerColor);
+    }
 
     // Park in bottom-right, inside postcard margin
     map.attr(
