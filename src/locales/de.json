@@ -45,9 +45,28 @@
     "postcardPlaceholder": "Text auf Vorderseite"
   },
   "buttons": {
-    "downloadFront": "Herunterladen",
-    "downloadBack": "Rückseite herunterladen",
+    "download": "Herunterladen",
+    "downloading": "Wird erstellt …",
     "printFront": "Drucken"
+  },
+  "export": {
+    "title": "Postkarte herunterladen",
+    "formatLabel": "Format",
+    "formatHints": {
+      "pdf": "PDF: druckfertig, Vorder- und Rückseite in einer Datei",
+      "png": "PNG: Bild mit {dpi} dpi",
+      "svg": "SVG: Vektorgrafik zum Weiterbearbeiten"
+    },
+    "sidesLabel": "Seiten",
+    "sides": {
+      "both": "Beide",
+      "front": "Vorderseite",
+      "back": "Rückseite"
+    },
+    "printShopLabel": "Für die Druckerei",
+    "bleed": "{mm} mm Beschnittzugabe",
+    "cropMarks": "Schnittmarken",
+    "error": "Der Export hat nicht geklappt. Bitte noch einmal versuchen."
   },
   "postcard": {
     "front": {

@@ -129,3 +129,6 @@ static/tiles/*
 .DS_Store
 # Python
 __pycache__/
+
+# local export smoke-test output (scripts/export_smoke.py)
+export-check/

@@ -48,22 +48,25 @@ Why this order:
 - [x] Renamed Basel identifiers (`cityBorders`, `clampAnalysisPointToCity`, `brandLogoHref`, …), fixed the GitHub org link (`stadt-puzzeln`), README rewritten for Hamburg
 - [ ] Final mini-map / logo styling follows M3
 
-## M2 — Export & print · P1 · M
+## M2 — Export & print · P1 · M (code done 2026-12-11; kiosk hardware + printer questions open)
 
 Goal: one export pipeline whose output can go straight to a print shop, a kiosk printer or a book.
 
-- [ ] **One source of truth for sizes.** `settings.js` defines 105 × 148 mm, but `postcardExport.js` hardcodes `105mm`/`148mm`/`A6`, and the back side hardcodes 148 × 105.
-- [ ] **Downloads: SVG, PNG and PDF**, each for the front, the back, or both
-  - PNG at 300 dpi and exact size: A6 = 1240 × 1748 px (plus bleed when requested)
-  - PDF: vector, page size exactly 105 × 148 mm, with front and back as page 1 and 2 (e.g. `jsPDF` + `svg2pdf.js`)
-  - Blocker to fix first: the back side uses `<foreignObject>` for the headline and the promo text. That isn't supported by svg2pdf and can taint the canvas for PNG. Replace it with real SVG `<text>` and manual line wrapping (`MulitlineText.svelte` already exists).
-  - The map disk on the back is a raster image taken from the MapLibre canvas. Check that its resolution holds up at 300 dpi.
-- [ ] **Print-shop option:** bleed (usually 2–3 mm per side; confirm with the printer) and optional crop marks
+- [x] **One source of truth for sizes.** `settings.js` (`postcardWidth`/`postcardHeight`, `printExport`) → `src/lib/postcardFormat.js` → front, back, exports and kiosk print. Front and back now share one unit scale, which also fixed the slightly wrong aspect ratios (front viewBox was A5-shaped, back was squashed by ~0.7 %).
+- [x] **Downloads: SVG, PNG and PDF** for the front, the back or both (`src/lib/postcardExport.js`; minimal controls in the current style, restyle in M3)
+  - [x] PNG at 300 dpi and exact size (A6 = 1240 × 1748 px), with a pHYs chunk so it reports 300 dpi
+  - [x] PDF: vector, page size exactly the card (plus bleed/marks), front = page 1, back = page 2 (`jsPDF` + `svg2pdf.js`, lazy-loaded, ~480 KB only when a PDF is made). Fonts embedded as TTF (`src/assets/fonts/`, `scripts/extract_pdf_fonts.py`)
+  - [x] `<foreignObject>` on the back replaced by SVG `<text>` + `wrapText()`; `MulitlineText.svelte` removed
+  - [x] Map disk: exported at 600 dpi (559 px); if the on-screen circle is smaller, the map renders at a higher pixel ratio (max 4) during export. Limit: zoomed far out (z ≤ 13), the disk is still upscaled → see "vector map disk" below
+  - [x] Found and fixed on the way: the back side's fonts were **never** embedded (Svelte wrote `{@html …}` literally into the `<style>`), the logo's CSS classes didn't survive svg2pdf (now presentation attributes), and the front fade-in could be caught half-transparent
+- [x] **Print-shop option:** bleed (`printExport.bleedMm` = 3 mm, confirm with the printer) and crop marks (0.25 pt, 3 mm offset, 5 mm long), independently selectable
 - [ ] **Kiosk mode (`?kiosk`) prints at the correct postcard size**
-  - Today the print iframe sets `@page { size: A6 portrait }`, but browsers only honour this if the printer or driver offers that paper size. In Chrome kiosk mode (`--kiosk-printing`) the default printer's paper wins.
-  - Find out which kiosk setup is used (browser, printer, paper), then fix the code side and write the setup down (Chrome flags, printer default paper size)
-  - Decide whether the kiosk should also print the back side (the old Basel version had calibration offsets for this)
-- [ ] Store the radius (and the postcard text) in the URL hash so that a link reproduces the exact card. Today shared links fall back to 250 m. S0 needs this.
+  - [x] Code: the old `@page { size: A6 portrait }` was **ignored by Chromium** (CSS has no `A6` keyword → default paper). Now `105mm 148mm`, verified as a single 105 × 148 mm page; waits for the embedded fonts before printing
+  - [x] Setup written down in [`docs/kiosk.md`](docs/kiosk.md) (printer default paper A6; Firefox and Chromium silent printing)
+  - [ ] Decide the hardware (Paul: probably **not** Chrome/Chromium), then test on it and complete `docs/kiosk.md`
+  - [ ] Decide whether the kiosk also prints the back side (still front only)
+- [x] Radius, card text, coordinates toggle and language are stored in the URL hash (`#zoom/lat/lng&r=500&t=…&c=1&lang=en`; defaults left out, old links still work). A pasted link without parameters resets them to the defaults.
+- [x] `scripts/export_smoke.py`: Playwright smoke test for all formats + kiosk page size
 
 ## M3 — New design · P1 · M
 
@@ -137,12 +140,15 @@ Builds on what S0 teaches us. The app is a static site today, so this needs a sm
 - [ ] Real Stadtpuzzeln social links in `settings.js` (still placeholders)
 - [ ] 1000 m radius: only once the analysis is faster (see M4 performance)
 - [ ] Optional: building footprints overlay for a finer split between living and work
-- [ ] Dev environment: `npm install` fails in the Zed shell (EALLOWSCRIPTS). Use a normal terminal, or fix the npm config.
+- [ ] Dev environment: `npm install` fails with Zed's bundled npm (EALLOWSCRIPTS). The nvm node/npm on `PATH` works (used for M2). Note: npm also rewrites `yarn.lock`.
+- [ ] **Print safe zone (for M3):** the front treemap runs to ~1 mm from the trim edge, and the back's legend and QR code to ~3 mm. With cutting tolerance, the white edge on the front can come out uneven. Either run the treemap into the bleed, or keep ≥ 3 mm from the trim.
+- [ ] **Vector map disk (idea):** draw the land-use polygons inside the circle as SVG instead of a canvas snapshot. Sharp at any zoom, fully vector PDF, no dependency on the WebGL canvas, and no OSM raster on printed cards (see M6 basemap). Also useful for M5 batch export, which has no live map.
+- [ ] PDF details for the print shop: pages have mixed orientation (front portrait, back landscape), RGB colours, no TrimBox/BleedBox (jsPDF). Check what the printer needs (same orientation? PDF/X?) once it's chosen.
 
 ## Open questions for Paul
 
-1. **Printer:** which print shop, and what does it need (bleed, PDF/X, CMYK, paper)? Is it always A6?
-2. **Kiosk:** what hardware, browser and printer, and where does it run?
+1. **Printer:** which print shop, and what does it need (bleed 2 or 3 mm, crop marks, PDF/X, CMYK, both pages in the same orientation, paper)? Is it always A6?
+2. **Kiosk:** what hardware, browser (probably not Chrome) and printer, and where does it run? Front only, or the back too?
 3. **Datasets:** a second page of the same card, or separate cards per theme?
 4. **Book:** what format, what level (Stadtteile / Bezirke), what print run?
 5. **Shop:** prices, Kleinunternehmer status, who handles postage (you or the printer)?

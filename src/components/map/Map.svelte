@@ -24,6 +24,8 @@
     mapMinZoom,
     analysisRadiusInMeters,
     analysisRadiusOptions,
+    defaultTextOnCard,
+    defaultLanguage,
     colors as themeColors
   } from "$lib/settings.js";
   import {
@@ -37,7 +39,6 @@
   import {
     areaSizes,
     circleRadius,
-    dimensions,
     totalSize,
     mapCenter,
     basemapId,
@@ -45,6 +46,8 @@
     newBounds,
     isMobile,
     lang,
+    textVis,
+    showCoordinates,
     analysisMap,
   } from "$lib/stores.js";
 
@@ -229,7 +232,59 @@
 
   $: setScrollZoom($isMobile);
 
+  /**
+   * Card parameters from a shared link (#zoom/lat/lng&r=500&t=…&c=1&lang=en) override the
+   * defaults, so a permalink reproduces the exact card. See analysisUrlHash.js.
+   * @param {ReturnType<typeof parseAnalysisHash>} parsed
+   */
+  function applyCardParamsFromHash(parsed) {
+    if (!parsed) return;
+    if (parsed.radius !== undefined) $circleRadius = parsed.radius;
+    if (parsed.text !== undefined) $textVis = parsed.text;
+    if (parsed.coords !== undefined) $showCoordinates = parsed.coords;
+    if (parsed.lang !== undefined) $lang = parsed.lang;
+  }
+
+  /** A link describes the whole card: parameters it leaves out mean "default". */
+  function withCardDefaults(parsed) {
+    return {
+      radius: analysisRadiusInMeters,
+      text: defaultTextOnCard,
+      coords: false,
+      lang: defaultLanguage,
+      ...parsed,
+    };
+  }
+
   $circleRadius = analysisRadiusInMeters;
+  if (typeof window !== "undefined") {
+    applyCardParamsFromHash(parseAnalysisHash(window.location.hash));
+  }
+
+  /** Until false, do not write #hash (camera/layout not ready yet). */
+  let blockAnalysisHashSync = true;
+
+  function syncAnalysisUrlFromMap() {
+    // Unblocked after the first load; map.loaded() would be false while tiles stream in,
+    // which skipped updates after a radius click.
+    if (blockAnalysisHashSync || !map) return;
+    const next = formatAnalysisHash(map, {
+      radius: get(circleRadius),
+      text: get(textVis),
+      coords: get(showCoordinates),
+      lang: get(lang),
+    });
+    if (window.location.hash !== next) {
+      window.history.replaceState(
+        null,
+        "",
+        window.location.pathname + window.location.search + next
+      );
+    }
+  }
+
+  // Card changes without a map move (radius, text, coordinates, language) update the link too.
+  $: $circleRadius, $textVis, $showCoordinates, $lang, syncAnalysisUrlFromMap();
 
   const RADIUS_ACTIVE_COLOR = themeColors.primary;
 
@@ -335,9 +390,6 @@
       if (map) map.resize();
     }
 
-    /** Until false, do not write #hash (camera/layout not ready yet). */
-    let blockAnalysisHashSync = true;
-
     /** Debounce heavy land-use aggregation + hash sync after pan/zoom/resize. */
     let landuseRecomputeTimer;
     function scheduleLanduseRecompute(delay) {
@@ -348,19 +400,6 @@
           syncAnalysisUrlFromMap();
         }
       }, delay);
-    }
-
-    function syncAnalysisUrlFromMap() {
-      if (blockAnalysisHashSync) return;
-      if (!map?.loaded()) return;
-      const next = formatAnalysisHash(map);
-      if (window.location.hash !== next) {
-        window.history.replaceState(
-          null,
-          "",
-          window.location.pathname + window.location.search + next
-        );
-      }
     }
 
     resizeMap();
@@ -377,8 +416,11 @@
       if (!map?.loaded()) return;
       const parsed = parseAnalysisHash(window.location.hash);
       if (!parsed) return;
+      applyCardParamsFromHash(withCardDefaults(parsed));
       blockAnalysisHashSync = false;
-      jumpToClampedAnalysisView({ zoom: parsed.zoom, center: [parsed.lng, parsed.lat] });
+      if (parsed.zoom !== undefined) {
+        jumpToClampedAnalysisView({ zoom: parsed.zoom, center: [parsed.lng, parsed.lat] });
+      }
       requestAnimationFrame(() => {
         resizeMap();
         drawAndCount(map);
@@ -412,7 +454,7 @@
 
       function finishCircleViewportAlign() {
         const parsed = parseAnalysisHash(window.location.hash);
-        if (parsed) {
+        if (parsed?.zoom !== undefined) {
           jumpToClampedAnalysisView({ zoom: parsed.zoom, center: [parsed.lng, parsed.lat] });
         } else {
           jumpToClampedAnalysisView();

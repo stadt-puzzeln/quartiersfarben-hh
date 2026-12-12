@@ -1,8 +1,11 @@
 <script>
   import { base } from "$app/paths";
   import { browser } from "$app/environment";
-  import { dimensions, areaSizes, lang, postcardBackMapDiskReady } from "$lib/stores.js";
+  import { onMount } from "svelte";
+  import { areaSizes, lang, postcardBackMapDiskReady } from "$lib/stores.js";
   import { categories } from "$lib/settings";
+  import { BACK, mmToUnits } from "$lib/postcardFormat.js";
+  import { wrapText, firstBaseline, loadFonts } from "$lib/svgTextWrap.js";
   import {
     PIE_OUTER_R,
     renderLandusePieIntoGroup,
@@ -15,22 +18,12 @@
   import en from "$locales/en.json";
   import de from "$locales/de.json";
 
-  const width = $dimensions[1];
-  const height = $dimensions[0];
-
-  /** viewBox 0..630 × 0..444 matches width×height mm: 148 × 105 */
-  const MM_W = 148;
-  const MM_H = 105;
-  const VB_W = 630;
-  const VB_H = 444;
-  /** @param {number} mm */
-  function xMm(mm) {
-    return (mm / MM_W) * VB_W;
-  }
-  /** @param {number} mm */
-  function yMm(mm) {
-    return (mm / MM_H) * VB_H;
-  }
+  /** Landscape; the viewBox maps exactly onto the trim size (see postcardFormat.js). */
+  const VB_W = BACK.vbW;
+  const VB_H = BACK.vbH;
+  /** Positions below are given in mm on the card; both axes share one scale. */
+  const xMm = mmToUnits;
+  const yMm = mmToUnits;
 
   /** Map disk: top 5 mm, center shifted 8 mm right of vertical midline; diameter unchanged (2×PIE_OUTER_R) */
   const MID_X = VB_W / 2;
@@ -101,6 +94,70 @@
   $: rightColumn = categoryEntries.slice(Math.ceil(categoryEntries.length / 2));
 
   const LEGEND_MONO = '"Fira Mono", ui-monospace, monospace';
+  const LEGEND_FONT_SIZE = 8.4;
+  /** Vertical centre of lowercase letters (Fira Mono x-height 0.527 em), instead of
+   *  dominant-baseline="middle", which PDF and raster renderers interpret differently. */
+  const LEGEND_BASELINE_DY = LEGEND_FONT_SIZE * 0.2635;
+
+  /** Plain SVG text (no foreignObject): wrapped here, re-wrapped once fonts are loaded. */
+  const SANS = '"IBM Plex Sans Text", sans-serif';
+  const SANS_BOLD = '"IBM Plex Sans Bold", sans-serif';
+  const TEXT_COLOR = "#292929";
+
+  const HEADLINE_SIZE = 15;
+  const HEADLINE_LH = 1.18;
+  const URL_SIZE = 8.5;
+  const URL_LH = 1.2;
+  const BLURB_SIZE = 7.3;
+  const BLURB_LH = 1.35;
+  const PROMO_LINE_GAP = 4;
+
+  let fontsLoaded = 0;
+  /** @type {SVGDefsElement} */
+  let fontDefs;
+  onMount(() => {
+    // The embedded @font-face rules are added from JS: Svelte copies a nested style
+    // element's content verbatim (no {@html}), and the preprocessor would parse it as
+    // component CSS. Once in the DOM they also register the fonts for the page, which
+    // wrapText() needs to measure lines.
+    const style = document.createElementNS("http://www.w3.org/2000/svg", "style");
+    style.setAttribute("type", "text/css");
+    style.textContent = `${firaMonoCss}\n${plexSansCss}`;
+    fontDefs.replaceChildren(style);
+    loadFonts([
+      `${HEADLINE_SIZE}px "IBM Plex Sans Text"`,
+      `${URL_SIZE}px "IBM Plex Sans Bold"`,
+      `${LEGEND_FONT_SIZE}px "Fira Mono"`,
+    ]).then(() => (fontsLoaded += 1));
+  });
+
+  $: headlineLines = (fontsLoaded,
+  wrapText(appText.postcard?.back?.headline, {
+    fontSize: HEADLINE_SIZE,
+    fontFamily: SANS,
+    maxWidth: LEFT_TEXT_W,
+  }));
+
+  $: blurbLines = (fontsLoaded,
+  wrapText(appText.postcard?.back?.promoBlurb, {
+    fontSize: BLURB_SIZE,
+    fontFamily: SANS,
+    maxWidth: PROMO_W,
+  }));
+
+  /** Promo block (URL line + blurb) is bottom-aligned with the QR code. */
+  $: promoTop =
+    QR_Y +
+    QR_SIZE -
+    blurbLines.length * BLURB_SIZE * BLURB_LH -
+    PROMO_LINE_GAP -
+    URL_SIZE * URL_LH;
+  $: urlBaseline = promoTop + firstBaseline(URL_SIZE, URL_LH);
+  $: blurbFirstBaseline =
+    promoTop +
+    URL_SIZE * URL_LH +
+    PROMO_LINE_GAP +
+    firstBaseline(BLURB_SIZE, BLURB_LH);
 
   /** Rows packed into 20 mm legend band */
   $: legendRowCount = Math.max(leftColumn.length, rightColumn.length);
@@ -128,22 +185,17 @@
 <svg
   encoding="UTF-8"
   version="1.0"
-  width="{width}mm"
-  height="{height}mm"
-  viewBox="0 0 630 444"
+  width="{BACK.widthMm}mm"
+  height="{BACK.heightMm}mm"
+  viewBox="0 0 {VB_W} {VB_H}"
   xmlns="http://www.w3.org/2000/svg"
   xmlns:xlink="http://www.w3.org/1999/xlink"
   id="postcardBack"
   style="print-color-adjust: exact;"
 >
-  <rect x="0" y="0" width="630" height="444" fill="#fff" />
+  <rect x="0" y="0" width={VB_W} height={VB_H} fill="#fff" />
 
-  <defs>
-    <style type="text/css">
-      {@html firaMonoCss}
-      {@html plexSansCss}
-    </style>
-  </defs>
+  <defs bind:this={fontDefs} />
 
   <!-- Vertical center -->
   <line
@@ -194,20 +246,21 @@
     />
   </g>
 
-  <!-- Headline: fixed-height box (squished lines); gap mm before legend -->
-  <foreignObject
+  <!-- Headline: wrapped into the left column, above the legend -->
+  <text
+    class="postcard-back-headline"
     x={LEFT_TEXT_X}
-    y={LEFT_TEXT_Y}
-    width={LEFT_TEXT_W}
-    height={HEADLINE_BOX_H}
+    y={LEFT_TEXT_Y + firstBaseline(HEADLINE_SIZE, HEADLINE_LH)}
+    font-family={SANS}
+    font-size={HEADLINE_SIZE}
+    fill={TEXT_COLOR}
   >
-    <div
-      xmlns="http://www.w3.org/1999/xhtml"
-      style="margin:0;padding:0;font-size:15px;line-height:1.18;color:#292929;font-family:'IBM Plex Sans Text',sans-serif;"
-    >
-      {appText.postcard.back.headline}
-    </div>
-  </foreignObject>
+    {#each headlineLines as line, i}
+      <tspan x={LEFT_TEXT_X} dy={i === 0 ? 0 : HEADLINE_SIZE * HEADLINE_LH}
+        >{line}</tspan
+      >
+    {/each}
+  </text>
 
   <!-- Legend: larger swatches + labels, positioned slightly higher -->
   <g transform="translate({LEFT_TEXT_X}, {LEGEND_TOP})">
@@ -224,12 +277,11 @@
       />
       <text
         x="25"
-        y={cy}
+        y={cy + LEGEND_BASELINE_DY}
         text-anchor="start"
-        dominant-baseline="middle"
         font-family={LEGEND_MONO}
-        font-size="8.4"
-        fill="#292929">{$lang == "en" ? name_en : name}</text
+        font-size={LEGEND_FONT_SIZE}
+        fill={TEXT_COLOR}>{$lang == "en" ? name_en : name}</text
       >
     {/each}
 
@@ -246,12 +298,11 @@
       />
       <text
         x={LEGEND_COL2_X + 25}
-        y={cy}
+        y={cy + LEGEND_BASELINE_DY}
         text-anchor="start"
-        dominant-baseline="middle"
         font-family={LEGEND_MONO}
-        font-size="8.4"
-        fill="#292929">{$lang == "en" ? name_en : name}</text
+        font-size={LEGEND_FONT_SIZE}
+        fill={TEXT_COLOR}>{$lang == "en" ? name_en : name}</text
       >
     {/each}
   </g>
@@ -304,18 +355,23 @@
     preserveAspectRatio="xMidYMid meet"
   />
 
-  <!-- URL + blurb: same vertical band as QR (bottom 3 mm), smaller type -->
-  <foreignObject x={PROMO_X} y={QR_Y} width={PROMO_W} height={QR_SIZE}>
-    <div
-      xmlns="http://www.w3.org/1999/xhtml"
-      style="height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:4px;margin:0;padding:0;font-family:'IBM Plex Sans Text',sans-serif;color:#292929;box-sizing:border-box;"
-    >
-      <div style="font-size:8.5px;font-weight:600;line-height:1.2;">
-        {appText.postcard.back.urlLine}
-      </div>
-      <div style="font-size:7.3px;line-height:1.35;max-width:100%;">
-        {appText.postcard.back.promoBlurb}
-      </div>
-    </div>
-  </foreignObject>
+  <!-- URL + blurb: same vertical band as QR (bottom 3 mm), smaller type, bottom-aligned -->
+  <text
+    x={PROMO_X}
+    y={urlBaseline}
+    font-family={SANS_BOLD}
+    font-size={URL_SIZE}
+    fill={TEXT_COLOR}>{appText.postcard.back.urlLine}</text
+  >
+  <text
+    x={PROMO_X}
+    y={blurbFirstBaseline}
+    font-family={SANS}
+    font-size={BLURB_SIZE}
+    fill={TEXT_COLOR}
+  >
+    {#each blurbLines as line, i}
+      <tspan x={PROMO_X} dy={i === 0 ? 0 : BLURB_SIZE * BLURB_LH}>{line}</tspan>
+    {/each}
+  </text>
 </svg>

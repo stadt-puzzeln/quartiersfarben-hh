@@ -3,9 +3,19 @@ import { get } from "svelte/store";
 import destination from "@turf/destination";
 import { getViewportCenterLngLat } from "$lib/geo/viewportAnalysisCenter.js";
 import { analysisMap, circleRadius, postcardBackMapDiskReady } from "$lib/stores.js";
+import { PIE_OUTER_R } from "$lib/postcardBackPie.js";
+import { UNITS_PER_MM } from "$lib/postcardFormat.js";
 
-/** Raster size for the circular map snapshot (square). */
-const EXPORT_PX = 256;
+/** Raster size of the live (on-screen) map disk snapshot. */
+const LIVE_PX = 256;
+
+/** Downloads/prints: twice the 300 dpi print resolution, so the disk stays crisp. */
+const EXPORT_DISK_DPI = 600;
+const DISK_DIAMETER_MM = (2 * PIE_OUTER_R) / UNITS_PER_MM;
+export const EXPORT_DISK_PX = Math.round((DISK_DIAMETER_MM / 25.4) * EXPORT_DISK_DPI);
+
+/** Never push the WebGL canvas beyond this pixel ratio (MapLibre also clamps to maxCanvasSize). */
+const MAX_EXPORT_PIXEL_RATIO = 4;
 
 function nextFrames(n = 2) {
   return new Promise((resolve) => {
@@ -22,6 +32,63 @@ function nextFrames(n = 2) {
   });
 }
 
+/** @param {import('maplibre-gl').Map} map @param {number} radiusMeters */
+function circleOnScreen(map, radiusMeters) {
+  const center = getViewportCenterLngLat(map);
+  const cooUp = destination(center, radiusMeters, 90, {
+    units: "meters",
+  }).geometry.coordinates;
+  const rightPoints = map.project(cooUp);
+  const centerPoints = map.project(center);
+  return {
+    rCss: Math.abs(rightPoints.x - centerPoints.x),
+    cx: centerPoints.x,
+    cy: centerPoints.y,
+  };
+}
+
+/** Resolves on the map's next `idle`, or after `timeoutMs` (tiles may keep loading). */
+function waitForIdle(map, timeoutMs = 2000) {
+  return new Promise((resolve) => {
+    const done = () => {
+      clearTimeout(timer);
+      map.off("idle", done);
+      resolve();
+    };
+    const timer = setTimeout(done, timeoutMs);
+    map.once("idle", done);
+    map.triggerRepaint();
+  });
+}
+
+/**
+ * Temporarily renders the map at a higher pixel ratio so the circle has at least
+ * `targetPx` device pixels across, runs `fn`, then restores the previous ratio.
+ * @template T
+ * @param {import('maplibre-gl').Map} map
+ * @param {number} radiusMeters
+ * @param {number} targetPx
+ * @param {() => Promise<T>} fn
+ * @returns {Promise<T>}
+ */
+async function withPixelRatioForCircle(map, radiusMeters, targetPx, fn) {
+  const before = map.getPixelRatio();
+  const { rCss } = circleOnScreen(map, radiusMeters);
+  const sourcePx = 2 * rCss * before;
+  if (!rCss || sourcePx >= targetPx || typeof map.setPixelRatio !== "function") {
+    return fn();
+  }
+  const wanted = Math.min(MAX_EXPORT_PIXEL_RATIO, (before * targetPx) / sourcePx);
+  map.setPixelRatio(wanted);
+  try {
+    await waitForIdle(map);
+    return await fn();
+  } finally {
+    // `undefined` restores the default (devicePixelRatio) if the app never set one.
+    map.setPixelRatio(before === window.devicePixelRatio ? undefined : before);
+  }
+}
+
 /**
  * Renders the current map view inside the analysis circle (same geometry as the overlay)
  * to a PNG data URL — the colored disk + white ring + center marker, like on screen.
@@ -30,25 +97,22 @@ function nextFrames(n = 2) {
  *
  * @param {import('maplibre-gl').Map} map
  * @param {number} circleRadiusMeters
+ * @param {number} [outPx] output size (square)
  * @returns {Promise<string | null>} data URL or null if not ready / tainted / clipped
  */
-export async function captureMapCircleAsPngDataUrl(map, circleRadiusMeters) {
+export async function captureMapCircleAsPngDataUrl(
+  map,
+  circleRadiusMeters,
+  outPx = LIVE_PX,
+) {
   if (!map?.getCanvas || typeof map.loaded !== "function" || !map.loaded()) {
     return null;
   }
 
-  const center = getViewportCenterLngLat(map);
-
   await nextFrames(2);
 
-  const cooUp = destination(center, circleRadiusMeters, 90, {
-    units: "meters",
-  }).geometry.coordinates;
-  const rightPoints = map.project(cooUp);
-  const centerPoints = map.project(center);
-  const rCss = Math.abs(rightPoints.x - centerPoints.x);
-  const cx = centerPoints.x;
-  const cy = centerPoints.y;
+  const EXPORT_PX = outPx;
+  const { rCss, cx, cy } = circleOnScreen(map, circleRadiusMeters);
 
   const container = map.getContainer();
   const cw = container.clientWidth;
@@ -114,6 +178,22 @@ export async function captureMapCircleAsPngDataUrl(map, circleRadiusMeters) {
   } catch {
     return null;
   }
+}
+
+/**
+ * Map disk at print resolution ({@link EXPORT_DISK_PX}) for downloads/prints. Renders the map
+ * at a higher pixel ratio for the capture if the on-screen circle is too small. Returns the
+ * image instead of touching the live postcard, so a live re-capture can't overwrite it.
+ * @returns {Promise<string | null>} PNG data URL, or null if the map isn't ready
+ */
+export async function captureMapDiskForExport() {
+  if (!browser) return null;
+  const map = get(analysisMap);
+  const r = get(circleRadius);
+  if (!map || r == null) return null;
+  return withPixelRatioForCircle(map, r, EXPORT_DISK_PX, () =>
+    captureMapCircleAsPngDataUrl(map, r, EXPORT_DISK_PX),
+  );
 }
 
 /**

@@ -15,7 +15,6 @@ https://observablehq.com/@d3/treemap
   import { geoMercator, geoPath } from "d3-geo";
   import {
     areaSizes,
-    dimensions,
     svg,
     textVis,
     locationText,
@@ -32,6 +31,7 @@ https://observablehq.com/@d3/treemap
   } from "$lib/settings.js";
   import { FONT_STACK_MONO } from "$lib/fontMono.js";
   import { buildTreemapData } from "$lib/postcardTreemap.js";
+  import { FRONT } from "$lib/postcardFormat.js";
 
   import geojson from "$lib/borders.js";
   import { miniMapOutline } from "$lib/geo/miniMapOutline.js";
@@ -109,8 +109,9 @@ https://observablehq.com/@d3/treemap
   function sumByCount(d) {
     return d.size;
   }
-  const width = 148 * 3, // $dimensions[0],
-    height = 210 * 3; // $dimensions[1];
+  /** Layout units; the viewBox maps exactly onto the trim size (see postcardFormat.js). */
+  const width = FRONT.vbW,
+    height = FRONT.vbH;
 
   let visWrapper;
 
@@ -196,12 +197,16 @@ https://observablehq.com/@d3/treemap
 
     $svg = select(visWrapper)
       .append("svg")
-      .attr("width", $dimensions[0] + "mm")
-      .attr("height", $dimensions[1] + "mm")
+      .attr("width", FRONT.widthMm + "mm")
+      .attr("height", FRONT.heightMm + "mm")
       .attr("viewBox", `0 0 ${width} ${height}`)
       .attr("xmlns", "http://www.w3.org/2000/svg")
       .attr("class", "postcard inline " + ($isMobile ? "border" : ""))
-      .attr("style", "print-color-adjust: exact;"); // preserve background when printing
+      // On screen: 1 layout unit = 1 CSS px. Exports set their own size (postcardExport.js).
+      .attr(
+        "style",
+        `print-color-adjust: exact; width: ${width}px; height: ${height}px;`,
+      ); // print-color-adjust preserves the background when printing
 
     const bg = $svg
       .append("rect")
@@ -450,19 +455,14 @@ https://observablehq.com/@d3/treemap
     : "postcard-desktop border drop-shadow-xl"}
   style={$screenWidth <= 500
     ? $isMobile
-      ? `transform-origin: top left; transform:scale(${($screenWidth - mobileHorizontalInsetPx) / 444}); height: ${(630 * ($screenWidth - 0)) / 444}px;`
-      : `transform-origin: top center; top: calc(50% - 3rem); transform: translateY(-50%) scale(${($screenWidth - mobileHorizontalInsetPx) / 444}); height: ${(630 * ($screenWidth - 0)) / 444}px;`
+      ? `transform-origin: top left; transform:scale(${($screenWidth - mobileHorizontalInsetPx) / width}); height: ${(height * $screenWidth) / width}px;`
+      : `transform-origin: top center; top: calc(50% - 3rem); transform: translateY(-50%) scale(${($screenWidth - mobileHorizontalInsetPx) / width}); height: ${(height * $screenWidth) / width}px;`
     : ""}
 >
   <main class="w-full text-center" bind:this={visWrapper} />
 </div>
 
 <style>
-  :global(svg.postcard) {
-    width: 444px;
-    height: 630px;
-  }
-
   /* Out of document flow: do not use `relative` here or the tall SVG steals flex space from the map */
   .postcard-desktop {
     position: absolute;

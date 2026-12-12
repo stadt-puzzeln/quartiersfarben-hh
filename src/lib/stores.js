@@ -3,12 +3,7 @@ import * as settings from "./settings.js";
 
 export let areaSizes = writable();
 export let circleRadius = writable();
-export let dimensions = writable([
-  settings.postcardWidth,
-  settings.postcardHeight,
-]); // [148 * 3, 210 * 3]
 export let svg = writable();
-export let svgBack = writable();
 export let totalSize = writable(0);
 export let mapCenter = writable();
 export let basemapId = writable("osm");
