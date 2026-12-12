@@ -72,7 +72,7 @@ Goal: one export pipeline whose output can go straight to a print shop, a kiosk 
 
 **Paul wants to see a plain HTML/CSS/JS mockup first, before anything is built into the Svelte app.**
 
-- [ ] **D1 – Mockup** in `mockups/` (static files, no build step, opens straight in a browser)
+- [x] **D1 – Mockup** in `mockups/` (static files, no build step, opens straight in a browser). 2026-12-12: three variants, open `mockups/index.html`: **A Plakat** (yellow poster), **B Stadtplan** (calm, blue), **C Zine** (riso/overprint). Each includes the theme switcher and a "+ Karte 2" tab. Not yet covered: mobile, back side
   - Left panel: a more urban, artistic style
   - Use more of the Stadtpuzzeln colours. The logo uses `#fc0` (yellow), `#f6c` (pink) and `#069` (blue); the app still uses the Basel navy `#313178` / `#9F4305` (`settings.js` → `colors`)
   - Apply the same style to the postcard front: title text and the lat/lng line

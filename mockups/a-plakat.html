@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Quartiersfarben – Mockup A „Plakat“</title>
+<!-- Mockup only: Google Fonts via CDN. The real app would self-host the chosen fonts. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" />
+<link rel="stylesheet" href="base.css" />
+<style>
+  /* A — "Plakat": street-poster look. Yellow paper, black ink, pink + blue as spot colours,
+     hard offset shadows, big condensed headline. Loud, urban, very Stadtpuzzeln. */
+  :root { --y: #fc0; --p: #f6c; --b: #069; --ink: #111; }
+  .variant-a .sidebar { background: var(--y); color: var(--ink); border-right: 3px solid var(--ink); }
+  .variant-a .brand { border-bottom: 3px solid var(--ink); font-family: "Archivo"; }
+  .variant-a .brand-name { font-weight: 800; font-stretch: 75%; font-size: 21px; letter-spacing: .02em; }
+  .variant-a .brand-name b { color: var(--p); }
+  .variant-a .lang { font-weight: 800; border-width: 2.5px; }
+
+  .variant-a .title { font-family: "Archivo"; font-weight: 900; font-stretch: 62%; font-size: 92px; text-transform: uppercase; letter-spacing: -.01em; }
+  .variant-a .title span:last-child { color: var(--y); -webkit-text-stroke: 2.5px var(--ink); text-shadow: 5px 5px 0 var(--p); }
+  .variant-a .claim { display: inline-block; background: var(--ink); color: var(--y); font-family: "Fira Mono"; font-size: 13px; padding: 4px 10px; transform: rotate(-1.5deg); }
+  .variant-a .intro { font-size: 15px; }
+
+  .variant-a .themes-label, .variant-a .step-hint { font-family: "Fira Mono"; text-transform: uppercase; font-size: 12px; opacity: 1; }
+  .variant-a .theme { border: 2.5px solid var(--ink); font-weight: 700; font-family: "Archivo"; box-shadow: 3px 3px 0 var(--ink); }
+  .variant-a .theme i { border: 1.5px solid var(--ink); }
+  .variant-a .theme.is-active { background: var(--ink); color: var(--y); box-shadow: 3px 3px 0 var(--p); }
+  .variant-a .theme:not(.is-active):not([data-theme=landuse]) { background: transparent; border-style: dashed; box-shadow: none; }
+
+  .variant-a .step { border-top: 3px solid var(--ink); padding-top: 14px; }
+  .variant-a .step-head { font-family: "Archivo"; font-weight: 900; font-stretch: 75%; text-transform: uppercase; font-size: 26px; }
+  .variant-a .step-num { width: 34px; height: 34px; display: grid; place-items: center; background: var(--ink); color: var(--y); font-size: 20px; }
+  .variant-a .step-2 .step-num { background: var(--p); color: var(--ink); }
+  .variant-a .step-3 .step-num { background: var(--b); color: #fff; }
+  .variant-a input:not([type]) , .variant-a .search input, .variant-a .field input { border: 2.5px solid var(--ink); background: #fff; box-shadow: 4px 4px 0 var(--ink); outline: none; }
+  .variant-a .search input:focus, .variant-a .field input:focus { box-shadow: 4px 4px 0 var(--p); }
+  .variant-a .field span { font-weight: 700; }
+  .variant-a .toggle-ui { background: #fff; border: 2px solid var(--ink); }
+  .variant-a .toggle-ui::after { background: var(--ink); top: 2px; left: 2px; }
+  .variant-a .toggle input:checked + .toggle-ui { background: var(--p); }
+
+  .variant-a .pills { border: 2.5px solid var(--ink); background: #fff; }
+  .variant-a .pills button { font-weight: 800; font-family: "Archivo"; }
+  .variant-a .pills button + button { border-left: 2.5px solid var(--ink); }
+  .variant-a .pills button.is-active { background: var(--ink); color: var(--y); }
+  .variant-a .printshop summary { font-weight: 700; }
+  .variant-a .cta { background: var(--p); color: var(--ink); border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); font-family: "Archivo"; font-weight: 900; font-stretch: 80%; text-transform: uppercase; font-size: 22px; transition: transform .1s, box-shadow .1s; }
+  .variant-a .cta:hover { transform: translate(3px, 3px); box-shadow: 3px 3px 0 var(--ink); }
+  .variant-a .foot { font-family: "Fira Mono"; opacity: .8; }
+
+  .variant-a .zoom button { background: var(--y); border: 2.5px solid var(--ink); font-weight: 900; box-shadow: 3px 3px 0 var(--ink); }
+  .variant-a .radius > span { font-family: "Archivo"; font-weight: 900; text-transform: uppercase; background: var(--ink); color: var(--y); padding: 2px 8px; align-self: flex-start; }
+  .variant-a .legend span { background: #fff; border: 2px solid var(--ink); font-family: "Fira Mono"; }
+  .variant-a .legend i { border: 1px solid var(--ink); }
+  .variant-a .map-circle { border: 4px solid var(--ink); box-shadow: 0 0 0 4px var(--y); }
+
+  .variant-a .card { border: 3px solid var(--ink); box-shadow: 10px 10px 0 var(--ink); }
+  .variant-a .page { background: #fff; border: 2.5px solid var(--ink); font-family: "Archivo"; font-weight: 800; text-transform: uppercase; }
+  .variant-a .page.is-active { background: var(--ink); color: var(--y); }
+  .variant-a .page.is-soon { border-style: dashed; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="assets/minimap.js"></script>
+<script src="shared.js"></script>
+<script>QF.mount({ variant: "a" });</script>
+</body>
+</html>
