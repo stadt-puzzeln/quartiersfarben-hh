@@ -109,7 +109,7 @@
     return `
     <aside class="sidebar">
       <header class="brand">
-        <img src="../static/stadtpuzzeln-mark.svg" alt="" class="brand-mark" />
+        <img src="../../static/stadtpuzzeln-mark.svg" alt="" class="brand-mark" />
         <span class="brand-name">Stadt<b>.</b>puzzeln</span>
         <button class="lang">DE</button>
       </header>
@@ -159,7 +159,7 @@
           <button class="page" data-page="back">Rückseite</button>
           <button class="page is-soon" title="Zweite Karte: kommt mit M4">+ Karte 2 · Bäume</button>
         </div>
-        <div class="card"><svg class="card-svg"></svg><img class="card-back" src="assets/back.png" alt="Rückseite" hidden /></div>
+        <div class="card"><svg class="card-svg"></svg><img class="card-back" src="../assets/back.png" alt="Rückseite" hidden /></div>
       </div>
     </main>`;
   }

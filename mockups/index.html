@@ -2,49 +2,38 @@
 <html lang="de">
 <head>
 <meta charset="utf-8" />
-<title>Quartiersfarben – M3 Design-Mockups</title>
+<title>Quartiersfarben – Mockups Runde 2</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700&display=swap" />
+<link rel="stylesheet" href="common.css" />
 <style>
-  body { margin: 0; padding: 28px; font-family: system-ui, sans-serif; background: #e9e9e9; color: #111; }
-  h1 { margin: 0 0 6px; font-size: 24px; }
-  p.lead { margin: 0 0 22px; max-width: 70ch; line-height: 1.5; }
-  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
-  figure { margin: 0; background: #fff; padding: 12px; box-shadow: 0 2px 10px rgba(0,0,0,.12); }
-  .frame { position: relative; width: 100%; aspect-ratio: 1440 / 900; overflow: hidden; border: 1px solid #ccc; }
-  .frame iframe { position: absolute; top: 0; left: 0; width: 1440px; height: 900px; border: 0; transform-origin: 0 0; pointer-events: none; }
-  figcaption { padding-top: 10px; line-height: 1.45; font-size: 14px; }
-  figcaption a { font-weight: 700; font-size: 16px; color: #069; }
-  ul { margin: 6px 0 0; padding-left: 18px; }
+  body { padding: 40px 48px; background: #f1efea; }
+  h1 { margin: 0 0 6px; }
+  p { max-width: 70ch; line-height: 1.5; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 28px; }
+  figure { margin: 0; }
+  .frame { aspect-ratio: 16 / 10; border: var(--line) solid var(--ink); background: #fff; overflow: hidden; position: relative; }
+  iframe { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; border: 0; transform: scale(var(--s, .3)); transform-origin: 0 0; pointer-events: none; }
+  figcaption { margin-top: 12px; line-height: 1.45; }
+  figcaption a { font-weight: 700; color: inherit; }
 </style>
 </head>
 <body>
-<h1>Quartiersfarben Hamburg – Design-Varianten (M3, Entwurf)</h1>
-<p class="lead">Drei Richtungen für die Seitenleiste und die Vorderseite der Postkarte, jeweils mit Themen-Umschalter
-(Vorbereitung M4) und Platz für eine zweite Karte. Klick öffnet die Variante in voller Größe – dort sind Text,
-Koordinaten, Vorder-/Rückseite und die Auswahlknöpfe klickbar. Karte und Zahlen sind Platzhalter.</p>
-<div class="grid">
-  <figure>
-    <div class="frame"><iframe src="a-plakat.html" loading="lazy"></iframe></div>
-    <figcaption><a href="a-plakat.html">A · Plakat</a>
-      <ul><li>Gelbe Fläche, schwarze Linien, harte Schatten, große schmale Versalien</li>
-      <li>Laut, urban, sehr nah am Logo</li><li>Karte: Titel in Versalien, Koordinaten auf gelbem Balken, gelbe Hamburg-Silhouette</li></ul></figcaption>
-  </figure>
-  <figure>
-    <div class="frame"><iframe src="b-stadtplan.html" loading="lazy"></iframe></div>
-    <figcaption><a href="b-stadtplan.html">B · Stadtplan</a>
-      <ul><li>Weiß, Blau als Hauptfarbe, Gelb/Pink/Blau als kleine Puzzle-Akzente, runde Formen</li>
-      <li>Ruhig, freundlich, am besten lesbar; nächste an der heutigen App</li><li>Karte: Titel fett mit Dreifarben-Unterstrich, Koordinaten blau</li></ul></figcaption>
-  </figure>
-  <figure>
-    <div class="frame"><iframe src="c-zine.html" loading="lazy"></iframe></div>
-    <figcaption><a href="c-zine.html">C · Zine</a>
-      <ul><li>Papierton, Pink und Blau übereinander gedruckt (Riso), Monospace, Klebeband, Schnittlinien</li>
-      <li>Am künstlerischsten, passt zum „selbst gemachten“ Druckprodukt</li><li>Karte: Mono-Titel mit Pink-Textmarker, Koordinaten als Stempel</li></ul></figcaption>
-  </figure>
-</div>
-<script>
-  // scale the 1440×900 pages into the thumbnails
-  const fit = () => document.querySelectorAll(".frame").forEach((f) => (f.querySelector("iframe").style.transform = `scale(${f.clientWidth / 1440})`));
-  addEventListener("resize", fit); fit();
-</script>
+  <h1 class="wordmark">Quartiers<span class="dot">.</span><span class="light">farben</span> · Runde 2</h1>
+  <p>Drei Ideen statt drei Stile. Alle drei nutzen dieselbe Sprache aus dem Stadtpuzzeln-Logo
+    (weißes Papier, feine schwarze Linie, versetzte Farbfelder, Sucher-Ecken), siehe <a href="KONZEPT.md">KONZEPT.md</a>.
+    Oben in jeder Seite lässt sich der Beispielort umschalten.</p>
+  <div class="grid">
+    <figure><div class="frame"><iframe src="d-sucher.html" loading="lazy"></iframe></div>
+      <figcaption><a href="d-sucher.html">D · Sucher</a><br />Bekanntes Layout (Seitenleiste + Karte), konsequent in der Logo-Sprache. Kreis und Karte im Sucher.</figcaption></figure>
+    <figure><div class="frame"><iframe src="e-werkbank.html" loading="lazy"></iframe></div>
+      <figcaption><a href="e-werkbank.html">E · Werkbank</a><br />Die Postkarte liegt groß auf dem Tisch, die Karte ist das Sucherfenster, die Schritte laufen unten als Leiste.</figcaption></figure>
+    <figure><div class="frame"><iframe src="f-quartier.html" loading="lazy"></iframe></div>
+      <figcaption><a href="f-quartier.html">F · Das Quartier spricht</a><br />Die Oberfläche nimmt die Farben des Ortes an: Farbstreifen, ein Satz, sortierte Anteile; Akzent = häufigste Nutzung.</figcaption></figure>
+  </div>
+  <p style="margin-top:36px"><a href="round1/index.html">Runde 1 (A Plakat, B Stadtplan, C Zine)</a></p>
+  <script>
+    const fit = () => document.querySelectorAll(".frame").forEach((f) => f.style.setProperty("--s", f.clientWidth / 1440));
+    addEventListener("resize", fit); fit();
+  </script>
 </body>
 </html>

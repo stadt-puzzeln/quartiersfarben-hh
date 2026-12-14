@@ -1,21 +1,25 @@
 # M3 design mockups
 
-Static HTML/CSS/JS, no build step. Open `index.html` in a browser: it shows the three variants
-side by side, and each one opens full-size (1440 × 900 desktop layout).
+Static HTML/CSS/JS, no build step. Open `index.html` in a browser; each variant opens
+full-size (1440 × 900 desktop layout). The thinking behind round 2 is in `KONZEPT.md` (German).
 
-| File | Direction |
+## Round 2 (current)
+
+| File | Idea |
 |---|---|
-| `a-plakat.html` | A · Plakat: yellow poster, black ink, hard shadows, condensed caps |
-| `b-stadtplan.html` | B · Stadtplan: white, blue, small puzzle-colour accents, rounded |
-| `c-zine.html` | C · Zine: riso/overprint, monospace, tape and cut lines |
+| `d-sucher.html` | D · Sucher: today's sidebar + map layout, drawn in the logo's language (viewfinder corners, offset colour fields) |
+| `e-werkbank.html` | E · Werkbank: the postcard is the centrepiece on a "table", the map is the viewfinder next to it, steps run along the bottom |
+| `f-quartier.html` | F · Das Quartier spricht: the UI takes on the place's colours (share strip, sentence, ranked shares; accent = dominant land use) |
 
-All three share the structure (`shared.js`, `base.css`): brand bar, title + intro, **theme
-switcher** (Flächennutzung active; Straßenbäume/Geschosse "bald", for M4), steps 1–3 (find a
-place, design the card, download), map with circle, radius and legend, and the postcard with
-tabs for **Vorderseite / Rückseite / "+ Karte 2"** (where a second card would go in M4).
+Shared: `common.css` (wordmark, viewfinder corners `.vf`, offset-fill buttons `.ink`, CTA, map,
+flip card) and `common.js` (`window.QF2`: categories, example places, treemap + postcard front
+renderer, sentence, mockup-only place switcher at the top).
 
-Placeholders: the map is a static screenshot (`assets/map.jpg`), the treemap numbers are
-fixed (Hamburg-Altstadt, 250 m), the back side is the M2 export (`assets/back.png`, not restyled).
-Fonts: Fira Mono and IBM Plex from `src/assets/fonts`; Archivo / Space Grotesk via Google Fonts
-CDN for the mockup only. The real app would self-host whatever is chosen.
-Not covered yet: mobile layout, the back side, the address dropdown.
+Placeholders: the map is a static screenshot (`assets/map.jpg`). Hamburg-Altstadt uses real
+numbers; Volksdorf and Wilhelmsburg are invented. The back side is still the M2 export
+(`assets/back.png`). Not covered yet: mobile layout, the back side design, the address dropdown.
+
+## Round 1
+
+`round1/`: A Plakat, B Stadtplan, C Zine (rejected: brand colours as large surfaces clash with
+the land-use colours, and they were skins rather than ideas).

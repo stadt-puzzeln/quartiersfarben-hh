@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Quartiersfarben – E „Werkbank“</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" />
+<link rel="stylesheet" href="common.css" />
+<style>
+  /* E — "Werkbank": the postcard is the main thing, lying on a table. The map is the
+     viewfinder you aim at the city; the three steps run along the bottom like a workflow.
+     Front, back and (later) card 2 lie side by side as a print sheet. */
+  body { background: #f1efea; }
+  .app { display: grid; grid-template-rows: auto 1fr auto; height: 100vh; }
+  header { display: flex; align-items: center; gap: 28px; padding: 12px 28px; background: #fff; border-bottom: var(--line) solid var(--ink); }
+  header img { height: 36px; }
+  header .wordmark { font-size: 26px; }
+  header nav { display: flex; gap: 10px; margin-left: auto; }
+  header nav .ink { font-size: 13.5px; padding: 6px 12px; }
+  header .lang { padding: 4px 10px; font-size: 13px; }
+
+  .work { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 48px; padding: 34px 48px 26px; min-height: 0; }
+
+  .finder { position: relative; display: flex; flex-direction: column; min-height: 0; }
+  .finder h2, .sheet h2 { margin: 0 0 12px; font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; }
+  .finder h2 span:last-child, .sheet h2 span:last-child { font-family: "Fira Mono"; font-weight: 400; color: #555; }
+  .window { position: relative; flex: 1; min-height: 0; --vf-gap: 12px; --vf-len: 30px; --vf-w: 2.5px; }
+  .window .inner { position: absolute; inset: 0; overflow: hidden; border: var(--line) solid var(--ink); background: #fff; }
+  .window .map { --r: 120px; }
+  .window .search { position: absolute; left: 14px; right: 14px; top: 14px; display: flex; }
+  .window .search .field { box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+  .window .radius { position: absolute; right: 14px; bottom: 14px; background: #fff; }
+  .window .radius .ink { padding: 5px 10px; font-size: 13px; }
+  .window .zoom { position: absolute; left: 14px; bottom: 14px; display: flex; background: #fff; border: var(--line) solid var(--ink); }
+  .window .zoom button { width: 32px; height: 30px; }
+  .window .zoom button + button { border-left: var(--line) solid var(--ink); }
+
+  .sheet { display: flex; flex-direction: column; min-height: 0; }
+  .table { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 30px; }
+  .main-card { height: 100%; max-height: 560px; aspect-ratio: 105 / 148; }
+  .main-card .flip-inner { height: 100%; width: auto; }
+  .thumbs { display: flex; flex-direction: column; gap: 16px; align-self: center; }
+  .thumb { width: 92px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; text-align: left; }
+  .thumb .paper { background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2), 0 6px 14px rgba(0,0,0,.12); }
+  .thumb.front .paper { aspect-ratio: 105/148; }
+  .thumb.back .paper { aspect-ratio: 148/105; background: url(assets/back.png) center / cover; }
+  .thumb.next .paper { aspect-ratio: 105/148; border: var(--line) dashed #888; box-shadow: none; background: transparent; display: grid; place-items: center; font-size: 22px; color: #888; }
+  .thumb.on .paper { outline: 2px solid var(--ink); outline-offset: 4px; }
+  .thumb.next { color: #777; }
+
+  footer.steps { display: grid; grid-template-columns: 1fr 1fr 1.2fr; background: #fff; border-top: var(--line) solid var(--ink); }
+  .stepbox { padding: 16px 28px 18px; display: flex; flex-direction: column; gap: 8px; }
+  .stepbox + .stepbox { border-left: var(--line) solid var(--ink); }
+  .stepbox h3 { margin: 0; font-size: 15px; display: flex; gap: 10px; align-items: baseline; }
+  .stepbox h3 .n { font-family: "Fira Mono"; font-weight: 400; font-size: 12px; }
+  .stepbox .line { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .stepbox .cta { width: auto; padding: 10px 18px; margin-left: auto; }
+  .stepbox .muted { font-size: 13px; color: #555; }
+  .mock-places { top: auto; bottom: 10px; left: 12px; transform: none; } /* header is full here */
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <img src="../static/stadtpuzzeln-mark.svg" alt="Stadt.puzzeln" />
+    <h1 class="wordmark">Quartiers<span class="dot">.</span><span class="light">farben</span></h1>
+    <nav aria-label="Thema">
+      <button class="ink on">Flächennutzung</button>
+      <button class="ink soon">Straßenbäume<small>bald</small></button>
+      <button class="ink soon">Geschosse<small>bald</small></button>
+    </nav>
+    <button class="ink lang">DE</button>
+  </header>
+
+  <div class="work">
+    <section class="finder">
+      <h2><span>Sucher · Ausschnitt wählen</span><span id="coordline"></span></h2>
+      <div class="window vf"><div class="inner">
+        <div class="map"><div class="veil"></div><div class="circle"></div></div>
+        <div class="search"><input class="field" placeholder="Adresse in Hamburg suchen …" /></div>
+        <div class="zoom"><button>+</button><button>−</button></div>
+        <div class="radius seg" data-seg><button class="ink on">250 m</button><button class="ink">500 m</button></div>
+      </div></div>
+    </section>
+
+    <section class="sheet">
+      <h2><span>Ihre Postkarte</span><span>A6 · 105 × 148 mm</span></h2>
+      <div class="table">
+        <div class="main-card flip" id="flip"><div class="flip-inner">
+          <div class="face"><svg id="card"></svg></div>
+          <div class="face rear"><img src="assets/back.png" alt="Rückseite" /></div>
+        </div></div>
+        <div class="thumbs">
+          <button class="thumb front on" data-side="front"><div class="paper"><svg id="thumb"></svg></div>Vorderseite</button>
+          <button class="thumb back" data-side="back"><div class="paper"></div>Rückseite</button>
+          <button class="thumb next" title="Kommt mit M4"><div class="paper">+</div>Karte 2 · Bäume</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="steps">
+    <div class="stepbox"><h3><span class="n">01</span>Ausschnitt</h3><span class="muted">Im Sucher die Karte verschieben oder eine Adresse suchen.</span></div>
+    <div class="stepbox"><h3><span class="n">02</span>Beschriften</h3>
+      <div class="line"><input class="field" id="title" style="flex:1;padding:7px 10px" /><label class="switch"><input type="checkbox" id="coords" checked /><i></i>Koordinaten</label></div></div>
+    <div class="stepbox"><h3><span class="n">03</span>Mitnehmen</h3>
+      <div class="line"><div class="seg" data-seg><button class="ink on" style="padding:6px 11px">PDF</button><button class="ink" style="padding:6px 11px">PNG</button><button class="ink" style="padding:6px 11px">SVG</button></div>
+        <label class="muted"><input type="checkbox" /> für Druckerei</label>
+        <button class="cta">Herunterladen</button></div></div>
+  </footer>
+</div>
+<script src="assets/minimap.js"></script>
+<script src="common.js"></script>
+<script>
+  const { PLACES, renderCard, placeSwitcher } = QF2;
+  let place = "altstadt";
+  const title = document.getElementById("title"), coords = document.getElementById("coords");
+  function draw() {
+    const p = PLACES[place];
+    title.placeholder = p.name;
+    const opts = { title: title.value.trim(), coords: coords.checked };
+    renderCard(document.getElementById("card"), p, opts);
+    renderCard(document.getElementById("thumb"), p, opts);
+    document.getElementById("coordline").textContent = `${p.lat.toFixed(4)} N · ${p.lng.toFixed(4)} E`;
+  }
+  title.oninput = draw; coords.onchange = draw;
+  document.querySelectorAll(".thumb[data-side]").forEach((t) => t.onclick = () => {
+    document.querySelectorAll(".thumb[data-side]").forEach((x) => x.classList.toggle("on", x === t));
+    document.getElementById("flip").classList.toggle("back", t.dataset.side === "back");
+  });
+  document.querySelectorAll("[data-seg]").forEach((g) => g.onclick = (e) => { const b = e.target.closest("button"); if (b) g.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); });
+  placeSwitcher((k) => { place = k; draw(); });
+  document.fonts.ready.then(draw); draw();
+</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 /* M3 mockup — shared layout. Variants (a/b/c) only restyle; structure stays the same. */
-@font-face { font-family: "Fira Mono"; src: url("../src/assets/fonts/FiraMono.ttf"); }
-@font-face { font-family: "IBM Plex Sans Text"; src: url("../src/assets/fonts/IBMPlexSansText.ttf"); }
-@font-face { font-family: "IBM Plex Sans Bold"; src: url("../src/assets/fonts/IBMPlexSansBold.ttf"); }
+@font-face { font-family: "Fira Mono"; src: url("../../src/assets/fonts/FiraMono.ttf"); }
+@font-face { font-family: "IBM Plex Sans Text"; src: url("../../src/assets/fonts/IBMPlexSansText.ttf"); }
+@font-face { font-family: "IBM Plex Sans Bold"; src: url("../../src/assets/fonts/IBMPlexSansBold.ttf"); }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
@@ -52,7 +52,7 @@ input { font: inherit; }
 
 /* ---- stage: map + card ---- */
 .stage { position: relative; overflow: hidden; }
-.map { position: absolute; inset: 0; background: url("assets/map.jpg") center / cover; }
+.map { position: absolute; inset: 0; background: url("../assets/map.jpg") center / cover; }
 .map::before { content: ""; position: absolute; inset: 0; background: rgba(255,255,255,.4);
   -webkit-mask: radial-gradient(circle at 34% 50%, transparent 170px, #000 171px);
           mask: radial-gradient(circle at 34% 50%, transparent 170px, #000 171px); }
