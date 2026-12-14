@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Quartiersfarben – J mobil</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" />
+<style>
+  /* J on a phone (390 × 844): header piece on top, the map in the middle, and the steps as a
+     horizontal strip of jigsaw pieces at the bottom that you swipe through (the next piece
+     peeks in). The postcard is taped onto the map as a thumbnail and opens full screen.
+     URL params for the mockup: ?s=1..4 (piece in view), ?card=front|back (overlay open). */
+  @font-face { font-family: "Fira Mono"; src: url("../src/assets/fonts/FiraMono.ttf"); }
+  :root { --y: #fc0; --p: #f6c; --b: #069; --ink: #1b1b1b; --paper: #f6f1e7; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: "Fira Mono", monospace; color: var(--ink); font-size: 14px; overflow: hidden; }
+  button, input { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  input { cursor: text; outline: none; }
+  .paper { background-color: var(--paper); background-image: radial-gradient(rgba(0,0,0,.06) 1px, transparent 1.2px); background-size: 6px 6px; }
+
+  .map { position: fixed; inset: 0; background: url("assets/map.jpg") 38% 46% / auto 1000px; filter: saturate(.85) contrast(1.05); }
+  .map::before { content: ""; position: absolute; inset: 0; background: rgba(255,255,255,.55);
+    -webkit-mask: radial-gradient(circle at 50% 310px, transparent 100px, #000 101px); mask: radial-gradient(circle at 50% 310px, transparent 100px, #000 101px); }
+  .ring { position: fixed; left: 50%; top: 310px; width: 202px; height: 202px; transform: translate(-50%, -50%); border-radius: 50%;
+    border: 2px dashed #fff; outline: 2px dashed var(--ink); outline-offset: 2px; }
+  .dot { position: fixed; left: 50%; top: 310px; width: 11px; height: 11px; transform: translate(-50%, -50%); border-radius: 50%; background: var(--ink); border: 3px solid #fff; }
+
+  /* header piece */
+  .head { position: fixed; left: 0; right: 0; top: 0; height: 62px; z-index: 5; }
+  .head svg { position: absolute; left: 0; top: 0; overflow: visible; }
+  .head .row { position: relative; display: flex; align-items: center; gap: 10px; padding: 10px 14px; }
+  .head img { height: 34px; }
+  .wm { display: flex; flex-direction: column; font-family: "Archivo"; font-weight: 900; font-stretch: 110%; font-size: 19px; line-height: .9; letter-spacing: -.02em; }
+  .wm span:first-child { color: var(--p); mix-blend-mode: multiply; }
+  .wm span:last-child { color: var(--b); mix-blend-mode: multiply; margin: -2px 0 0 10px; }
+  .head .lang { margin-left: auto; border: 1.5px dashed var(--ink); padding: 3px 8px; font-size: 12px; }
+
+  /* map controls */
+  .theme { position: fixed; left: 14px; top: 92px; border: 1.5px solid var(--ink); background: var(--p); padding: 5px 10px; font-size: 12.5px; }
+  .theme::before { content: ""; position: absolute; left: 50%; top: -7px; width: 30px; height: 11px; transform: translateX(-50%) rotate(-4deg); background: rgba(255, 204, 0, .8); }
+  .tools { position: fixed; right: 14px; top: 86px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  .tape { display: inline-block; background: rgba(255, 204, 0, .85); padding: 2px 8px; font-size: 12px; transform: rotate(-2deg); }
+  .pills { display: inline-flex; border: 1.5px solid var(--ink); background: #fff; }
+  .pills button { padding: 4px 9px; font-size: 12.5px; }
+  .pills button + button { border-left: 1.5px dashed var(--ink); }
+  .pills button.on { background: var(--p); }
+
+  /* taped postcard thumbnail */
+  .thumb { position: fixed; right: 18px; top: 410px; width: 76px; transform: rotate(3deg); box-shadow: 0 6px 14px rgba(0,0,0,.35); background: #fff; }
+  .thumb::before { content: ""; position: absolute; left: 18px; top: -7px; width: 40px; height: 13px; background: rgba(255, 204, 0, .8); transform: rotate(-6deg); z-index: 1; }
+  .thumb svg { display: block; width: 100%; }
+  .thumb span { position: absolute; left: -64px; bottom: 6px; font-size: 11.5px; background: #fff; padding: 1px 5px; border: 1.5px solid var(--ink); transform: rotate(-3deg); white-space: nowrap; }
+
+  /* the strip of pieces */
+  .strip { position: fixed; left: 0; right: 0; bottom: 0; height: 262px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .strip::-webkit-scrollbar { display: none; }
+  .track { position: relative; height: 100%; }
+  .piece { position: absolute; top: 30px; width: 320px; height: 220px; scroll-snap-align: start; scroll-margin-left: 14px; }
+  .piece svg.shape { position: absolute; left: -50px; top: -50px; overflow: visible; pointer-events: none; }
+  .piece .body { position: relative; padding: 18px 26px 0 22px; display: flex; flex-direction: column; gap: 10px; }
+  .piece h2 { margin: 0; font-family: "Archivo"; font-size: 20px; font-weight: 800; display: flex; gap: 9px; align-items: baseline; }
+  .piece h2 .n { font-weight: 900; font-size: 28px; line-height: 1; }
+  .piece .u { border-bottom: 1.5px solid currentColor; padding: 4px 0; width: 100%; font-size: 15px; }
+  .piece .u::placeholder { color: inherit; opacity: .55; }
+  .piece .hint { margin: 0; font-size: 12px; }
+  .piece .opts { display: flex; gap: 12px; font-size: 13px; align-items: center; flex-wrap: wrap; }
+  .piece .opts button { opacity: .6; }
+  .piece .opts button.on { opacity: 1; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+  .piece .go { align-self: flex-start; font-family: "Archivo"; font-weight: 800; font-size: 18px; display: flex; gap: 9px; align-items: center; }
+  .piece.blue.active { color: #fff; }
+  .shape .fill { transition: opacity .25s; }
+  .piece:not(.active) .shape .fill { opacity: 0; }
+  .chain { display: flex; flex-direction: column; gap: 2px; font-size: 11.5px; }
+  .chain a { color: inherit; }
+  .chain a b { font-weight: 700; }
+  .small { font-size: 10.5px; line-height: 1.45; margin: 0; color: #444; }
+  .dots { position: fixed; left: 14px; bottom: 236px; display: flex; gap: 5px; }
+  .dots i { font-style: normal; font-size: 11px; width: 20px; height: 20px; display: grid; place-items: center; border: 1.5px solid var(--ink); background: #fff; }
+  .dots i.on { background: var(--ink); color: #fff; }
+
+  /* postcard overlay */
+  .overlay { position: fixed; inset: 0; z-index: 20; display: none; flex-direction: column; align-items: center; gap: 14px; padding: 18px 18px 24px; }
+  .overlay.open { display: flex; }
+  .overlay .bar { align-self: stretch; display: flex; justify-content: space-between; align-items: center; }
+  .overlay .bar button { border: 1.5px solid var(--ink); padding: 5px 10px; font-size: 12.5px; background: #fff; }
+  .tabs { display: flex; gap: 6px; }
+  .tabs button { border: 1.5px solid var(--ink); padding: 5px 10px; font-size: 12.5px; background: #fff; }
+  .tabs button.on { background: var(--b); color: #fff; }
+  .tabs button.soon { border-style: dashed; color: #555; background: none; }
+  .big { position: relative; width: 100%; margin-top: 8px; box-shadow: 0 12px 26px rgba(0,0,0,.3); background: #fff; transform: rotate(-1deg); }
+  .big::before, .big::after { content: ""; position: absolute; width: 70px; height: 20px; background: rgba(255, 204, 0, .75); top: -9px; z-index: 1; }
+  .big::before { left: 24px; transform: rotate(-8deg); } .big::after { right: 24px; transform: rotate(6deg); }
+  .big svg { display: block; width: 100%; }
+  .big.rot { width: 330px; height: 466px; transform: rotate(1deg); }
+  .big.rot::before, .big.rot::after { display: none; }
+  .big.rot svg { position: absolute; left: 50%; top: 50%; width: 466px; height: 330px; transform: translate(-50%, -50%) rotate(90deg); }
+  .turnhint { font-size: 11.5px; color: #555; margin-top: -4px; }
+  .overlay .cta { margin-top: auto; align-self: stretch; background: var(--ink); color: var(--paper); font-family: "Archivo"; font-weight: 800; font-size: 18px; padding: 13px; box-shadow: 5px 5px 0 var(--p); }
+</style>
+</head>
+<body>
+<div class="map"></div>
+<div class="ring"></div>
+<div class="dot"></div>
+
+<header class="head"><svg id="headShape" width="390" height="120"></svg>
+  <div class="row"><img src="../static/stadtpuzzeln-mark.svg" alt="Stadt.puzzeln" /><div class="wm"><span>Quartiers</span><span>farben</span></div><button class="lang paper">DE</button></div></header>
+
+<button class="theme">Flächennutzung ▾</button>
+<div class="tools"><span class="tape">Radius</span><div class="pills" data-seg><button class="on">250 m</button><button>500 m</button></div></div>
+<button class="thumb" id="thumbBtn"><svg id="thumb"></svg><span>Postkarte ansehen →</span></button>
+
+<div class="dots" id="dots"><i class="on">1</i><i>2</i><i>3</i><i>i</i></div>
+<div class="strip" id="strip"><div class="track" id="track">
+  <div class="piece pink"><div class="body">
+    <h2><span class="n">1</span>Ort finden</h2>
+    <input class="u" placeholder="Adresse, z. B. Rathausmarkt 1" />
+    <p class="hint">… oder die Karte verschieben. Der Kreis bleibt in der Mitte.</p>
+  </div></div>
+  <div class="piece blue"><div class="body">
+    <h2><span class="n">2</span>Karte gestalten</h2>
+    <input class="u" id="title" />
+    <div class="opts" data-seg><span>Koordinaten</span><button class="on" id="cOn">zeigen</button><button id="cOff">weglassen</button></div>
+  </div></div>
+  <div class="piece yellow"><div class="body">
+    <h2><span class="n">3</span>Herunterladen</h2>
+    <div class="opts" data-seg><button class="on">PDF</button><button>PNG</button><button>SVG</button></div>
+    <label class="hint"><input type="checkbox" /> für die Druckerei</label>
+    <button class="go"><svg width="20" height="20" viewBox="-6 -6 42 42"><path class="pp" fill="currentColor" /></svg>Postkarte holen</button>
+  </div></div>
+  <div class="piece about"><div class="body" style="gap:7px">
+    <h2 style="font-size:16px">Ein Puzzle aus vier Städten</h2>
+    <div class="chain">
+      <a href="https://kiezcolors.odis-berlin.de/"><b>Kiezcolors</b> · Berlin</a>
+      <a href="https://cartolab.at/graetzlfarben/"><b>Grätzlfarben</b> · Wien</a>
+      <a href="https://github.com/statabs/quartierfarben"><b>Quartierfarben</b> · Basel</a>
+      <a href="https://github.com/stadt-puzzeln/quartiersfarben-hh"><b>Quartiersfarben</b> · Hamburg ↗ GitHub</a>
+    </div>
+    <p class="small">Daten: Urban Data Platform Hamburg (LGV) · Karte © OpenStreetMap<br /><u>Impressum</u> · <u>Datenschutz</u> · <u>Barrierefreiheit</u></p>
+  </div></div>
+</div></div>
+
+<div class="overlay paper" id="overlay">
+  <div class="bar"><button id="close">← zur Karte</button><div class="tabs" id="tabs"><button class="on" data-side="front">Vorne</button><button data-side="back">Hinten</button><button class="soon">+ Karte 2</button></div></div>
+  <div class="big" id="big"><svg id="bigsvg"></svg></div>
+  <span class="turnhint" id="turnhint" hidden>↻ Rückseite quer – Handy drehen zum Lesen</span>
+  <button class="cta">Postkarte holen (PDF)</button>
+</div>
+
+<script src="assets/minimap.js"></script>
+<script src="common.js"></script>
+<script src="zine.js"></script>
+<script>
+  const { PLACES, placeSwitcher, piecePath } = QF2;
+  const qs = new URLSearchParams(location.search);
+  let place = "altstadt", coords = true, side = qs.get("card") || "front";
+  const title = document.getElementById("title");
+  document.querySelectorAll(".pp").forEach((p) => p.setAttribute("d", piecePath(30, 30, { t: 1, r: 1, b: -1, l: -1 }, 9)));
+  const dots = (i) => `<defs><pattern id="dots${i}" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#f6f1e7" /><circle cx="3" cy="3" r="1" fill="rgba(0,0,0,.06)" /></pattern></defs>`;
+
+  // header: one wide piece with a tab hanging down into the map
+  document.getElementById("headShape").innerHTML = dots("h") +
+    `<path d="${piecePath(390, 62, { b: 1 }, 22)}" fill="url(#dotsh)" stroke="#1b1b1b" stroke-width="1.5" />`;
+
+  // strip: pieces side by side, each right tab in the next piece's left hole
+  const COLORS = { pink: "#f6c", blue: "#006699", yellow: "#fc0" };
+  const PW = 320, PH = 220, K = 30, GAP = 4, X0 = 14;
+  const pieces = [...document.querySelectorAll(".piece")];
+  pieces.forEach((el, i) => {
+    const last = i === pieces.length - 1;
+    const d = piecePath(PW, PH, { l: i ? -1 : 0, r: last ? 0 : 1, t: i % 2 ? 1 : -1 }, K);
+    const color = COLORS[el.classList[1]];
+    el.style.left = X0 + i * (PW + GAP) + "px";
+    if (i) el.querySelector(".body").style.paddingLeft = "40px";
+    el.insertAdjacentHTML("afterbegin", `<svg class="shape" width="${PW + 100}" height="${PH + 100}" viewBox="-50 -50 ${PW + 100} ${PH + 100}">${dots(i)}
+      <path d="${d}" fill="url(#dots${i})" />
+      ${color ? `<path class="fill" d="${d}" fill="${color}" transform="translate(-5 -4)" style="mix-blend-mode:multiply" />` : ""}
+      <path d="${d}" fill="none" stroke="#1b1b1b" stroke-width="1.5" /></svg>`);
+  });
+  const strip = document.getElementById("strip");
+  document.getElementById("track").style.width = X0 * 2 + pieces.length * (PW + GAP) + 40 + "px";
+  function onScroll() {
+    const i = Math.round(strip.scrollLeft / (PW + GAP));
+    pieces.forEach((p, j) => p.classList.toggle("active", j === i));
+    document.querySelectorAll("#dots i").forEach((d, j) => d.classList.toggle("on", j === i));
+  }
+  strip.addEventListener("scroll", onScroll);
+  document.querySelectorAll("#dots i").forEach((d, j) => d.onclick = () => strip.scrollTo({ left: j * (PW + GAP), behavior: "smooth" }));
+
+  function draw() {
+    const p = PLACES[place];
+    title.placeholder = p.name;
+    const opts = { title: title.value.trim(), coords };
+    ZINE.front(document.getElementById("thumb"), p, opts);
+    ZINE[side](document.getElementById("bigsvg"), p, opts);
+    document.getElementById("big").classList.toggle("rot", side === "back");
+    document.getElementById("turnhint").hidden = side !== "back";
+  }
+  const overlay = document.getElementById("overlay");
+  document.getElementById("thumbBtn").onclick = () => { overlay.classList.add("open"); draw(); };
+  document.getElementById("close").onclick = () => overlay.classList.remove("open");
+  document.getElementById("tabs").onclick = (e) => { const b = e.target.closest("button[data-side]"); if (!b) return;
+    side = b.dataset.side; document.querySelectorAll("#tabs button[data-side]").forEach((x) => x.classList.toggle("on", x === b)); draw(); };
+  title.oninput = draw;
+  document.getElementById("cOn").addEventListener("click", () => { coords = true; draw(); });
+  document.getElementById("cOff").addEventListener("click", () => { coords = false; draw(); });
+  document.querySelectorAll("[data-seg]").forEach((g) => g.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) g.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); }));
+  if (!qs.has("clean")) placeSwitcher((k) => { place = k; draw(); });
+
+  if (qs.get("card")) { overlay.classList.add("open"); document.querySelectorAll("#tabs button[data-side]").forEach((x) => x.classList.toggle("on", x.dataset.side === side)); }
+  strip.scrollLeft = ((+qs.get("s") || 1) - 1) * (PW + GAP); onScroll();
+  document.fonts.ready.then(draw); draw();
+</script>
+</body>
+</html>

@@ -15,15 +15,30 @@
   iframe { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; border: 0; transform: scale(var(--s, .3)); transform-origin: 0 0; pointer-events: none; }
   figcaption { margin-top: 12px; line-height: 1.45; }
   figcaption a { font-weight: 700; color: inherit; }
+  .phones { display: flex; gap: 22px; margin-top: 30px; }
+  .phones figure { width: 234px; }
+  .phones iframe { position: static; width: 390px; height: 844px; transform: scale(.6); transform-origin: 0 0; margin-bottom: -337px; margin-right: -156px;
+    border: 1.5px solid #1b1b1b; border-radius: 22px; }
+  .phones figcaption { margin-top: 8px; font-size: 13px; }
 </style>
 </head>
 <body>
   <h1 class="wordmark">Quartiers<span class="dot">.</span><span class="light">farben</span> · Runde 4</h1>
-  <p>Paul: Puzzleteile aus Runde 3 + die Kartenelemente aus C (Runde 1).</p>
+  <p>Paul: Puzzleteile aus Runde 3 + die Kartenelemente aus C (Runde 1). Desktop, Handy und die Postkarte selbst.</p>
   <div class="grid" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">
     <figure><div class="frame"><iframe src="j-puzzle-zine.html" loading="lazy"></iframe></div>
-      <figcaption><a href="j-puzzle-zine.html">J · Puzzle × Zine</a><br />Die drei Schritte als ineinandergreifende Puzzleteile auf Papier, das aktive in seiner Logofarbe. Karte, Radius, Legende und die aufgeklebte Postkarte im Stil von C.</figcaption></figure>
+      <figcaption><a href="j-puzzle-zine.html">J · Desktop</a><br />Puzzleleiste bündig links, von oben bis unten: Marke, drei Schritte, Projekt &amp; Herkunft. Karte, Radius, Legende und die aufgeklebte Postkarte im Stil von C.</figcaption></figure>
+    <figure><div class="frame"><iframe src="j-postkarte.html" loading="lazy" style="width:1720px;--s2:1"></iframe></div>
+      <figcaption><a href="j-postkarte.html">J · Postkarte</a><br />Vorder- und Rückseite groß. Rückseite neu: Kartenausschnitt mit Etiketten-Legende, Frage, „Grüße aus …“, Briefmarkenfeld, QR.</figcaption></figure>
   </div>
+  <div class="phones">
+    <figure><iframe src="j-mobile.html?s=1&clean=1" loading="lazy"></iframe><figcaption>Handy · Schritt 1</figcaption></figure>
+    <figure><iframe src="j-mobile.html?s=2&clean=1" loading="lazy"></iframe><figcaption>Schritt 2 (wischen)</figcaption></figure>
+    <figure><iframe src="j-mobile.html?s=4&clean=1" loading="lazy"></iframe><figcaption>Projekt &amp; Herkunft</figcaption></figure>
+    <figure><iframe src="j-mobile.html?card=front&clean=1" loading="lazy"></iframe><figcaption>Postkarte geöffnet</figcaption></figure>
+    <figure><iframe src="j-mobile.html?card=back&clean=1" loading="lazy"></iframe><figcaption>Rückseite (gedreht)</figcaption></figure>
+  </div>
+  <p><a href="j-mobile.html">Handy-Version einzeln öffnen</a> (am besten in den Entwicklerwerkzeugen auf 390 × 844 stellen).</p>
   <h2 style="margin-top:44px">Runde 3</h2>
   <p>Weg von Formularkästen: Jede Variante leitet ihre Bedienelemente aus einer Idee ab, die zum Thema gehört.
     Schrift ist Libre Franklin als frei verfügbarer Ersatz für die Hausschrift Acumin; der Kartenmarker ist das Puzzleteil aus dem Gestaltungsleitfaden.
@@ -39,7 +54,7 @@
   <p style="margin-top:36px">Runde 2: <a href="d-sucher.html">D Sucher</a> · <a href="e-werkbank.html">E Werkbank</a> · <a href="f-quartier.html">F Das Quartier spricht</a> (Konzept: <a href="KONZEPT.md">KONZEPT.md</a>)</p>
   <p style="margin-top:36px"><a href="round1/index.html">Runde 1 (A Plakat, B Stadtplan, C Zine)</a></p>
   <script>
-    const fit = () => document.querySelectorAll(".frame").forEach((f) => f.style.setProperty("--s", f.clientWidth / 1440));
+    const fit = () => document.querySelectorAll(".frame").forEach((f) => f.style.setProperty("--s", f.clientWidth / f.querySelector("iframe").offsetWidth));
     addEventListener("resize", fit); fit();
   </script>
 </body>

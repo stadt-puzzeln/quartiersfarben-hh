@@ -13,6 +13,10 @@ dashed coordinates box. No puzzle marker and no assembling animation (not picked
 Refinement 1: the pieces form a full-height column flush with the left edge (brand piece, steps 1–3,
 project piece with the Kiezcolors → Grätzlfarben → Quartierfarben → Hamburg lineage, data credits and
 legal links); the last piece stretches to the viewport height.
+Refinement 2: `zine.js` renders the postcard front and a new back side in the Zine look (shared by
+desktop and mobile); `j-postkarte.html` shows both sides large; `j-mobile.html` is the phone layout
+(header piece, map, swipeable horizontal strip of pieces, taped postcard thumbnail that opens full
+screen, back rotated 90°). URL params: `?s=1..4`, `?card=front|back`, `?clean=1` (hides the mockup switcher).
 
 ## Round 3
 

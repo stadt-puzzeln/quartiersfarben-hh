@@ -100,6 +100,7 @@
   .tabs button.soon { border-style: dashed; color: #555; }
   .card { position: relative; background: #fff; aspect-ratio: 105/148; box-shadow: 0 14px 30px rgba(0,0,0,.35); }
   .card.back { aspect-ratio: 148/105; }
+  .desk:has(.card.back) { width: 500px; }
   .card::before, .card::after { content: ""; position: absolute; width: 90px; height: 24px; background: rgba(255, 204, 0, .7); z-index: 2; top: -10px; }
   .card::before { left: 30px; transform: rotate(-8deg); }
   .card::after { right: 30px; transform: rotate(6deg); }
@@ -164,6 +165,7 @@
 
 <script src="assets/minimap.js"></script>
 <script src="common.js"></script>
+<script src="zine.js"></script>
 <script>
   const { CATS, ORDER, PLACES, renderCard, placeSwitcher, piecePath } = QF2;
   const NS = "http://www.w3.org/2000/svg";
@@ -202,34 +204,13 @@
     document.querySelectorAll(".piece.step").forEach((x) => x.classList.toggle("active", x === el)));
   layoutPieces(); addEventListener("resize", layoutPieces);
 
-  // Postcard in C's look: mono title on a pink highlighter stroke, coordinates in a dashed box,
-  // line-only mini-map with a red dot.
-  function zineCard(svg, p) {
-    renderCard(svg, p, { title: title.value.trim(), coords, font: "Fira Mono", accent: "none" });
-    const [t, sub] = svg.querySelectorAll("text[font-family='Fira Mono']:not([font-size='10'])");
-    t.setAttribute("font-weight", 400); t.setAttribute("letter-spacing", 0);
-    const bb = t.getBBox();
-    const hl = document.createElementNS(NS, "rect");
-    Object.entries({ x: bb.x - 4, y: bb.y + bb.height * 0.45, width: bb.width + 8, height: bb.height * 0.5, fill: "#f6c", opacity: 0.75, transform: "rotate(-.6 0 540)" })
-      .forEach(([k, v]) => hl.setAttribute(k, v));
-    svg.insertBefore(hl, t);
-    const c = [...svg.querySelectorAll("text")].find((x) => x.textContent.includes(" N · "));
-    if (c) {
-      c.setAttribute("fill", "#069");
-      const cb = c.getBBox(), box = document.createElementNS(NS, "rect");
-      Object.entries({ x: cb.x - 6, y: cb.y - 4, width: cb.width + 12, height: cb.height + 8, fill: "none", stroke: "#069", "stroke-dasharray": "3 2" })
-        .forEach(([k, v]) => box.setAttribute(k, v));
-      svg.appendChild(box);
-    }
-  }
-
   function draw() {
     const p = PLACES[place];
     title.placeholder = p.name;
     const box = document.getElementById("cardbox");
     box.classList.toggle("back", side === "back");
-    if (side === "front") { box.innerHTML = `<svg id="card"></svg>`; zineCard(box.firstChild, p); }
-    else box.innerHTML = `<img src="assets/back.png" alt="Rückseite" />`;
+    box.innerHTML = `<svg id="card"></svg>`;
+    ZINE[side](box.firstChild, p, { title: title.value.trim(), coords });
     document.getElementById("legend").innerHTML = ORDER.map((k) =>
       `<span class="paper ${p.mix[k] ? "" : "zero"}"><i style="--c:${CATS[k][1]}"></i>${CATS[k][0]}</span>`).join("");
   }
