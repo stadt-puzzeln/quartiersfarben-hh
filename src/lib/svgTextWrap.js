@@ -70,3 +70,16 @@ export async function loadFonts(fonts) {
     // measuring with a fallback font is still better than nothing
   }
 }
+
+/**
+ * Width of a single line of text in layout units (canvas measurement, works for hidden SVGs).
+ * @param {string} text
+ * @param {{ fontSize: number, fontFamily: string, fontWeight?: number | string }} opts
+ */
+export function textWidth(text, { fontSize, fontFamily, fontWeight = 400 }) {
+  if (!browser) return 0;
+  const c = context();
+  if (!c) return 0;
+  c.font = `${fontWeight} ${fontSize}px ${fontFamily}`;
+  return c.measureText(String(text ?? "")).width;
+}

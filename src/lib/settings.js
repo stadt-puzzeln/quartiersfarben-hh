@@ -39,7 +39,7 @@ export const feedbackEmail = "paul@stadtpuzzeln.de";
 export const feedbackSubjectPrefix = "Feedback Quartiersfarben Hamburg - ";
 
 /** Desktop sidebar width (px). Must match `lg:w-[…]` on `.sidebar-panel` in `+page.svelte`. */
-export const sidebarWidthLgPx = 432;
+export const sidebarWidthLgPx = 400;
 
 // App settings and defaults
 

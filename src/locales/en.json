@@ -33,7 +33,7 @@
   },
   "inputs": {
     "searchLabel": "Search for an address in Hamburg:",
-    "searchPlaceholder": "Search",
+    "searchPlaceholder": "Address, e.g. Rathausmarkt 1",
     "noSearchResults": "No results",
     "wahlkreis": "Electoral District",
     "wohnviertel": "District",
@@ -72,13 +72,15 @@
   "postcard": {
     "front": {
       "title": "Your text here",
-      "footer": ""
+      "footer": "",
+      "subtitle": "Land use within {r} m"
     },
     "back": {
       "headline": "How much space do we really need to live, get around, and take a deep breath?",
       "urlLine": "quartiersfarben.stadtpuzzeln.de",
       "promoBlurb": "Hamburg is large and diverse: forests, meadows and water meet industry, traffic and urban life. On the website you can explore your immediate neighbourhood and download it as a personal postcard.",
-      "footerShort": "stadtpuzzeln.de"
+      "footerShort": "stadtpuzzeln.de",
+      "greeting": "Greetings from"
     }
   },
   "map": {
@@ -89,5 +91,40 @@
       "none": "None",
       "osm": "OpenStreetMap"
     }
+  },
+  "steps": {
+    "find": "Find a place",
+    "findHint": "… or just drag the map.",
+    "design": "Design the card",
+    "textPlaceholder": "Your own title (default: the district)",
+    "coords": "Coordinates",
+    "coordsOn": "show",
+    "coordsOff": "hide",
+    "download": "Download",
+    "go": "Get the postcard"
+  },
+  "about": {
+    "title": "A puzzle of four cities",
+    "berlin": "Berlin · ODIS & CityLAB",
+    "wien": "Vienna · TU Wien",
+    "basel": "Basel · Statistical Office",
+    "hamburg": "Hamburg · code on GitHub",
+    "data": "Data: Urban Data Platform Hamburg (LGV) · Address search: Zentraler AdressService · Map © OpenStreetMap",
+    "legal": "Imprint & notes",
+    "feedback": "Feedback",
+    "instagram": "Instagram"
+  },
+  "card": {
+    "front": "Front",
+    "back": "Back",
+    "second": "+ Card 2 · trees",
+    "soon": "soon",
+    "tabsAria": "Postcard side"
+  },
+  "themes": {
+    "label": "Theme",
+    "landuse": "Land use",
+    "trees": "Street trees",
+    "floors": "Floors"
   }
 }

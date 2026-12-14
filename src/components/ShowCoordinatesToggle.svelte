@@ -4,23 +4,16 @@
   import en from "$locales/en.json";
   import de from "$locales/de.json";
 
-  let appText = {};
   $: appText = $lang === "en" ? en : de;
+  const uid = Math.random().toString(36).slice(2, 8);
 </script>
 
-<div class="w-full">
-  <label
-    class="label !m-0 !inline-flex !w-auto !max-w-full !flex-row !flex-nowrap !items-center !justify-start !gap-[0.625rem] !pb-0 cursor-pointer"
+<div class="zine-opts" role="radiogroup" aria-labelledby="coords-{uid}">
+  <span id="coords-{uid}" title={appText.inputs.showCoordinates}>{appText.steps.coords}</span>
+  <button type="button" role="radio" aria-checked={$showCoordinates} on:click={() => ($showCoordinates = true)}
+    >{appText.steps.coordsOn}</button
   >
-    <span class="shrink text-base leading-snug text-gray-900"
-      >{appText.inputs.showCoordinates}</span
-    >
-    <span class="toggle-switch shrink-0">
-      <input
-        type="checkbox"
-        class="toggle-switch-input"
-        bind:checked={$showCoordinates}
-      />
-    </span>
-  </label>
+  <button type="button" role="radio" aria-checked={!$showCoordinates} on:click={() => ($showCoordinates = false)}
+    >{appText.steps.coordsOff}</button
+  >
 </div>

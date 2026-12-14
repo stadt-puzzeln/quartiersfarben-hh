@@ -10,6 +10,8 @@
   import ShowCoordinatesToggle from "$components/ShowCoordinatesToggle.svelte";
   import SiteFooter from "$components/SiteFooter.svelte";
   import SidebarBrandHeader from "$components/SidebarBrandHeader.svelte";
+  import PuzzleColumn from "$components/puzzle/PuzzleColumn.svelte";
+  import PostcardDesk from "$components/postcard/PostcardDesk.svelte";
 
   import {
     projectTitle,
@@ -167,6 +169,9 @@
     <Map />
   </div>
 
+  {#if !$isMobile}
+    <PuzzleColumn width={sidebarWidthLgPx} />
+  {:else}
   <!-- Kanton DDS maps numeric spacing to px (e.g. gap-8 → 8px). Use […rem] for layout rhythm. -->
   <div
     use:attachSidebarScroll
@@ -223,10 +228,11 @@
       </div>
     </div>
     </div>
+  {/if}
 
   {#if !$isMobile}
     <div class="pointer-events-none fixed inset-0 z-[25] max-lg:hidden lg:order-none">
-      <PostcardFront />
+      <PostcardDesk />
     </div>
   {/if}
 
@@ -258,7 +264,9 @@
   </div>
 </section>
 
-<!-- Hidden off-screen: needed for kiosk (?kiosk) two-page print and back SVG download. -->
-<span class="p-4 hidden" aria-hidden="true">
-  <PostcardBack />
-</span>
+<!-- Mobile: back side hidden but in the DOM (export + kiosk). On desktop it lives in PostcardDesk. -->
+{#if $isMobile}
+  <span class="p-4 hidden" aria-hidden="true">
+    <PostcardBack />
+  </span>
+{/if}

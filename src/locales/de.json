@@ -32,7 +32,7 @@
   },
   "inputs": {
     "searchLabel": "Nach einer Adresse in Hamburg suchen:",
-    "searchPlaceholder": "Suche",
+    "searchPlaceholder": "Adresse, z. B. Rathausmarkt 1",
     "noSearchResults": "Keine Suchergebnisse",
     "wahlkreis": "Wahlkreis",
     "wohnviertel": "Stadtteil",
@@ -71,13 +71,15 @@
   "postcard": {
     "front": {
       "title": "Ihr Text hier",
-      "footer": ""
+      "footer": "",
+      "subtitle": "Flächennutzung im Umkreis von {r} m"
     },
     "back": {
       "headline": "Wie viel Platz brauchen wir eigentlich, um zu wohnen, uns fortzubewegen und mal tief durchzuatmen?",
       "urlLine": "quartiersfarben.stadtpuzzeln.de",
       "promoBlurb": "Hamburg ist groß und vielfältig: Wald, Wiesen und Wasser treffen auf Industrie, Verkehr und urbanes Leben. Auf der Webseite können Sie Ihre unmittelbare Nachbarschaft erkunden und als persönliche Postkarte herunterladen.",
-      "footerShort": "stadtpuzzeln.de"
+      "footerShort": "stadtpuzzeln.de",
+      "greeting": "Grüße aus"
     }
   },
   "map": {
@@ -88,5 +90,40 @@
       "none": "Keine",
       "osm": "OpenStreetMap"
     }
+  },
+  "steps": {
+    "find": "Ort finden",
+    "findHint": "… oder einfach die Karte verschieben.",
+    "design": "Karte gestalten",
+    "textPlaceholder": "Eigener Titel (sonst der Stadtteil)",
+    "coords": "Koordinaten",
+    "coordsOn": "zeigen",
+    "coordsOff": "weglassen",
+    "download": "Herunterladen",
+    "go": "Postkarte holen"
+  },
+  "about": {
+    "title": "Ein Puzzle aus vier Städten",
+    "berlin": "Berlin · ODIS & CityLAB",
+    "wien": "Wien · TU Wien",
+    "basel": "Basel · Statist. Amt",
+    "hamburg": "Hamburg · Code auf GitHub",
+    "data": "Daten: Urban Data Platform Hamburg (LGV) · Adresssuche: Zentraler AdressService · Karte © OpenStreetMap",
+    "legal": "Impressum & Hinweise",
+    "feedback": "Feedback",
+    "instagram": "Instagram"
+  },
+  "card": {
+    "front": "Vorderseite",
+    "back": "Rückseite",
+    "second": "+ Karte 2 · Bäume",
+    "soon": "bald",
+    "tabsAria": "Seite der Postkarte"
+  },
+  "themes": {
+    "label": "Thema",
+    "landuse": "Flächennutzung",
+    "trees": "Straßenbäume",
+    "floors": "Geschosse"
   }
 }

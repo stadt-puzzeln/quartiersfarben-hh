@@ -1,116 +1,82 @@
+<!--
+  Postcard back, M3 design "Puzzle × Zine" (mockups/j-postkarte.html).
+  Left: logo, the map disk with a dashed ring and a strip of tape, the land uses inside the
+  circle as paper labels, the question (last line highlighted). Right: greeting, stamp box,
+  dotted address lines, QR + URL + blurb. Plain SVG text (no foreignObject) for svg2pdf.
+-->
 <script>
   import { base } from "$app/paths";
   import { browser } from "$app/environment";
   import { onMount } from "svelte";
-  import { areaSizes, lang, postcardBackMapDiskReady } from "$lib/stores.js";
+  import {
+    areaSizes,
+    lang,
+    postcardBackMapDiskReady,
+    textVis,
+    locationText,
+  } from "$lib/stores.js";
   import { categories } from "$lib/settings";
-  import { BACK, mmToUnits } from "$lib/postcardFormat.js";
-  import { wrapText, firstBaseline, loadFonts } from "$lib/svgTextWrap.js";
+  import { BACK } from "$lib/postcardFormat.js";
+  import { wrapText, textWidth, loadFonts } from "$lib/svgTextWrap.js";
   import {
     PIE_OUTER_R,
     renderLandusePieIntoGroup,
   } from "$lib/postcardBackPie.js";
   import { applyMapDiskToPostcardBackImage } from "$lib/postcardMapDisk.js";
 
-  import plexSansCss from "$assets/postcard-back-plex-sans-only.css.txt?raw";
   import firaMonoCss from "$assets/postcard-back-font-fira-mono.txt?raw";
+  import archivoCss from "$assets/postcard-font-archivo.txt?raw";
 
   import en from "$locales/en.json";
   import de from "$locales/de.json";
 
   /** Landscape; the viewBox maps exactly onto the trim size (see postcardFormat.js). */
-  const VB_W = BACK.vbW;
-  const VB_H = BACK.vbH;
-  /** Positions below are given in mm on the card; both axes share one scale. */
-  const xMm = mmToUnits;
-  const yMm = mmToUnits;
+  const W = BACK.vbW;
+  const H = BACK.vbH;
+  const MID = W / 2;
+  /** Outer margin in layout units (≈ 5.2 mm) */
+  const M = 22;
 
-  /** Map disk: top 5 mm, center shifted 8 mm right of vertical midline; diameter unchanged (2×PIE_OUTER_R) */
-  const MID_X = VB_W / 2;
-  const DISK_TOP = yMm(5);
-  const DISK_CX = MID_X + xMm(8);
-  const DISK_SIZE = PIE_OUTER_R * 2;
-  const DISK_X = DISK_CX - PIE_OUTER_R;
-  const DISK_CY = DISK_TOP + PIE_OUTER_R;
+  const INK = "#1b1b1b";
+  const PINK = "#f6c";
+  const BLUE = "#069";
+  const TAPE = "rgba(255, 204, 0, 0.75)";
+  const MONO = '"Fira Mono", ui-monospace, monospace';
+  const DISPLAY = '"Archivo ExtraBold", sans-serif';
 
-  /** Left: rule at 70 mm from top, from 4 mm, length 62 mm */
-  const LEFT_RULE_Y = yMm(70);
-  const LEFT_TEXT_X = xMm(4);
-  const LEFT_TEXT_W = xMm(62);
-  const LEFT_TEXT_Y = yMm(71);
-  /** Tighter headline column + slightly smaller gap before legend (legend sits a bit higher). */
-  const HEADLINE_BOX_H = yMm(13);
-  const HEADLINE_LEGEND_GAP = yMm(2.5);
-  const LEGEND_TOP = LEFT_TEXT_Y + HEADLINE_BOX_H + HEADLINE_LEGEND_GAP;
-  /** Legend fills to bottom of card — row height derived from remaining space */
-  const LEGEND_H = VB_H - LEGEND_TOP;
-  /** Second legend column aligned at 36 mm from left; first column at 4 mm */
-  const LEGEND_COL2_X = xMm(36) - xMm(4);
-
-  /** Frankieren: 5 mm top & right, 21 × 28 mm */
-  const STAMP_W = xMm(21);
-  const STAMP_H = yMm(28);
-  const STAMP_X = VB_W - xMm(5) - STAMP_W;
-  const STAMP_Y = yMm(5);
-
-  /** Address lines: 5 mm from right, y at 47 / 59 / 71 mm, length 63 mm */
-  const ADDR_RIGHT = VB_W - xMm(5);
-  const ADDR_LEFT = ADDR_RIGHT - xMm(63);
-  const ADDR_Y1 = yMm(47);
-  const ADDR_Y2 = yMm(59);
-  const ADDR_Y3 = yMm(71);
-
-  /** Logo: horizontal Stadtpuzzeln lockup, 5 mm from top, aligned with the left text column */
+  /** Logo: horizontal Stadtpuzzeln lockup */
   const LOGO_ASPECT = 689.8 / 183.9; // viewBox of stadtpuzzeln-logo-horizontal.svg
-  const LOGO_H = yMm(12);
-  const LOGO_W = LOGO_H * LOGO_ASPECT;
-  const LOGO_X = LEFT_TEXT_X;
-  const LOGO_Y = yMm(5);
+  const LOGO_H = 30;
 
-  /** QR: 7 mm right of vertical center, 15×15 mm, 3 mm from bottom */
-  const QR_SIZE = xMm(15);
-  const QR_X = MID_X + xMm(7);
-  const QR_Y = VB_H - yMm(3) - QR_SIZE;
+  /** Map disk */
+  const R = PIE_OUTER_R;
+  const CX = M + R;
+  const CY = 196;
 
-  /** URL + blurb: to the right of QR, aligned with QR row; text slightly smaller */
-  const PROMO_GAP = xMm(4);
-  const PROMO_X = QR_X + QR_SIZE + PROMO_GAP;
-  const PROMO_W = VB_W - xMm(5) - PROMO_X;
+  /** Land-use labels next to the disk */
+  const LABEL_X = CX + R + 12;
+  const LABEL_W = MID - M - LABEL_X;
+  const LABEL_H = 15;
+  const LABEL_STEP = 19;
+  const LABEL_FS = 7.2;
 
-  let appText = {};
-  $: {
-    if ($lang === "en") {
-      appText = en;
-    } else {
-      appText = de;
-    }
-  }
+  /** Question */
+  const Q_SIZE = 17;
+  const Q_LH = 21;
 
-  $: categoryEntries = Object.values(categories);
-  $: leftColumn = categoryEntries.slice(
-    0,
-    Math.ceil(categoryEntries.length / 2),
-  );
-  $: rightColumn = categoryEntries.slice(Math.ceil(categoryEntries.length / 2));
-
-  const LEGEND_MONO = '"Fira Mono", ui-monospace, monospace';
-  const LEGEND_FONT_SIZE = 8.4;
-  /** Vertical centre of lowercase letters (Fira Mono x-height 0.527 em), instead of
-   *  dominant-baseline="middle", which PDF and raster renderers interpret differently. */
-  const LEGEND_BASELINE_DY = LEGEND_FONT_SIZE * 0.2635;
-
-  /** Plain SVG text (no foreignObject): wrapped here, re-wrapped once fonts are loaded. */
-  const SANS = '"IBM Plex Sans Text", sans-serif';
-  const SANS_BOLD = '"IBM Plex Sans Bold", sans-serif';
-  const TEXT_COLOR = "#292929";
-
-  const HEADLINE_SIZE = 15;
-  const HEADLINE_LH = 1.18;
+  /** Right half */
+  const RX = MID + M;
+  const STAMP_W = 66;
+  const STAMP_H = 82;
+  const ADDR_Y = [180, 222, 264];
+  const QR = 64;
+  const PROMO_X = RX + QR + 10;
+  const PROMO_W = W - M - PROMO_X;
   const URL_SIZE = 8.5;
-  const URL_LH = 1.2;
-  const BLURB_SIZE = 7.3;
-  const BLURB_LH = 1.35;
-  const PROMO_LINE_GAP = 4;
+  const BLURB_SIZE = 6.6;
+  const BLURB_LH = 9;
+
+  $: appText = $lang === "en" ? en : de;
 
   let fontsLoaded = 0;
   /** @type {SVGDefsElement} */
@@ -122,50 +88,32 @@
     // wrapText() needs to measure lines.
     const style = document.createElementNS("http://www.w3.org/2000/svg", "style");
     style.setAttribute("type", "text/css");
-    style.textContent = `${firaMonoCss}\n${plexSansCss}`;
+    style.textContent = `${firaMonoCss}\n${archivoCss}`;
     fontDefs.replaceChildren(style);
-    loadFonts([
-      `${HEADLINE_SIZE}px "IBM Plex Sans Text"`,
-      `${URL_SIZE}px "IBM Plex Sans Bold"`,
-      `${LEGEND_FONT_SIZE}px "Fira Mono"`,
-    ]).then(() => (fontsLoaded += 1));
+    loadFonts([`${Q_SIZE}px "Archivo ExtraBold"`, `${LABEL_FS}px "Fira Mono"`]).then(
+      () => (fontsLoaded += 1),
+    );
   });
 
-  $: headlineLines = (fontsLoaded,
-  wrapText(appText.postcard?.back?.headline, {
-    fontSize: HEADLINE_SIZE,
-    fontFamily: SANS,
-    maxWidth: LEFT_TEXT_W,
-  }));
+  /** Land uses inside the circle (same ≥ 1 % rule as the treemap), largest first. */
+  $: labels = Object.entries(categories)
+    .map(([key, c]) => ({ key, color: c.color, name: $lang === "en" ? c.name_en : c.name, p: $areaSizes?.[key]?.p ?? 0 }))
+    .filter((d) => Math.round(d.p) >= 1)
+    .sort((a, b) => b.p - a.p);
+  $: labelTop = CY - (labels.length * LABEL_STEP - (LABEL_STEP - LABEL_H)) / 2;
+
+  $: qLines = (fontsLoaded,
+  wrapText(appText.postcard?.back?.headline, { fontSize: Q_SIZE, fontFamily: DISPLAY, maxWidth: MID - M - M - 4 }));
+  $: qTop = H - M - 4 - (qLines.length - 1) * Q_LH;
+  $: lastLineW = (fontsLoaded, textWidth(qLines[qLines.length - 1] ?? "", { fontSize: Q_SIZE, fontFamily: DISPLAY }));
+
+  $: placeName = ($textVis && $textVis.trim()) || $locationText || "Hamburg";
+  $: placeSize = (fontsLoaded, Math.min(14, (14 * (W - M - STAMP_W - 14 - RX)) / Math.max(1, textWidth(placeName, { fontSize: 14, fontFamily: MONO }))));
 
   $: blurbLines = (fontsLoaded,
-  wrapText(appText.postcard?.back?.promoBlurb, {
-    fontSize: BLURB_SIZE,
-    fontFamily: SANS,
-    maxWidth: PROMO_W,
-  }));
-
-  /** Promo block (URL line + blurb) is bottom-aligned with the QR code. */
-  $: promoTop =
-    QR_Y +
-    QR_SIZE -
-    blurbLines.length * BLURB_SIZE * BLURB_LH -
-    PROMO_LINE_GAP -
-    URL_SIZE * URL_LH;
-  $: urlBaseline = promoTop + firstBaseline(URL_SIZE, URL_LH);
-  $: blurbFirstBaseline =
-    promoTop +
-    URL_SIZE * URL_LH +
-    PROMO_LINE_GAP +
-    firstBaseline(BLURB_SIZE, BLURB_LH);
-
-  /** Rows packed into 20 mm legend band */
-  $: legendRowCount = Math.max(leftColumn.length, rightColumn.length);
-  $: legendRowH =
-    legendRowCount > 0 ? LEGEND_H / legendRowCount : LEGEND_H;
-  /** Slightly tighter row step so bigger labels can still fit. */
-  const LEGEND_ROW_COMPACT = 0.86;
-  $: legendRowStep = legendRowH * LEGEND_ROW_COMPACT;
+  wrapText(appText.postcard?.back?.promoBlurb, { fontSize: BLURB_SIZE, fontFamily: MONO, maxWidth: PROMO_W }));
+  $: blurbTop = H - M - (blurbLines.length - 1) * BLURB_LH;
+  $: urlBaseline = blurbTop - BLURB_LH - 4;
 
   let pieGroup;
   let diskDebounce;
@@ -187,191 +135,107 @@
   version="1.0"
   width="{BACK.widthMm}mm"
   height="{BACK.heightMm}mm"
-  viewBox="0 0 {VB_W} {VB_H}"
+  viewBox="0 0 {W} {H}"
   xmlns="http://www.w3.org/2000/svg"
   xmlns:xlink="http://www.w3.org/1999/xlink"
   id="postcardBack"
   style="print-color-adjust: exact;"
 >
-  <rect x="0" y="0" width={VB_W} height={VB_H} fill="#fff" />
+  <rect x="0" y="0" width={W} height={H} fill="#fff" />
 
   <defs bind:this={fontDefs} />
 
-  <!-- Vertical center -->
-  <line
-    x1={MID_X}
-    y1={yMm(5)}
-    x2={MID_X}
-    y2={VB_H - yMm(3)}
-    stroke="#292929"
-    stroke-width="0.55"
-  />
+  <!-- Dashed fold between message and address side -->
+  <line x1={MID} y1={M} x2={MID} y2={H - M} stroke={INK} stroke-width="0.8" stroke-dasharray="4 3" />
 
-  <!-- Left column: first horizontal rule -->
-  <line
-    x1={LEFT_TEXT_X}
-    y1={LEFT_RULE_Y}
-    x2={LEFT_TEXT_X + xMm(62)}
-    y2={LEFT_RULE_Y}
-    stroke="#292929"
-    stroke-width="0.75"
-  />
-
-  <!-- Logo: Stadtpuzzeln, top-left on the text column -->
+  <!-- Left: logo -->
   <image
     href="{base}/stadtpuzzeln-logo-horizontal.svg"
-    x={LOGO_X}
-    y={LOGO_Y}
-    width={LOGO_W}
+    x={M}
+    y={M - 2}
+    width={LOGO_H * LOGO_ASPECT}
     height={LOGO_H}
     preserveAspectRatio="xMinYMin meet"
   />
 
-  <!-- Live map disk / pie fallback -->
+  <!-- Map disk (raster snapshot) or land-use donut fallback, dashed ring outside, tape -->
   <image
     id="postcard-back-map-disk"
-    x={DISK_X}
-    y={DISK_TOP}
-    width={DISK_SIZE}
-    height={DISK_SIZE}
+    x={CX - R}
+    y={CY - R}
+    width={2 * R}
+    height={2 * R}
     preserveAspectRatio="xMidYMid slice"
     opacity={$postcardBackMapDiskReady ? 1 : 0}
   />
-
   <g visibility={$postcardBackMapDiskReady ? "hidden" : "visible"}>
-    <g
-      id="postcard-back-landuse-pie"
-      bind:this={pieGroup}
-      transform="translate({DISK_CX}, {DISK_CY})"
-    />
+    <g id="postcard-back-landuse-pie" bind:this={pieGroup} transform="translate({CX}, {CY})" />
   </g>
+  <circle cx={CX} cy={CY} r={R + 3.5} fill="none" stroke={INK} stroke-width="1.2" stroke-dasharray="4 3" />
+  <rect
+    x={CX + R * 0.38}
+    y={CY - R - 9}
+    width="58"
+    height="14"
+    fill={TAPE}
+    transform="rotate(28 {CX + R * 0.38 + 29} {CY - R - 2})"
+  />
 
-  <!-- Headline: wrapped into the left column, above the legend -->
-  <text
-    class="postcard-back-headline"
-    x={LEFT_TEXT_X}
-    y={LEFT_TEXT_Y + firstBaseline(HEADLINE_SIZE, HEADLINE_LH)}
-    font-family={SANS}
-    font-size={HEADLINE_SIZE}
-    fill={TEXT_COLOR}
-  >
-    {#each headlineLines as line, i}
-      <tspan x={LEFT_TEXT_X} dy={i === 0 ? 0 : HEADLINE_SIZE * HEADLINE_LH}
-        >{line}</tspan
-      >
+  <!-- Land uses inside the circle, as paper labels -->
+  {#each labels as l, i}
+    {@const y = labelTop + i * LABEL_STEP}
+    <rect x={LABEL_X} {y} width={LABEL_W} height={LABEL_H} fill="#fff" stroke={INK} stroke-width="0.8" />
+    <rect x={LABEL_X + 5} y={y + 4} width="7" height="7" fill={l.color} />
+    <text x={LABEL_X + 17} y={y + 10.6} font-family={MONO} font-size={LABEL_FS} fill={INK}>{l.name}</text>
+    <text x={LABEL_X + LABEL_W - 5} y={y + 10.6} font-family={MONO} font-size={LABEL_FS} fill={INK} text-anchor="end"
+      >{Math.round(l.p)} %</text
+    >
+  {/each}
+
+  <!-- The question; last line on a pink highlighter stroke -->
+  {#if qLines.length}
+    <rect
+      x={M - 3}
+      y={H - M - 4 - Q_SIZE * 0.42}
+      width={lastLineW + 6}
+      height={Q_SIZE * 0.5}
+      fill={PINK}
+      opacity="0.75"
+    />
+  {/if}
+  <text x={M} y={qTop} font-family={DISPLAY} font-size={Q_SIZE} fill={INK}>
+    {#each qLines as line, i}
+      <tspan x={M} dy={i === 0 ? 0 : Q_LH}>{line}</tspan>
     {/each}
   </text>
 
-  <!-- Legend: larger swatches + labels, positioned slightly higher -->
-  <g transform="translate({LEFT_TEXT_X}, {LEGEND_TOP})">
-    {#each leftColumn as { color, name, name_en }, i}
-      {@const cy = i * legendRowStep + legendRowStep / 2}
-      {@const sh = Math.min(12, legendRowStep * 0.58)}
-      <rect
-        x="0"
-        y={cy - sh / 2}
-        width="20"
-        height={sh}
-        rx="1"
-        fill={color}
-      />
-      <text
-        x="25"
-        y={cy + LEGEND_BASELINE_DY}
-        text-anchor="start"
-        font-family={LEGEND_MONO}
-        font-size={LEGEND_FONT_SIZE}
-        fill={TEXT_COLOR}>{$lang == "en" ? name_en : name}</text
-      >
-    {/each}
+  <!-- Right: greeting with the card's title -->
+  <text x={RX} y={M + 24} font-family={DISPLAY} font-size="15" fill={BLUE}>{appText.postcard.back.greeting}</text>
+  <text x={RX} y={M + 44} font-family={MONO} font-size={placeSize} fill={INK}>{placeName}</text>
 
-    {#each rightColumn as { color, name, name_en }, i}
-      {@const cy = i * legendRowStep + legendRowStep / 2}
-      {@const sh = Math.min(12, legendRowStep * 0.58)}
-      <rect
-        x={LEGEND_COL2_X}
-        y={cy - sh / 2}
-        width="20"
-        height={sh}
-        rx="1"
-        fill={color}
-      />
-      <text
-        x={LEGEND_COL2_X + 25}
-        y={cy + LEGEND_BASELINE_DY}
-        text-anchor="start"
-        font-family={LEGEND_MONO}
-        font-size={LEGEND_FONT_SIZE}
-        fill={TEXT_COLOR}>{$lang == "en" ? name_en : name}</text
-      >
-    {/each}
-  </g>
-
-  <!-- Frankieren -->
+  <!-- Stamp box -->
   <rect
-    x={STAMP_X}
-    y={STAMP_Y}
+    x={W - M - STAMP_W}
+    y={M}
     width={STAMP_W}
     height={STAMP_H}
-    fill="transparent"
-    stroke="rgb(0, 0, 0)"
-    stroke-width="0.75"
-    stroke-dasharray="3 3"
+    fill="none"
+    stroke={INK}
+    stroke-width="0.8"
+    stroke-dasharray="4 3"
   />
 
-  <!-- Address lines: horizontal, 63 mm, 5 mm from right -->
-  <line
-    x1={ADDR_LEFT}
-    y1={ADDR_Y1}
-    x2={ADDR_RIGHT}
-    y2={ADDR_Y1}
-    stroke="rgb(0,0,0)"
-    stroke-width="0.5"
-  />
-  <line
-    x1={ADDR_LEFT}
-    y1={ADDR_Y2}
-    x2={ADDR_RIGHT}
-    y2={ADDR_Y2}
-    stroke="rgb(0,0,0)"
-    stroke-width="0.5"
-  />
-  <line
-    x1={ADDR_LEFT}
-    y1={ADDR_Y3}
-    x2={ADDR_RIGHT}
-    y2={ADDR_Y3}
-    stroke="rgb(0,0,0)"
-    stroke-width="0.5"
-  />
+  <!-- Address lines (dotted) -->
+  {#each ADDR_Y as y}
+    <line x1={RX} y1={y} x2={W - M} y2={y} stroke={INK} stroke-width="0.8" stroke-dasharray="1 3" stroke-linecap="round" />
+  {/each}
 
-  <!-- QR: 7 mm right of center vertical, 15×15 mm, 3 mm from bottom -->
-  <image
-    href="{base}/qr.svg"
-    x={QR_X}
-    y={QR_Y}
-    width={QR_SIZE}
-    height={QR_SIZE}
-    preserveAspectRatio="xMidYMid meet"
-  />
-
-  <!-- URL + blurb: same vertical band as QR (bottom 3 mm), smaller type, bottom-aligned -->
-  <text
-    x={PROMO_X}
-    y={urlBaseline}
-    font-family={SANS_BOLD}
-    font-size={URL_SIZE}
-    fill={TEXT_COLOR}>{appText.postcard.back.urlLine}</text
-  >
-  <text
-    x={PROMO_X}
-    y={blurbFirstBaseline}
-    font-family={SANS}
-    font-size={BLURB_SIZE}
-    fill={TEXT_COLOR}
-  >
+  <!-- QR + URL + blurb, bottom-aligned -->
+  <image href="{base}/qr.svg" x={RX} y={H - M - QR + 4} width={QR} height={QR} preserveAspectRatio="xMidYMid meet" />
+  <text x={PROMO_X} y={urlBaseline} font-family={DISPLAY} font-size={URL_SIZE} fill={INK}>{appText.postcard.back.urlLine}</text>
+  <text x={PROMO_X} y={blurbTop} font-family={MONO} font-size={BLURB_SIZE} fill="#333">
     {#each blurbLines as line, i}
-      <tspan x={PROMO_X} dy={i === 0 ? 0 : BLURB_SIZE * BLURB_LH}>{line}</tspan>
+      <tspan x={PROMO_X} dy={i === 0 ? 0 : BLURB_LH}>{line}</tspan>
     {/each}
   </text>
 </svg>

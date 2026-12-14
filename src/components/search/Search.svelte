@@ -159,16 +159,13 @@
   });
 </script>
 <div class="address-search-dds flex w-full flex-col gap-[0.5rem]">
-  <label
-    class="label !m-0 block text-base leading-snug text-gray-900"
-    for={inputId}
-  >
+  <label class="sr-only" for={inputId}>
     {appText.inputs.searchLabel}
   </label>
   <div class="dds-address-select">
     <input
       id={inputId}
-      class="input w-full"
+      class="zine-input"
       type="text"
       autocomplete="off"
       role="combobox"
@@ -211,34 +208,36 @@
 
   .address-search-dds .dds-dropdown {
     position: absolute;
-    left: 0;
-    right: 0;
-    margin-top: 8px;
+    left: -8px;
+    right: -8px;
+    margin: 6px 0 0;
+    padding: 0;
     max-height: 16rem;
     overflow-y: auto;
     z-index: 320;
-    border: 1px solid #1e4557;
-    border-radius: 4px;
-    background: #fff;
-    box-shadow: 0 4px 12px rgb(0 0 0 / 0.08);
+    border: 1.5px solid var(--sp-ink);
+    background-color: var(--sp-paper);
+    color: var(--sp-ink);
+    box-shadow: 0 8px 18px rgb(0 0 0 / 0.18);
   }
 
   .address-search-dds .dds-option {
-    padding: 10px;
-    color: #146c8b;
+    padding: 8px 10px;
+    font-size: 13.5px;
     cursor: pointer;
     list-style: none;
   }
 
+  .address-search-dds .dds-option + .dds-option {
+    border-top: 1px dashed rgb(0 0 0 / 0.25);
+  }
+
   .address-search-dds .dds-option:hover,
   .address-search-dds .dds-option.is-highlighted {
-    color: #1e4557;
-    background: #f8f8f8;
+    background: rgb(255 204 0 / 0.55);
   }
 
   .address-search-dds .dds-option.is-selected {
     font-weight: 700;
-    color: #1e4557;
-    background: #ebebeb;
   }
 </style>

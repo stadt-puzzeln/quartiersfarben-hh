@@ -44,3 +44,140 @@ body.quartierfarben-printing #quartierfarben-print-root svg {
 }
 
 /* Print rules are injected at runtime from postcardExport.js for a single A6 page. */
+
+/* ------------------------------------------------------------------------------------
+   M3 design "Puzzle × Zine" (mockups/j-puzzle-zine.html): shared pieces of the look.
+   ------------------------------------------------------------------------------------ */
+@font-face {
+  font-family: "Archivo";
+  src: url("../assets/fonts/archivo-variable.woff2") format("woff2");
+  font-weight: 400 900;
+  font-stretch: 100% 125%;
+  font-display: swap;
+}
+
+:root {
+  --sp-pink: #f6c;
+  --sp-blue: #069;
+  --sp-yellow: #fc0;
+  --sp-ink: #1b1b1b;
+  --sp-paper: #f6f1e7;
+  --sp-mono: "Fira Mono", ui-monospace, monospace;
+  --sp-display: "Archivo", system-ui, sans-serif;
+}
+
+.zine {
+  font-family: var(--sp-mono);
+  color: var(--sp-ink);
+}
+
+.zine-paper {
+  background-color: var(--sp-paper);
+  background-image: radial-gradient(rgba(0, 0, 0, 0.06) 1px, transparent 1.2px);
+  background-size: 6px 6px;
+}
+
+/* Overprinted wordmark: "Quartiers" pink over "farben" blue */
+.zine-wordmark {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--sp-display);
+  font-weight: 900;
+  font-stretch: 110%;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.zine-wordmark span:first-child { color: var(--sp-pink); mix-blend-mode: multiply; }
+.zine-wordmark span:last-child { color: var(--sp-blue); mix-blend-mode: multiply; margin: -0.1em 0 0 0.5em; }
+
+.zine-step-title {
+  margin: 0;
+  font-family: var(--sp-display);
+  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: -0.01em;
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+.zine-step-title .n { font-weight: 900; font-size: 30px; line-height: 1; }
+
+/* Underline-only text field */
+.zine-input {
+  width: 100%;
+  border: 0;
+  border-bottom: 1.5px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  padding: 6px 0;
+  border-radius: 0;
+  outline: none;
+}
+.zine-input::placeholder { color: inherit; opacity: 0.55; }
+.zine-input:focus-visible { border-bottom-width: 3px; padding-bottom: 4.5px; }
+
+/* Text options: the chosen one bold + underlined */
+.zine-opts { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; font-size: 14px; }
+.zine-opts button { background: none; border: 0; padding: 2px 0; color: inherit; font: inherit; cursor: pointer; opacity: 0.65; }
+.zine-opts button[aria-checked="true"],
+.zine-opts button[aria-pressed="true"] {
+  opacity: 1;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 2px;
+}
+.zine-opts button:hover { opacity: 1; }
+.zine-opts button:focus-visible,
+.zine-go:focus-visible,
+.zine-pills button:focus-visible,
+.zine-box:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+.zine-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font-family: var(--sp-display);
+  font-weight: 800;
+  font-size: 19px;
+  cursor: pointer;
+}
+.zine-go:disabled { opacity: 0.5; cursor: progress; }
+.zine-go:hover svg { transform: rotate(-12deg); }
+.zine-go svg { transition: transform 0.15s; }
+
+/* Paper buttons/labels on the map */
+.zine-box {
+  border: 1.5px solid var(--sp-ink);
+  background-color: var(--sp-paper);
+  color: var(--sp-ink);
+  font-family: var(--sp-mono);
+  font-size: 13px;
+  padding: 5px 11px;
+  line-height: 1.2;
+}
+.zine-box.is-soon { border-style: dashed; color: #555; cursor: default; }
+
+/* Strip of yellow tape */
+.zine-tape {
+  display: inline-block;
+  background: rgba(255, 204, 0, 0.85);
+  padding: 2px 8px;
+  font-family: var(--sp-mono);
+  font-size: 12.5px;
+  transform: rotate(-2deg);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.15);
+}
+
+.zine-pills { display: inline-flex; border: 1.5px solid var(--sp-ink); background: #fff; font-family: var(--sp-mono); }
+.zine-pills button { padding: 5px 11px; font-size: 13px; background: none; border: 0; cursor: pointer; color: var(--sp-ink); }
+.zine-pills button + button { border-left: 1.5px dashed var(--sp-ink); }
+.zine-pills button[aria-pressed="true"],
+.zine-pills button[aria-checked="true"] { background: var(--sp-pink); }

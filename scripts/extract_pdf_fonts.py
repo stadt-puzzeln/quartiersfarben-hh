@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "src" / "assets" / "fonts"
 SOURCES = [
     ROOT / "src" / "assets" / "postcard-back-font-fira-mono.txt",
-    ROOT / "src" / "assets" / "postcard-back-plex-sans-only.css.txt",
+    ROOT / "src" / "assets" / "postcard-font-archivo.txt",
 ]
 FACE_RE = re.compile(
     r'@font-face\s*{[^}]*?font-family:\s*"([^"]+)"[^}]*?url\(data:[^;]+;base64,([A-Za-z0-9+/=]+)\)',

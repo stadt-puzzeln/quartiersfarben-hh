@@ -26,7 +26,6 @@
     analysisRadiusOptions,
     defaultTextOnCard,
     defaultLanguage,
-    colors as themeColors
   } from "$lib/settings.js";
   import {
     getViewportCenterLngLat
@@ -286,8 +285,6 @@
   // Card changes without a map move (radius, text, coordinates, language) update the link too.
   $: $circleRadius, $textVis, $showCoordinates, $lang, syncAnalysisUrlFromMap();
 
-  const RADIUS_ACTIVE_COLOR = themeColors.primary;
-
   /** Format a radius (m) for the control: 1000 → "1 km", else "N m". */
   function formatRadius(m) {
     return m >= 1000 ? `${m / 1000} km` : `${m} m`;
@@ -516,101 +513,40 @@
   <div id="map" class="absolute inset-0 z-0 min-h-[120px] w-full"></div>
   <canvas id="myCanvas" class="pointer-events-none absolute inset-0 z-[1] h-full w-full"></canvas>
 
-  <div class="pointer-events-none absolute inset-0 z-10 min-h-0">
+  <div class="pointer-events-none absolute inset-0 z-10 min-h-0 zine">
   {#if !$isMobile}
     <MapKey />
   {/if}
-  <div
-    class="absolute left-[1rem] top-[1rem] z-40 flex flex-col gap-[0.5rem] pointer-events-auto lg:left-[calc(var(--sidebar-overlay-w)+1rem)]"
-  >
-    <button
-      type="button"
-      class="button is-strong is-icon-only drop-shadow-xl"
-      on:click={zoomInWithinCity}
-      on:keypress={zoomInWithinCity}
-      aria-label="Zoom in"
-    >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="20"
-        height="20"
-        fill="currentColor"
-        viewBox="0 0 16 16"
-        aria-hidden="true"
-      >
-        <path
-          d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"
-        />
-      </svg>
-    </button>
-    <button
-      type="button"
-      class="button is-strong is-icon-only drop-shadow-xl"
-      on:click={zoomOutWithinCity}
-      on:keypress={zoomOutWithinCity}
-      aria-label="Zoom out"
-    >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="20"
-        height="20"
-        fill="currentColor"
-        viewBox="0 0 16 16"
-        aria-hidden="true"
-      >
-        <path d="M4 8a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7A.5.5 0 0 1 4 8z" />
-      </svg>
-    </button>
+  <div class="map-tools pointer-events-auto">
+    <div class="zoom">
+      <button type="button" class="zine-box" on:click={zoomInWithinCity} aria-label="Zoom in">+</button>
+      <button type="button" class="zine-box" on:click={zoomOutWithinCity} aria-label="Zoom out">−</button>
+    </div>
+    <span class="zine-tape" aria-hidden="true">{appText.map.radius}</span>
+    <div role="group" aria-label={appText.map.radiusAria} class="zine-pills">
+      {#each analysisRadiusOptions as r}
+        <button type="button" on:click={() => setRadius(r)} aria-pressed={$circleRadius === r}>{formatRadius(r)}</button>
+      {/each}
+    </div>
   </div>
 
-  <div
-    class="pointer-events-auto absolute bottom-[1rem] right-[1rem] z-50 flex max-w-[min(100%-2rem,20rem)] flex-col items-end gap-y-2"
-  >
-    <div class="flex shrink-0 flex-col items-end gap-y-1">
-      <span
-        class="text-right text-sm font-medium leading-snug text-gray-900 lg:text-base"
-        style="text-shadow: 1px 0 #fff, -1px 0 #fff, 0 1px #fff, 0 -1px #fff;"
-      >
-        {appText.map.radius}
-      </span>
-      <div
-        role="group"
-        aria-label={appText.map.radiusAria}
-        class="inline-flex overflow-hidden rounded-full border border-gray-400 bg-white/95 shadow-md"
-      >
-        {#each analysisRadiusOptions as r, i}
-          <button
-            type="button"
-            on:click={() => setRadius(r)}
-            aria-pressed={$circleRadius === r}
-            class="px-[0.8rem] py-[0.35rem] text-sm font-semibold leading-none transition-colors lg:text-base
-              {i > 0 ? 'border-l border-gray-300' : ''}
-              {$circleRadius === r
-                ? 'text-white'
-                : 'text-gray-800 hover:bg-gray-100'}"
-            style={$circleRadius === r
-              ? `background-color:${RADIUS_ACTIVE_COLOR};`
-              : ""}
-          >
-            {formatRadius(r)}
-          </button>
-        {/each}
-      </div>
+  {#if !$isMobile}
+    <div class="themes pointer-events-auto" role="group" aria-label={appText.themes.label}>
+      <span class="label">{appText.themes.label}</span>
+      <button type="button" class="zine-box is-on" aria-pressed="true">{appText.themes.landuse}</button>
+      <button type="button" class="zine-box is-soon" aria-disabled="true">{appText.themes.trees}<small>{appText.card.soon}</small></button>
+      <button type="button" class="zine-box is-soon" aria-disabled="true">{appText.themes.floors}<small>{appText.card.soon}</small></button>
     </div>
-    <div class="flex max-w-[min(100%,20rem)] flex-col items-end gap-y-1">
-      <BasemapDropdown
-        ariaLabel={appText.map.basemapAria}
-        optionLabels={appText.map.basemapOptions}
-      />
-      {#if basemapAttribution[$basemapId]}
-        <div
-          class="text-right text-xs leading-snug text-gray-800 [&_a]:underline"
-          style="text-shadow: 1px 0 #fff, -1px 0 #fff, 0 1px #fff, 0 -1px #fff;"
-        >
-          {@html basemapAttribution[$basemapId]}
-        </div>
-      {/if}
-    </div>
+  {/if}
+
+  <div class="basemap pointer-events-auto">
+    <BasemapDropdown
+      ariaLabel={appText.map.basemapAria}
+      optionLabels={appText.map.basemapOptions}
+    />
+    {#if basemapAttribution[$basemapId]}
+      <div class="attribution">{@html basemapAttribution[$basemapId]}</div>
+    {/if}
   </div>
   </div>
 </div>
@@ -619,5 +555,97 @@
   /* z-index set on element; keep below UI overlay (z-10) */
   #myCanvas {
     pointer-events: none;
+  }
+
+  .map-tools {
+    position: absolute;
+    left: calc(var(--sidebar-overlay-w) + 4rem);
+    top: 22px;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .zoom {
+    display: flex;
+    gap: 6px;
+  }
+  .zoom .zine-box {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    font-size: 19px;
+    cursor: pointer;
+  }
+  .zoom .zine-box:hover {
+    background-color: #fff;
+  }
+
+  .themes {
+    position: absolute;
+    right: 24px;
+    top: 22px;
+    z-index: 40;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .themes .label {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: #fff;
+    padding: 2px 4px;
+  }
+  .themes .zine-box {
+    position: relative;
+  }
+  .themes .zine-box.is-on {
+    background: var(--sp-pink);
+  }
+  .themes .zine-box.is-on::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -7px;
+    width: 34px;
+    height: 12px;
+    transform: translateX(-50%) rotate(-4deg);
+    background: rgb(255 204 0 / 0.8);
+  }
+  .themes small {
+    font-size: 10.5px;
+    margin-left: 4px;
+  }
+
+  .basemap {
+    position: absolute;
+    right: 24px;
+    bottom: 16px;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    max-width: 20rem;
+  }
+  .attribution {
+    font-size: 11px;
+    text-align: right;
+    background: rgb(255 255 255 / 0.8);
+    padding: 1px 4px;
+  }
+  .attribution :global(a) {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 1023px) {
+    .map-tools {
+      left: auto;
+      right: 14px;
+      top: 14px;
+      align-items: flex-end;
+    }
   }
 </style>
