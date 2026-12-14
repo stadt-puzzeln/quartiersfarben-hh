@@ -5,7 +5,7 @@
   import { get } from "svelte/store";
   import mapStyle from "./mapStyle.js";
   import MapKey from "./MapKey.svelte";
-  import BasemapDropdown from "./BasemapDropdown.svelte";
+  import BasemapSwitch from "./BasemapSwitch.svelte";
   import { BASEMAP_LAYER_IDS, basemapAttribution } from "$lib/basemapTiles.js";
 
   import drawCanvasCircle from "$assets/scripts/drawCanvasCircle";
@@ -305,7 +305,8 @@
     const minSide = Math.min(rect.width, rect.height);
     if (!minSide) return mapMaxZoom;
     const lat = getViewportCenterLngLat(map)[1];
-    const groundResZ0 = 156543.03392 * Math.cos((lat * Math.PI) / 180); // m/px at zoom 0
+    // m/px at zoom 0. MapLibre zoom levels are based on 512-px tiles (half the 256-px value).
+    const groundResZ0 = 78271.51696 * Math.cos((lat * Math.PI) / 180);
     const margin = 0.88; // leave the circle a little breathing room from the edge
     // circle diameter (px) = 2·radius·2^z / groundResZ0  ≤  minSide·margin
     const zFit = Math.log2((minSide * margin * groundResZ0) / (2 * radius));
@@ -429,13 +430,19 @@
     let resizeObserver;
     tick().then(() => {
       if (typeof ResizeObserver !== "undefined" && mapShell) {
-        resizeObserver = new ResizeObserver(() => resizeMap());
+        // The container also changes size without a window resize (layout switch at the
+        // breakpoint, phone toolbars): re-fit the circle then too.
+        resizeObserver = new ResizeObserver(() => {
+          resizeMap();
+          applyRadiusZoomConstraint(map, get(circleRadius));
+        });
         resizeObserver.observe(mapShell);
       }
     });
 
     map.on("load", function () {
       resizeMap();
+      applyRadiusZoomConstraint(map, get(circleRadius));
       applyBasemapVisibility(get(basemapId));
 
       /** After tiles settle — registered after first circle draw to avoid a premature wrong hash. */
@@ -530,17 +537,16 @@
     </div>
   </div>
 
-  {#if !$isMobile}
-    <div class="themes pointer-events-auto" role="group" aria-label={appText.themes.label}>
-      <span class="label">{appText.themes.label}</span>
-      <button type="button" class="zine-box is-on" aria-pressed="true">{appText.themes.landuse}</button>
-      <button type="button" class="zine-box is-soon" aria-disabled="true">{appText.themes.trees}<small>{appText.card.soon}</small></button>
-      <button type="button" class="zine-box is-soon" aria-disabled="true">{appText.themes.floors}<small>{appText.card.soon}</small></button>
-    </div>
-  {/if}
+  <div class="themes pointer-events-auto" role="group" aria-label={appText.themes.label}>
+    <span class="label">{appText.themes.label}</span>
+    <button type="button" class="zine-box is-on" aria-pressed="true">{appText.themes.landuse}</button>
+    <button type="button" class="zine-box is-soon" aria-disabled="true">{appText.themes.trees}<small>{appText.card.soon}</small></button>
+    <button type="button" class="zine-box is-soon" aria-disabled="true">{appText.themes.floors}<small>{appText.card.soon}</small></button>
+  </div>
 
   <div class="basemap pointer-events-auto">
-    <BasemapDropdown
+    <BasemapSwitch
+      label={appText.map.basemapLabel}
       ariaLabel={appText.map.basemapAria}
       optionLabels={appText.map.basemapOptions}
     />
@@ -640,12 +646,39 @@
     text-decoration: underline;
   }
 
+  /* Phone/tablet: below the header piece; the step strip covers the bottom of the map. */
   @media (max-width: 1023px) {
     .map-tools {
       left: auto;
       right: 14px;
-      top: 14px;
+      top: 84px;
       align-items: flex-end;
+      gap: 8px;
+    }
+    .zoom {
+      display: none;
+    }
+    .themes {
+      left: 14px;
+      right: auto;
+      top: 90px;
+    }
+    .themes .label,
+    .themes .is-soon {
+      display: none;
+    }
+    .basemap {
+      left: 14px;
+      right: auto;
+      bottom: 82px;
+      align-items: flex-start;
+    }
+    .basemap :global(.zine-tape) {
+      display: none;
+    }
+    .attribution {
+      text-align: left;
+      font-size: 10px;
     }
   }
 </style>

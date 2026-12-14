@@ -73,7 +73,7 @@
         >
       {/each}
     </div>
-    <span class="hint">{formatHint}</span>
+    <span class="hint hint-format">{formatHint}</span>
 
     <div class="zine-opts" role="radiogroup" aria-labelledby="export-sides-{uid}">
       <span id="export-sides-{uid}">{t.sidesLabel}</span>

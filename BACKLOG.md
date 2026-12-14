@@ -78,9 +78,15 @@ Goal: one export pipeline whose output can go straight to a print shop, a kiosk 
   - Apply the same style to the postcard front: title text and the lat/lng line
   - Optionally 2–3 variants side by side
   - Also sketch where a theme switcher and a second page would go (prepares M4)
-- [ ] **D2 – Review** with Paul, decide on the direction
-- [ ] **D3 – Build it** into the app
-  - Decide whether to drop `@kanton-basel-stadt/designsystem`. It brings the Basel look and fonts, plus the gotcha that numeric Tailwind spacing means raw pixels (`h-10` = 10 px).
+- [x] **D2 – Review** with Paul, decide on the direction: **J Puzzle × Zine** (2026-12-14)
+- [ ] **D3 – Build it** into the app (2026-12-14: J built, desktop + phone/tablet)
+  - [x] Desktop: puzzle column (`src/components/puzzle/`), Zine map tools/theme tape/legend labels, card taped on a desk with front/back tabs (`PostcardDesk.svelte`)
+  - [x] Postcard front (mono title block) and back (Zine layout) in the new style; IBM Plex replaced by Archivo (`scripts/build_archivo_font.py`); exports checked with the smoke test
+  - [x] Phone/tablet (≤ 1023 px): header piece, swipeable strip of step pieces (`PuzzleStrip.svelte`), card as a taped thumbnail that opens full screen (`MobileCard.svelte`). Old sidebar/footer components removed
+  - [x] Basemap switch as pills instead of a dropdown
+  - [x] Fixed on the way: the radius zoom limit used 256-px tile maths (circle could get twice too big for the screen), and a broken viewport meta (`maximum-scale=0.8`) made phones lay out at 487 px
+  - [ ] Paul reviews the built app (desktop + phone); no legend on the phone yet (the back side has one)
+  - [ ] Decide whether to drop `@kanton-basel-stadt/designsystem`. It brings the Basel look and fonts, plus the gotcha that numeric Tailwind spacing means raw pixels (`h-10` = 10 px).
 - [ ] **D4 – Copy pass:** intro text, labels, footer (planned since the last session)
 
 ## S0 — Shop phase 0: order by e-mail · P1 · S

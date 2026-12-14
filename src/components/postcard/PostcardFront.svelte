@@ -11,7 +11,6 @@ https://observablehq.com/@d3/treemap
     treemapBinary,
   } from "d3-hierarchy";
   import { select } from "d3-selection";
-  import { transition } from "d3-transition";
   import { geoMercator, geoPath } from "d3-geo";
   import {
     areaSizes,
@@ -19,8 +18,6 @@ https://observablehq.com/@d3/treemap
     textVis,
     locationText,
     lang,
-    isMobile,
-    screenWidth,
     mapCenter,
     showCoordinates,
     circleRadius,
@@ -150,7 +147,6 @@ https://observablehq.com/@d3/treemap
   }
 
   /** Horizontal inset for scale math — matches mx-[1.5rem] / sm:mx-[2rem] (DDS maps px-8 to 8px!) */
-  $: mobileHorizontalInsetPx = $screenWidth >= 640 ? 64 : 48;
 
   let treemap;
   function sumByCount(d) {
@@ -190,7 +186,7 @@ https://observablehq.com/@d3/treemap
       .attr("height", FRONT.heightMm + "mm")
       .attr("viewBox", `0 0 ${width} ${height}`)
       .attr("xmlns", "http://www.w3.org/2000/svg")
-      .attr("class", "postcard inline " + ($isMobile ? "border" : ""))
+      .attr("class", "postcard inline")
       // On screen: 1 layout unit = 1 CSS px. Exports set their own size (postcardExport.js).
       .attr(
         "style",
@@ -340,82 +336,17 @@ https://observablehq.com/@d3/treemap
                    ${height - postcardMargin - mapHeight - 10})`,
     );
   }
-
-  function updateData(newData) {
-    const root = hierarchy(newData);
-    treemap(root.sum(sumByCount));
-
-    const cells = $svg.selectAll("g").data(root.leaves());
-
-    // Exit old elements not present in the new data
-    cells.exit().transition().duration(1000).style("opacity", 0).remove();
-
-    // Update existing elements
-    cells
-      .transition()
-      .duration(1000)
-      .attr("transform", function (d) {
-        return "translate(" + d.x0 + "," + d.y0 + ")";
-      });
-
-    cells
-      .select("rect")
-      .transition()
-      .duration(1000)
-      .attr("width", function (d) {
-        return d.x1 - d.x0;
-      })
-      .attr("height", function (d) {
-        return d.y1 - d.y0;
-      })
-      .attr("fill", function (d) {
-        return d.data.color;
-      });
-
-    // Enter new elements present in the new data
-    const newCells = cells
-      .enter()
-      .append("g")
-      .attr("transform", function (d) {
-        return "translate(" + d.x0 + "," + d.y0 + ")";
-      });
-
-    newCells
-      .append("rect")
-      .attr("width", function (d) {
-        return d.x1 - d.x0;
-      })
-      .attr("height", function (d) {
-        return d.y1 - d.y0;
-      })
-      .attr("fill", function (d) {
-        return d.data.color;
-      })
-      .style("opacity", 0)
-      .transition()
-      .duration(1000)
-      .style("opacity", 1);
-  }
 </script>
 
-<div
-  class={$isMobile
-    ? "relative mx-[1.5rem] pt-[2rem] text-center sm:mx-[2rem]"
-    : "postcard-desktop"}
-  style={$screenWidth <= 500
-    ? $isMobile
-      ? `transform-origin: top left; transform:scale(${($screenWidth - mobileHorizontalInsetPx) / width}); height: ${(height * $screenWidth) / width}px;`
-      : `transform-origin: top center; top: calc(50% - 3rem); transform: translateY(-50%) scale(${($screenWidth - mobileHorizontalInsetPx) / width}); height: ${(height * $screenWidth) / width}px;`
-    : ""}
->
+<div class="postcard-wrap">
   <main class="w-full text-center" bind:this={visWrapper} />
 </div>
 
 <style>
-  .postcard-desktop {
+  .postcard-wrap {
     pointer-events: auto;
   }
-  .postcard-desktop :global(svg) {
+  .postcard-wrap :global(svg) {
     display: block;
   }
   /* Fade the tiles in on screen (CSS, so an export never catches a half-finished d3 transition). */

@@ -17,6 +17,8 @@
   /** Optional element id for aria / anchors */
   export let id = undefined;
   export let label = undefined;
+  /** Extra inline style for the piece box (e.g. a fixed size in the mobile strip) */
+  export let style = "";
 
   let w = 0;
   let h = 0;
@@ -33,8 +35,9 @@
   class:active
   class:grow
   class:hole-top={edges.t === -1}
+  class:hole-left={edges.l === -1}
   class:dark={active && color === "blue"}
-  style="--k:{k}px"
+  style="--k:{k}px;{style}"
   bind:clientWidth={w}
   bind:clientHeight={h}
   on:focusin
@@ -92,6 +95,9 @@
   }
   .piece.hole-top .body {
     padding-top: calc(var(--k) + 8px);
+  }
+  .piece.hole-left .body {
+    padding-left: calc(var(--k) + 12px);
   }
   .piece.dark {
     color: #fff;

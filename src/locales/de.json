@@ -85,6 +85,7 @@
   "map": {
     "radius": "Radius",
     "radiusAria": "Analyseradius wählen",
+    "basemapLabel": "Hintergrund",
     "basemapAria": "Hintergrundkarte wählen",
     "basemapOptions": {
       "none": "Keine",
@@ -118,7 +119,17 @@
     "back": "Rückseite",
     "second": "+ Karte 2 · Bäume",
     "soon": "bald",
-    "tabsAria": "Seite der Postkarte"
+    "tabsAria": "Seite der Postkarte",
+    "view": "Postkarte ansehen",
+    "close": "← zur Karte",
+    "frontShort": "Vorne",
+    "backShort": "Hinten",
+    "secondShort": "+ Karte 2",
+    "turnHint": "↻ Die Rückseite ist quer – Handy drehen zum Lesen",
+    "dialog": "Postkarte",
+    "toDownload": "Weiter zum Herunterladen",
+    "stepsNav": "Schritte",
+    "info": "Info"
   },
   "themes": {
     "label": "Thema",

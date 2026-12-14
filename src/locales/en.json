@@ -86,6 +86,7 @@
   "map": {
     "radius": "Radius",
     "radiusAria": "Choose analysis radius",
+    "basemapLabel": "Background",
     "basemapAria": "Choose basemap",
     "basemapOptions": {
       "none": "None",
@@ -119,7 +120,17 @@
     "back": "Back",
     "second": "+ Card 2 · trees",
     "soon": "soon",
-    "tabsAria": "Postcard side"
+    "tabsAria": "Postcard side",
+    "view": "View postcard",
+    "close": "← back to map",
+    "frontShort": "Front",
+    "backShort": "Back",
+    "secondShort": "+ Card 2",
+    "turnHint": "↻ The back is landscape – turn your phone to read it",
+    "dialog": "Postcard",
+    "toDownload": "Continue to download",
+    "stepsNav": "Steps",
+    "info": "Info"
   },
   "themes": {
     "label": "Theme",

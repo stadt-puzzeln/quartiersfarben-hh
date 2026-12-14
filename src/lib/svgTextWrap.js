@@ -60,7 +60,7 @@ export function firstBaseline(
 
 /**
  * Resolves once the given CSS font shorthands are loaded (or immediately outside the browser).
- * @param {string[]} fonts e.g. ['15px "IBM Plex Sans Text"']
+ * @param {string[]} fonts e.g. ['17px "Archivo ExtraBold"']
  */
 export async function loadFonts(fonts) {
   if (!browser || !document.fonts?.load) return;
