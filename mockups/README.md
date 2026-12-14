@@ -3,7 +3,15 @@
 Static HTML/CSS/JS, no build step. Open `index.html` in a browser; each variant opens
 full-size (1440 × 900 desktop layout). The thinking behind round 2 is in `KONZEPT.md` (German).
 
-## Round 3 (current)
+## Round 4 (current)
+
+Paul picked the jigsaw-piece steps from I and the map/postcard elements of C (round 1).
+`j-puzzle-zine.html`: steps as interlocking pieces on dotted paper (active piece in its logo
+colour, multiply, offset), C's overprinted wordmark, double-dashed circle with veil, radius under
+yellow tape, legend as paper labels, postcard taped on with tabs, pink-highlighted mono title and
+dashed coordinates box. No puzzle marker and no assembling animation (not picked).
+
+## Round 3
 
 Paul's feedback on rounds 1–2: everything looked like either the "AI classic" (black-bordered
 input boxes, all square) or Material-ish modern, nothing individual. Round 3 derives the controls

@@ -78,3 +78,9 @@ im Mockup ersetzt durch Libre Franklin); Kartenmarker = pinkes Puzzleteil.
 | **H · Farbkarte** | Farbprobe nehmen (runde Lupe), Farbfächer mit einem Streifen je Nutzung, Postkarte als Musterkarte, Farbton-Nr. = PLZ. |
 | **I · Puzzle** | Schritte als ineinandergreifende Puzzleteile in den Logofarben, Postkarte setzt sich beim Ortswechsel aus Teilen zusammen. |
 | *(Gezeichnet)* | Nicht gebaut: bräuchte echte Zeichnungen im Stil des Logos. |
+
+## Runde 4 (2026-12-14)
+
+Paul: Puzzleteile aus I gefallen, kombiniert mit den Kartenelementen aus C (Zine, Runde 1).
+Behalten: Schritte als Puzzleteile. Nicht übernommen: Puzzleteil als Marker, Animation der Postkarte.
+→ `j-puzzle-zine.html`.
