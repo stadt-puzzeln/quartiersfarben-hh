@@ -23,12 +23,12 @@
   .map { position: fixed; inset: 0; background: url("assets/map.jpg") 30% 50% / cover; filter: saturate(.85) contrast(1.05); }
   .map::before { content: ""; position: absolute; inset: 0; background: rgba(255,255,255,.55);
     -webkit-mask: radial-gradient(circle at var(--cx) 50%, transparent 160px, #000 161px); mask: radial-gradient(circle at var(--cx) 50%, transparent 160px, #000 161px); }
-  .map, .ring, .dot { --cx: 47%; }
+  .map, .ring, .dot { --cx: 51%; }
   .ring { position: fixed; left: var(--cx); top: 50%; width: 322px; height: 322px; transform: translate(-50%, -50%); border-radius: 50%;
     border: 2px dashed #fff; outline: 2px dashed var(--ink); outline-offset: 2px; }
   .dot { position: fixed; left: var(--cx); top: 50%; width: 11px; height: 11px; transform: translate(-50%, -50%); border-radius: 50%; background: var(--ink); border: 3px solid #fff; }
 
-  .tools { position: fixed; left: 480px; top: 96px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+  .tools { position: fixed; left: 486px; top: 22px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
   .zoom { display: flex; gap: 6px; }
   .zoom button { width: 36px; height: 36px; font-size: 19px; border: 1.5px solid var(--ink); }
   .tape { display: inline-block; background: rgba(255, 204, 0, .85); padding: 2px 8px; font-size: 12.5px; transform: rotate(-2deg); box-shadow: 0 1px 1px rgba(0,0,0,.15); }
@@ -37,17 +37,19 @@
   .pills button + button { border-left: 1.5px dashed var(--ink); }
   .pills button.on { background: var(--p); }
 
-  .legend { position: fixed; left: 32px; bottom: 18px; right: 480px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .legend { position: fixed; left: 486px; bottom: 18px; right: 450px; display: flex; flex-wrap: wrap; gap: 6px; }
   .legend span { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; font-size: 12px; border: 1.5px solid var(--ink); }
   .legend i { width: 11px; height: 11px; background: var(--c); }
   .legend span.zero { opacity: .45; border-style: dashed; }
 
-  /* brand (C's overprinted wordmark, smaller) */
-  .brand { position: fixed; left: 32px; top: 18px; display: flex; align-items: center; gap: 14px; padding: 8px 14px 8px 10px; border: 1.5px solid var(--ink); }
-  .brand img { height: 34px; }
-  .brand .wm { display: flex; flex-direction: column; font-family: "Archivo"; font-weight: 900; font-stretch: 110%; font-size: 27px; line-height: .9; letter-spacing: -.02em; }
-  .brand .wm span:first-child { color: var(--p); mix-blend-mode: multiply; }
-  .brand .wm span:last-child { color: var(--b); mix-blend-mode: multiply; margin: -3px 0 0 12px; }
+  /* brand piece (C's overprinted wordmark) */
+  .brandrow { display: flex; align-items: center; gap: 12px; }
+  .brandrow img { height: 40px; }
+  .wm { display: flex; flex-direction: column; font-family: "Archivo"; font-weight: 900; font-stretch: 110%; font-size: 30px; line-height: .9; letter-spacing: -.02em; }
+  .wm span:first-child { color: var(--p); mix-blend-mode: multiply; }
+  .wm span:last-child { color: var(--b); mix-blend-mode: multiply; margin: -3px 0 0 14px; }
+  .brandrow .lang { margin-left: auto; border: 1.5px dashed var(--ink); padding: 3px 9px; font-size: 12.5px; }
+  .intro { margin: 0; font-size: 12.5px; line-height: 1.55; }
   .topright { position: fixed; right: 32px; top: 22px; display: flex; gap: 8px; align-items: center; }
   .topright small { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; margin-right: 4px; background: #fff; padding: 2px 4px; }
   .topright button { border: 1.5px solid var(--ink); padding: 5px 11px; font-size: 13px; position: relative; }
@@ -56,11 +58,13 @@
   .topright button.soon { border-style: dashed; color: #555; }
   .topright button.soon em { font-style: normal; font-size: 10.5px; margin-left: 4px; }
 
-  /* the three pieces (I), on paper */
-  .pieces { position: fixed; left: 32px; top: 118px; width: 400px; }
-  .piece { position: absolute; left: 0; width: 400px; cursor: pointer; }
+  /* the column: puzzle pieces flush left, top to bottom (I) */
+  .column { position: fixed; left: 0; top: 0; bottom: 0; width: 470px; overflow-y: auto; overflow-x: hidden; }
+  .pieces { position: relative; width: 400px; }
+  .piece { position: absolute; left: 0; width: 400px; }
+  .piece.step { cursor: pointer; }
   .piece svg.shape { position: absolute; left: -50px; top: -50px; overflow: visible; pointer-events: none; }
-  .piece .body { position: relative; padding: 20px 58px 0 26px; display: flex; flex-direction: column; gap: 10px; }
+  .piece .body { position: relative; padding: 20px 56px 0 28px; display: flex; flex-direction: column; gap: 10px; }
   .piece h2 { margin: 0; font-family: "Archivo"; font-size: 22px; font-weight: 800; letter-spacing: -.01em; display: flex; gap: 10px; align-items: baseline; }
   .piece h2 .n { font-weight: 900; font-size: 30px; line-height: 1; }
   .piece .hint { font-size: 12.5px; margin: -4px 0 0; }
@@ -72,8 +76,21 @@
   .piece .go { align-self: flex-start; margin-top: 2px; font-family: "Archivo"; font-weight: 800; font-size: 18px; display: flex; gap: 10px; align-items: center; }
   .piece.active.blue { color: #fff; }
   .shape .fill { transition: opacity .25s; }
-  .piece:not(.active) .shape .fill { opacity: 0; }
-  .piece:not(.active) .body > :not(h2) { opacity: .75; }
+  .piece.step:not(.active) .shape .fill { opacity: 0; }
+  .piece.step:not(.active) .body > :not(h2) { opacity: .75; }
+
+  /* project piece: where it comes from, data, legal */
+  .about h3 { margin: 0; font-family: "Archivo"; font-size: 16px; font-weight: 800; }
+  .chain { display: flex; flex-direction: column; gap: 3px; font-size: 12px; margin: 2px 0 4px; }
+  .chain a { color: inherit; text-decoration: none; display: grid; grid-template-columns: 18px 132px 1fr; white-space: nowrap; align-items: center; }
+  .chain a b { font-weight: 700; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
+  .chain a span { color: #555; }
+  .chain a svg { display: block; }
+  .chain a.here b { text-decoration: none; background: rgba(255,102,204,.55); padding: 0 3px; margin-left: -3px; }
+  .small { font-size: 11px; line-height: 1.5; color: #444; margin: 0; }
+  .small a { color: inherit; }
+  .legal { display: flex; gap: 10px; font-size: 11.5px; flex-wrap: wrap; }
+  .legal a { color: inherit; }
 
   /* postcard taped onto the map, tabs above (C) */
   .desk { position: fixed; right: 40px; top: 50%; transform: translateY(-50%) rotate(1.4deg); width: 380px; display: flex; flex-direction: column; gap: 10px; }
@@ -95,10 +112,9 @@
 <div class="ring"></div>
 <div class="dot"></div>
 
-<div class="brand paper"><img src="../static/stadtpuzzeln-mark.svg" alt="Stadt.puzzeln" /><div class="wm"><span>Quartiers</span><span>farben</span></div></div>
 <div class="topright"><small>Thema</small>
   <button class="on paper">Flächennutzung</button><button class="soon paper">Straßenbäume<em>bald</em></button><button class="soon paper">Geschosse<em>bald</em></button>
-  <button class="paper" style="border-style:dashed">DE</button></div>
+</div>
 
 <div class="tools">
   <div class="zoom"><button class="paper">+</button><button class="paper">−</button></div>
@@ -106,23 +122,38 @@
   <div class="pills" data-seg><button class="on">250 m</button><button>500 m</button></div>
 </div>
 
-<div class="pieces" id="pieces">
-  <div class="piece pink active"><div class="body">
-    <h2><span class="n">1</span>Ort finden</h2>
-    <p class="hint">Adresse suchen – oder die Karte verschieben.</p>
-    <input class="u" placeholder="z. B. Rathausmarkt 1" />
+<nav class="column"><div class="pieces" id="pieces">
+  <div class="piece" data-h="150"><div class="body">
+    <div class="brandrow"><img src="../static/stadtpuzzeln-mark.svg" alt="Stadt.puzzeln" /><div class="wm"><span>Quartiers</span><span>farben</span></div><button class="lang paper">DE</button></div>
+    <p class="intro">Vom Wald zum Wasser, von der Industrie zum Park: Welche Farben hat Ihr Quartier? Machen Sie daraus eine Postkarte.</p>
   </div></div>
-  <div class="piece blue"><div class="body">
+  <div class="piece step pink active" data-h="140"><div class="body">
+    <h2><span class="n">1</span>Ort finden</h2>
+    <input class="u" placeholder="Adresse, z. B. Rathausmarkt 1" />
+    <p class="hint" style="margin:0">… oder die Karte verschieben.</p>
+  </div></div>
+  <div class="piece step blue" data-h="150"><div class="body">
     <h2><span class="n">2</span>Karte gestalten</h2>
     <input class="u" id="title" />
     <div class="opts" data-seg><span>Koordinaten</span><button class="on" id="cOn">zeigen</button><button id="cOff">weglassen</button></div>
   </div></div>
-  <div class="piece yellow"><div class="body">
+  <div class="piece step yellow" data-h="150"><div class="body">
     <h2><span class="n">3</span>Herunterladen</h2>
     <div class="opts" data-seg><button class="on">PDF</button><button>PNG</button><button>SVG</button><label style="font-size:12.5px"><input type="checkbox" /> für die Druckerei</label></div>
     <button class="go"><svg width="22" height="22" viewBox="-6 -6 42 42"><path class="pp" fill="currentColor" /></svg>Postkarte holen</button>
   </div></div>
-</div>
+  <div class="piece about" data-h="fill"><div class="body">
+    <h3>Ein Puzzle aus vier Städten</h3>
+    <div class="chain">
+      <a href="https://kiezcolors.odis-berlin.de/" target="_blank"><svg width="12" height="12" viewBox="-4 -4 38 38"><path class="pp" fill="#7eb18e" stroke="#1b1b1b" stroke-width="2" /></svg><b>Kiezcolors</b><span>Berlin · ODIS &amp; CityLAB</span></a>
+      <a href="https://cartolab.at/graetzlfarben/" target="_blank"><svg width="12" height="12" viewBox="-4 -4 38 38"><path class="pp" fill="#9ed8ed" stroke="#1b1b1b" stroke-width="2" /></svg><b>Grätzlfarben</b><span>Wien · TU Wien</span></a>
+      <a href="https://github.com/statabs/quartierfarben" target="_blank"><svg width="12" height="12" viewBox="-4 -4 38 38"><path class="pp" fill="#eaa63e" stroke="#1b1b1b" stroke-width="2" /></svg><b>Quartierfarben</b><span>Basel · Statist. Amt</span></a>
+      <a class="here" href="https://github.com/stadt-puzzeln/quartiersfarben-hh" target="_blank"><svg width="12" height="12" viewBox="-4 -4 38 38"><path class="pp" fill="#f6c" stroke="#1b1b1b" stroke-width="2" /></svg><b>Quartiersfarben</b><span>Hamburg · Code auf GitHub ↗</span></a>
+    </div>
+    <p class="small">Daten: <a href="http://www.urbandataplatform.hamburg/" target="_blank">Urban Data Platform Hamburg</a> (LGV), dl-de/by-2-0 · Adresssuche: Zentraler AdressService · Karte © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a></p>
+    <div class="legal"><a href="#">Impressum</a><a href="#">Datenschutz</a><a href="#">Barrierefreiheit</a><a href="#">Feedback</a></div>
+  </div></div>
+</div></nav>
 
 <div class="legend" id="legend"></div>
 
@@ -140,23 +171,36 @@
   const title = document.getElementById("title");
   document.querySelectorAll(".pp").forEach((p) => p.setAttribute("d", piecePath(30, 30, { t: 1, r: 1, b: -1, l: -1 }, 9)));
 
-  // Pieces: paper fill, logo colour (offset, multiply) on the active one, black line on top.
+  // Column of pieces, flush left, filling the viewport top to bottom. Each tab sits in the
+  // next piece's hole; right edges alternate tab/hole so the column reads as one puzzle strip.
   const COLORS = { pink: "#f6c", blue: "#006699", yellow: "#fc0" };
-  const H = [150, 178, 168], W = 400, K = 38, GAP = 5;
-  let y = 0;
-  document.querySelectorAll(".piece").forEach((el, i) => {
-    const d = piecePath(W, H[i], { t: i ? -1 : 0, b: i < 2 ? 1 : 0, r: [-1, 1, -1][i] }, K);
-    el.style.top = y + "px"; el.style.height = H[i] + "px";
-    if (i) el.querySelector(".body").style.paddingTop = "44px";
-    el.insertAdjacentHTML("afterbegin", `<svg class="shape" width="${W + 100}" height="${H[i] + 100}" viewBox="-50 -50 ${W + 100} ${H[i] + 100}">
-      <defs><pattern id="dots${i}" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#f6f1e7" /><circle cx="3" cy="3" r="1" fill="rgba(0,0,0,.06)" /></pattern></defs>
-      <path d="${d}" fill="url(#dots${i})" />
-      <path class="fill" d="${d}" fill="${COLORS[el.classList[1]]}" transform="translate(-5 -4)" style="mix-blend-mode:multiply" />
-      <path d="${d}" fill="none" stroke="#1b1b1b" stroke-width="1.5" />
-    </svg>`);
-    el.onclick = () => document.querySelectorAll(".piece").forEach((x) => x.classList.toggle("active", x === el));
-    y += H[i] + GAP;
-  });
+  const W = 400, K = 34, GAP = 4;
+  function layoutPieces() {
+    const els = [...document.querySelectorAll(".piece")];
+    const fixed = els.filter((e) => e.dataset.h !== "fill").reduce((s, e) => s + +e.dataset.h, 0) + GAP * (els.length - 1);
+    const fillH = Math.max(190, innerHeight - fixed);
+    let y = 0;
+    els.forEach((el, i) => {
+      const h = el.dataset.h === "fill" ? fillH : +el.dataset.h;
+      const last = i === els.length - 1;
+      const d = piecePath(W, h, { t: i ? -1 : 0, b: last ? 0 : 1, r: i % 2 ? 1 : -1, l: 0 }, K);
+      const color = COLORS[el.classList[2]];
+      el.style.top = y + "px"; el.style.height = h + "px";
+      el.querySelector(".body").style.paddingTop = i ? "38px" : "20px";
+      el.querySelector("svg.shape")?.remove();
+      el.insertAdjacentHTML("afterbegin", `<svg class="shape" width="${W + 100}" height="${h + 100}" viewBox="-50 -50 ${W + 100} ${h + 100}">
+        <defs><pattern id="dots${i}" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#f6f1e7" /><circle cx="3" cy="3" r="1" fill="rgba(0,0,0,.06)" /></pattern></defs>
+        <path d="${d}" fill="url(#dots${i})" />
+        ${color ? `<path class="fill" d="${d}" fill="${color}" transform="translate(-5 -4)" style="mix-blend-mode:multiply" />` : ""}
+        <path d="${d}" fill="none" stroke="#1b1b1b" stroke-width="1.5" />
+      </svg>`);
+      y += h + GAP;
+    });
+    document.getElementById("pieces").style.height = y - GAP + "px";
+  }
+  document.querySelectorAll(".piece.step").forEach((el) => el.onclick = () =>
+    document.querySelectorAll(".piece.step").forEach((x) => x.classList.toggle("active", x === el)));
+  layoutPieces(); addEventListener("resize", layoutPieces);
 
   // Postcard in C's look: mono title on a pink highlighter stroke, coordinates in a dashed box,
   // line-only mini-map with a red dot.

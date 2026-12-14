@@ -10,6 +10,9 @@ Paul picked the jigsaw-piece steps from I and the map/postcard elements of C (ro
 colour, multiply, offset), C's overprinted wordmark, double-dashed circle with veil, radius under
 yellow tape, legend as paper labels, postcard taped on with tabs, pink-highlighted mono title and
 dashed coordinates box. No puzzle marker and no assembling animation (not picked).
+Refinement 1: the pieces form a full-height column flush with the left edge (brand piece, steps 1–3,
+project piece with the Kiezcolors → Grätzlfarben → Quartierfarben → Hamburg lineage, data credits and
+legal links); the last piece stretches to the viewport height.
 
 ## Round 3
 
