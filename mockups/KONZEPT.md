@@ -60,3 +60,21 @@ kombinieren.
 Zum Ausprobieren: In allen drei lassen sich drei Beispielorte umschalten (Altstadt,
 Volksdorf, Wilhelmsburg), damit man sieht, wie die Gestaltung mit unterschiedlichen Daten
 aussieht. Die Zahlen sind ausgedacht.
+
+
+## Runde 3 (2026-12-14)
+
+Rückmeldung zu Runde 1 und 2: wirkt wie der „KI-Klassiker“ (schwarze Rahmen um Eingabefelder, alles eckig)
+oder wie Material Design – wenig Eigenes. Konsequenz: keine gestalteten Formularfelder mehr, sondern
+Bedienelemente, die aus einer Idee kommen.
+
+Aus dem Gestaltungsleitfaden (Stadt.puzzeln, Präsentation): Hauptfarben #FF66CC, #006699, #FFCC00;
+Nebenfarben #654321, #008080; Schrift Acumin Variable Concept (bold und normal; Adobe Fonts, Lizenz klären,
+im Mockup ersetzt durch Libre Franklin); Kartenmarker = pinkes Puzzleteil.
+
+| Variante | Idee |
+|---|---|
+| **G · Kartenblatt** | Die Seite ist ein amtliches Kartenblatt: Blattname, Gradeinteilung am Rahmen, Maßstabsleiste als Umkreis, Zeichenerklärung als Ergebnis, Nebenkarte als Postkarte, Druckvermerk als Download. Kreis wie die Geltungsbereichsgrenze eines B-Plans. |
+| **H · Farbkarte** | Farbprobe nehmen (runde Lupe), Farbfächer mit einem Streifen je Nutzung, Postkarte als Musterkarte, Farbton-Nr. = PLZ. |
+| **I · Puzzle** | Schritte als ineinandergreifende Puzzleteile in den Logofarben, Postkarte setzt sich beim Ortswechsel aus Teilen zusammen. |
+| *(Gezeichnet)* | Nicht gebaut: bräuchte echte Zeichnungen im Stil des Logos. |

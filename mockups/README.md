@@ -3,7 +3,22 @@
 Static HTML/CSS/JS, no build step. Open `index.html` in a browser; each variant opens
 full-size (1440 × 900 desktop layout). The thinking behind round 2 is in `KONZEPT.md` (German).
 
-## Round 2 (current)
+## Round 3 (current)
+
+Paul's feedback on rounds 1–2: everything looked like either the "AI classic" (black-bordered
+input boxes, all square) or Material-ish modern, nothing individual. Round 3 derives the controls
+from an idea instead of styling form widgets. Font: Libre Franklin (Google Fonts) stands in for the
+brand font Acumin (Adobe); map marker = the puzzle piece from the Stadtpuzzeln style guide.
+These pages don't use `common.css`; they share only `common.js` (`renderCard` now takes `font`
+and `marker: "puzzle"`, plus `piecePath()` for jigsaw outlines).
+
+| File | Idea |
+|---|---|
+| `g-kartenblatt.html` | G · Kartenblatt: the page is a printed map sheet; sheet name = title, scale bar = radius, legend = result, inset map = postcard, print note = download; circle drawn like a B-Plan boundary |
+| `h-farbkarte.html` | H · Farbkarte: take a round colour sample of the city; result = paint fan (one chip per land use), postcard = sample card, shade number = postcode |
+| `i-puzzle.html` | I · Puzzle: the three steps are interlocking jigsaw pieces, the active one in its logo colour; the postcard reassembles from flying pieces when the place changes |
+
+## Round 2
 
 | File | Idea |
 |---|---|

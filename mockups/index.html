@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8" />
-<title>Quartiersfarben – Mockups Runde 2</title>
+<title>Quartiersfarben – Mockups Runde 3</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700&display=swap" />
 <link rel="stylesheet" href="common.css" />
 <style>
@@ -18,18 +18,19 @@
 </style>
 </head>
 <body>
-  <h1 class="wordmark">Quartiers<span class="dot">.</span><span class="light">farben</span> · Runde 2</h1>
-  <p>Drei Ideen statt drei Stile. Alle drei nutzen dieselbe Sprache aus dem Stadtpuzzeln-Logo
-    (weißes Papier, feine schwarze Linie, versetzte Farbfelder, Sucher-Ecken), siehe <a href="KONZEPT.md">KONZEPT.md</a>.
-    Oben in jeder Seite lässt sich der Beispielort umschalten.</p>
+  <h1 class="wordmark">Quartiers<span class="dot">.</span><span class="light">farben</span> · Runde 3</h1>
+  <p>Weg von Formularkästen: Jede Variante leitet ihre Bedienelemente aus einer Idee ab, die zum Thema gehört.
+    Schrift ist Libre Franklin als frei verfügbarer Ersatz für die Hausschrift Acumin; der Kartenmarker ist das Puzzleteil aus dem Gestaltungsleitfaden.
+    Unten in jeder Seite lässt sich der Beispielort umschalten (bei I setzt sich die Karte dabei neu zusammen).</p>
   <div class="grid">
-    <figure><div class="frame"><iframe src="d-sucher.html" loading="lazy"></iframe></div>
-      <figcaption><a href="d-sucher.html">D · Sucher</a><br />Bekanntes Layout (Seitenleiste + Karte), konsequent in der Logo-Sprache. Kreis und Karte im Sucher.</figcaption></figure>
-    <figure><div class="frame"><iframe src="e-werkbank.html" loading="lazy"></iframe></div>
-      <figcaption><a href="e-werkbank.html">E · Werkbank</a><br />Die Postkarte liegt groß auf dem Tisch, die Karte ist das Sucherfenster, die Schritte laufen unten als Leiste.</figcaption></figure>
-    <figure><div class="frame"><iframe src="f-quartier.html" loading="lazy"></iframe></div>
-      <figcaption><a href="f-quartier.html">F · Das Quartier spricht</a><br />Die Oberfläche nimmt die Farben des Ortes an: Farbstreifen, ein Satz, sortierte Anteile; Akzent = häufigste Nutzung.</figcaption></figure>
+    <figure><div class="frame"><iframe src="g-kartenblatt.html" loading="lazy"></iframe></div>
+      <figcaption><a href="g-kartenblatt.html">G · Kartenblatt</a><br />Die Seite ist ein gedrucktes Kartenblatt: Blattname = Titel, Maßstabsleiste = Umkreis, Zeichenerklärung = Ergebnis, Nebenkarte = Postkarte, Druckvermerk = Download. Der Kreis ist gezeichnet wie die Grenze eines Bebauungsplans.</figcaption></figure>
+    <figure><div class="frame"><iframe src="h-farbkarte.html" loading="lazy"></iframe></div>
+      <figcaption><a href="h-farbkarte.html">H · Farbkarte</a><br />„Quartiersfarben“ wörtlich: Man nimmt eine runde Farbprobe der Stadt, das Ergebnis ist ein Farbfächer, die Postkarte die Musterkarte. Farbton-Nummer = Postleitzahl.</figcaption></figure>
+    <figure><div class="frame"><iframe src="i-puzzle.html" loading="lazy"></iframe></div>
+      <figcaption><a href="i-puzzle.html">I · Puzzle</a><br />Die drei Schritte sind drei ineinandergreifende Puzzleteile; das aktive trägt seine Logofarbe. Beim Ortswechsel setzt sich die Postkarte aus ihren Teilen neu zusammen.</figcaption></figure>
   </div>
+  <p style="margin-top:36px">Runde 2: <a href="d-sucher.html">D Sucher</a> · <a href="e-werkbank.html">E Werkbank</a> · <a href="f-quartier.html">F Das Quartier spricht</a> (Konzept: <a href="KONZEPT.md">KONZEPT.md</a>)</p>
   <p style="margin-top:36px"><a href="round1/index.html">Runde 1 (A Plakat, B Stadtplan, C Zine)</a></p>
   <script>
     const fit = () => document.querySelectorAll(".frame").forEach((f) => f.style.setProperty("--s", f.clientWidth / 1440));
