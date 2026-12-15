@@ -23,6 +23,7 @@
     renderLandusePieIntoGroup,
   } from "$lib/postcardBackPie.js";
   import { applyMapDiskToPostcardBackImage } from "$lib/postcardMapDisk.js";
+  import { CARD_CREDIT, CARD_CREDIT_EN } from "$lib/basemapTiles.js";
 
   import firaMonoCss from "$assets/postcard-back-font-fira-mono.txt?raw";
   import archivoCss from "$assets/postcard-font-archivo.txt?raw";
@@ -174,6 +175,10 @@
     <g id="postcard-back-landuse-pie" bind:this={pieGroup} transform="translate({CX}, {CY})" />
   </g>
   <circle cx={CX} cy={CY} r={R + 3.5} fill="none" stroke={INK} stroke-width="1.2" stroke-dasharray="4 3" />
+  <!-- Licence credit (dl-de/by-2-0) for the map disk and the land-use data -->
+  <text x={M} y={CY + R + 22} font-family={MONO} font-size="6" fill="#555"
+    >{$lang === "en" ? CARD_CREDIT_EN : CARD_CREDIT}</text
+  >
   <rect
     x={CX + R * 0.38}
     y={CY - R - 9}

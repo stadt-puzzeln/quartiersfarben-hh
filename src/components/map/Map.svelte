@@ -633,7 +633,7 @@
     flex-direction: column;
     align-items: flex-end;
     gap: 4px;
-    max-width: 20rem;
+    max-width: 30rem;
   }
   .attribution {
     font-size: 11px;
@@ -671,6 +671,8 @@
       right: auto;
       bottom: 82px;
       align-items: flex-start;
+      /* leave room for the postcard thumbnail on the right */
+      max-width: calc(100% - 130px);
     }
     .basemap :global(.zine-tape) {
       display: none;

@@ -137,7 +137,7 @@ Builds on what S0 teaches us. The app is a static site today, so this needs a sm
   - AV-Verträge (data processing agreements) with the printer, hosting and payment providers
   - Retention and deletion rules for addresses
   - AGB (terms), Widerrufsrecht (right of withdrawal; personalised goods are usually exempt, but verify), invoicing and tax status
-- [ ] **Basemap before going commercial:** the app loads tiles from `tile.openstreetmap.org`, which isn't allowed for production use. Switch to a proper provider or to basemap.de (BKG, open licence).
+- [x] **Basemap before going commercial** (2026-12-15): replaced `tile.openstreetmap.org` with the LGV's **GeoBasisKarten Hamburg, grau-blau** (WMS as 512 px Web Mercator tiles, dl-de/by-2-0, commercial use and print allowed with credit). Credit in the map UI, the imprint and on the printed back side. Fallback with the same terms: basemap.de Web Raster grau (CC BY 4.0, all of Germany), noted in `src/lib/basemapTiles.js`. No documented rate limits for either service
 
 ---
 
