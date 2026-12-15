@@ -89,6 +89,8 @@ Goal: one export pipeline whose output can go straight to a print shop, a kiosk 
   - [x] Dropped `@kanton-basel-stadt/designsystem` and Tailwind/PostCSS (2026-12-15): own small reset in `styles.css`, the ~30 remaining utility classes rewritten as scoped CSS. Also removed unused leftovers (svelte-select, chroma-js, proj4, @swissgeo/coordinates, textures, d3-transition, confetti, Netlify/auto adapters, two Turf modules) and added `@turf/boolean-point-in-polygon`, which was only there as a transitive dependency
 - [ ] **D4 – Copy pass:** intro text, labels, footer (planned since the last session)
   - [x] New name **Viddelfarven** (2026-12-15, wordmark variant C from `mockups/k-name.html`: stacked, with "Plattdeutsch für Viertelfarben" on desktop). Texts, title, download file names, QR code (`static/qr.svg` → `https://viddelfarven.stadtpuzzeln.de`, decode-checked), docs. GitHub repo name left as is
+  - [x] Own texts instead of the ones taken over from Basel (2026-12-15, "du"): intro, meta description, back-side blurb, accessibility note, screen-reader labels. The back-side question stays, marked as a quote from Kiezcolors (CityLAB Berlin). Unused Basel strings removed from the locales
+  - [ ] Paul's own pass over the drafts
 
 ## S0 — Shop phase 0: order by e-mail · P1 · S
 

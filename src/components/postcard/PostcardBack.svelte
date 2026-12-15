@@ -104,7 +104,9 @@
 
   $: qLines = (fontsLoaded,
   wrapText(appText.postcard?.back?.headline, { fontSize: Q_SIZE, fontFamily: DISPLAY, maxWidth: MID - M - M - 4 }));
-  $: qTop = H - M - 4 - (qLines.length - 1) * Q_LH;
+  /** Baseline of the question's last line; the source line (Kiezcolors) sits below it. */
+  const Q_BASE = H - M - 16;
+  $: qTop = Q_BASE - (qLines.length - 1) * Q_LH;
   $: lastLineW = (fontsLoaded, textWidth(qLines[qLines.length - 1] ?? "", { fontSize: Q_SIZE, fontFamily: DISPLAY }));
 
   $: placeName = ($textVis && $textVis.trim()) || $locationText || "Hamburg";
@@ -196,7 +198,7 @@
   {#if qLines.length}
     <rect
       x={M - 3}
-      y={H - M - 4 - Q_SIZE * 0.42}
+      y={Q_BASE - Q_SIZE * 0.42}
       width={lastLineW + 6}
       height={Q_SIZE * 0.5}
       fill={PINK}
@@ -208,6 +210,10 @@
       <tspan x={M} dy={i === 0 ? 0 : Q_LH}>{line}</tspan>
     {/each}
   </text>
+  <!-- The question is quoted from Kiezcolors (Berlin), where the tool started -->
+  {#if appText.postcard?.back?.headlineSource}
+    <text x={M} y={H - M} font-family={MONO} font-size="6.6" fill="#555">{appText.postcard.back.headlineSource}</text>
+  {/if}
 
   <!-- Right: greeting with the card's title -->
   <text x={RX} y={M + 24} font-family={DISPLAY} font-size="15" fill={BLUE}>{appText.postcard.back.greeting}</text>

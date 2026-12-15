@@ -4,55 +4,29 @@
     "nameNote": "Low German for <i>neighbourhood colours</i>"
   },
   "meta": {
-    "description": "A map based tool to create a postcard showing the land-use distribution in your Hamburg neighbourhood"
+    "description": "Viddelfarven shows how the land around your address in Hamburg is used – and turns it into a postcard to download and print."
   },
-  "description": "From woods to water, from industry to park—the way land is used shapes our environment. <b>Viddelfarven</b> makes the diversity of Hamburg visible in a small snapshot: explore your neighbourhood and download a personal postcard.",
+  "description": "Every neighbourhood has its own colours: the green of the parks, the blue of the Elbe and Alster, the grey of the streets. <b>Viddelfarven</b> shows how the land around your spot is used and turns it into a postcard to send or put on the wall.",
   "footer": {
-    "background": "Viddelfarven was initially developed for Berlin under the name '<a target='_blank' href='https://kiezcolors.odis-berlin.de/'>Kiezcolors</a>' by ODIS and CityLAB Berlin. The Research Unit Cartography at TU Wien adapted it for Vienna with '<a target='_blank' href='https://cartolab.at/graetzlfarben/'>Grätzlfarben</a>', and the Statistical Office Basel-Stadt for its canton with '<a target='_blank' href='https://github.com/statabs/quartierfarben'>Quartierfarben</a>'. <a target='_blank' href='https://stadtpuzzeln.de/'>Stadtpuzzeln</a> brought it to Hamburg. The code for this project can be found on <a target='_blank' href='https://github.com/stadt-puzzeln/quartiersfarben-hh'>GitHub.</a>",
     "impressumHtml": "Viddelfarven Hamburg is a project by <a target='_blank' href='https://stadtpuzzeln.de/'>Stadtpuzzeln</a>. <br><br>The visualisation is based on geodata from the <a target='_blank' href='http://www.urbandataplatform.hamburg/'>Urban Data Platform Hamburg</a> (Freie und Hansestadt Hamburg, LGV), licensed under dl-de/by-2-0 or CC BY 4.0. The map shows how land is used, not who may use it. Green or sports areas may be private or only partly accessible. <br><br>Location search uses the <a target='_blank' href='https://metaver.de/trefferanzeige?docuuid=73017BFD-0A5C-4C97-91E4-FB78F9698C72'>Zentraler AdressService Hamburg</a> (gazetteer, LGV). The basemap is from <a target='_blank' href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a>. <br><br><strong>Credits:</strong><br><a target='_blank' href='https://kiezcolors.odis-berlin.de/'>Kiezcolors</a> by ODIS Berlin<br><a target='_blank' href='https://cartolab.at/graetzlfarben'>Grätzlfarben</a> by the Research Unit Cartography of TU Wien<br><a target='_blank' href='https://github.com/statabs/quartierfarben'>Quartierfarben</a> by the Statistical Office Basel-Stadt",
-    "accessibilityStatement": "We strive to make this application as accessible as possible. You can send accessibility feedback by e-mail to paul@stadtpuzzeln.de.",
+    "accessibilityStatement": "Viddelfarven should work well for everyone. If something doesn't work for you, write to us at paul@stadtpuzzeln.de.",
     "imprint": "Imprint: <br> This is a prototype – data and functionality without warranty! A project by <a href='https://stadtpuzzeln.de/' target='_blank'>Stadtpuzzeln</a>"
   },
   "siteFooter": {
-    "srTitle": "Footer",
-    "ariaQuick": "Quick links",
-    "ariaSocial": "Social media",
-    "ariaMeta": "Legal links",
-    "aboutUs": "About us",
-    "geoinformation": "Geoinformation",
-    "kiezcolors": "Kiezcolors",
-    "graetzlfarben": "Grätzlfarben",
-    "github": "GitHub",
-    "feedback": "Feedback",
-    "externalNewTab": "External link, opens in a new tab or window",
-    "startseite": "Home",
-    "datenschutz": "Privacy Policy",
-    "ombudsstelle": "Ombuds office",
-    "impressumHeading": "Imprint",
-    "barrierefreiheitHeading": "Accessibility",
     "copyright": "© {year} Stadtpuzzeln"
   },
   "inputs": {
-    "searchLabel": "Search for an address in Hamburg:",
+    "searchLabel": "Search for an address in Hamburg",
     "searchPlaceholder": "Address, e.g. Rathausmarkt 1",
-    "noSearchResults": "No results",
-    "wahlkreis": "Electoral District",
-    "wohnviertel": "District",
     "useCircle": "Use circle",
-    "analysisMode": "Analysis Mode",
-    "selectWahlkreis": "Select Electoral District",
-    "selectWohnviertel": "Select District",
-    "showCoordinates": "Show coordinates on postcard",
-    "postcardLabel": "Would you like to send your postcard with a personal message? You can enter it here:",
-    "postcardPlaceholder": "Text on the front"
+    "showCoordinates": "Coordinates on the postcard",
+    "postcardLabel": "Title for the front of the postcard"
   },
   "buttons": {
-    "download": "Download",
     "downloading": "Creating …",
     "printFront": "Print"
   },
   "export": {
-    "title": "Download postcard",
     "formatLabel": "Format",
     "formatHints": {
       "pdf": "PDF: print-ready, front and back in one file",
@@ -72,16 +46,15 @@
   },
   "postcard": {
     "front": {
-      "title": "Your text here",
       "footer": "",
       "subtitle": "Land use within {r} m"
     },
     "back": {
       "headline": "How much space do we really need to live, get around, and take a deep breath?",
       "urlLine": "viddelfarven.stadtpuzzeln.de",
-      "promoBlurb": "Hamburg is large and diverse: forests, meadows and water meet industry, traffic and urban life. On the website you can explore your immediate neighbourhood and download it as a personal postcard.",
-      "footerShort": "stadtpuzzeln.de",
-      "greeting": "Greetings from"
+      "promoBlurb": "The front shows how the land around this spot is used: each colour one use, each field as large as its share. Get your own neighbourhood as a postcard via the QR code.",
+      "greeting": "Greetings from",
+      "headlineSource": "– question from Kiezcolors, CityLAB Berlin"
     }
   },
   "map": {

@@ -4,54 +4,28 @@
     "nameNote": "Plattdeutsch für <i>Viertelfarben</i>"
   },
   "meta": {
-    "description": "Vom Wald zum Wasser, von der Industrie zum Park: Entdecken Sie die Flächennutzung in Ihrer Hamburger Nachbarschaft und erstellen Sie eine persönliche Postkarte."
+    "description": "Viddelfarven zeigt, wie die Fläche rund um deine Adresse in Hamburg genutzt wird – und macht daraus eine Postkarte zum Herunterladen und Drucken."
   },
-  "description": "Vom Wald zum Wasser, von der Industrie zum Park – die Nutzung des Bodens prägt unser Umfeld. <b>Viddelfarven</b> macht die Vielfalt Hamburgs im kleinen Ausschnitt sichtbar: Erkunden Sie Ihre Nachbarschaft und laden Sie eine persönliche Postkarte herunter.",
+  "description": "Jedes Viertel hat seine eigenen Farben: das Grün der Parks, das Blau von Elbe und Alster, das Grau der Straßen. <b>Viddelfarven</b> zeigt, wie die Fläche rund um deinen Ort genutzt wird, und macht daraus eine Postkarte zum Verschicken oder Aufhängen.",
   "footer": {
-    "background": "Viddelfarven wurde ursprünglich für Berlin unter dem Namen '<a target='_blank' href='https://kiezcolors.odis-berlin.de/'>Kiezcolors</a>' von ODIS und dem CityLAB Berlin entwickelt. Die Forschungsgruppe Kartographie der TU Wien hat das Projekt für Wien mit '<a target='_blank' href='https://cartolab.at/graetzlfarben/'>Grätzlfarben</a>' weiterentwickelt, das Statistische Amt Basel-Stadt für den Kanton Basel-Stadt mit '<a target='_blank' href='https://github.com/statabs/quartierfarben'>Quartierfarben</a>'. <a target='_blank' href='https://stadtpuzzeln.de/'>Stadtpuzzeln</a> hat es für Hamburg umgesetzt. Den Code finden Sie auf <a target='_blank' href='https://github.com/stadt-puzzeln/quartiersfarben-hh'>GitHub</a>.",
     "impressumHtml": "Viddelfarven Hamburg ist ein Projekt von <a target='_blank' href='https://stadtpuzzeln.de/'>Stadtpuzzeln</a>. <br><br>Die Darstellung basiert auf Geodaten der <a target='_blank' href='http://www.urbandataplatform.hamburg/'>Urban Data Platform Hamburg</a> (Freie und Hansestadt Hamburg, LGV), lizenziert unter dl-de/by-2-0 bzw. CC BY 4.0. Die Karte zeigt, wie der Boden genutzt wird, nicht aber durch wen. Grün- oder Sportflächen können privat oder eingeschränkt zugänglich sein. <br><br>Die Ortssuche verwendet den <a target='_blank' href='https://metaver.de/trefferanzeige?docuuid=73017BFD-0A5C-4C97-91E4-FB78F9698C72'>Zentralen AdressService Hamburg</a> (Gazetteer, LGV). Die Hintergrundkarte stammt von <a target='_blank' href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a>. <br><br><strong>Credits:</strong><br><a target='_blank' href='https://kiezcolors.odis-berlin.de/'>Kiezcolors</a> der ODIS Berlin<br><a target='_blank' href='https://cartolab.at/graetzlfarben'>Grätzlfarben</a> des Forschungsbereichs Kartographie der TU Wien<br><a target='_blank' href='https://github.com/statabs/quartierfarben'>Quartierfarben</a> des Statistischen Amts Basel-Stadt",
-    "accessibilityStatement": "Wir bemühen uns, diese Anwendung möglichst zugänglich zu gestalten. Hinweise zur Barrierefreiheit können Sie uns per E-Mail an paul@stadtpuzzeln.de mitteilen."
+    "accessibilityStatement": "Viddelfarven soll für alle gut nutzbar sein. Wenn dir etwas auffällt, das nicht klappt, schreib uns an paul@stadtpuzzeln.de."
   },
   "siteFooter": {
-    "srTitle": "Fusszeile",
-    "ariaQuick": "Schnellzugriff",
-    "ariaSocial": "Soziale Medien",
-    "ariaMeta": "Metadaten",
-    "aboutUs": "Über uns",
-    "geoinformation": "Geoinformation",
-    "kiezcolors": "Kiezcolors",
-    "graetzlfarben": "Grätzlfarben",
-    "github": "GitHub",
-    "feedback": "Feedback",
-    "externalNewTab": "Externer Link, wird in einem neuen Tab oder Fenster geöffnet",
-    "startseite": "Startseite",
-    "datenschutz": "Datenschutz",
-    "ombudsstelle": "Ombudsstelle",
-    "impressumHeading": "Impressum",
-    "barrierefreiheitHeading": "Barrierefreiheit",
     "copyright": "© {year} Stadtpuzzeln"
   },
   "inputs": {
-    "searchLabel": "Nach einer Adresse in Hamburg suchen:",
+    "searchLabel": "Adresse in Hamburg suchen",
     "searchPlaceholder": "Adresse, z. B. Rathausmarkt 1",
-    "noSearchResults": "Keine Suchergebnisse",
-    "wahlkreis": "Wahlkreis",
-    "wohnviertel": "Stadtteil",
     "useCircle": "Kreis verwenden",
-    "analysisMode": "Analyse-Modus",
-    "selectWahlkreis": "Wahlkreis auswählen",
-    "selectWohnviertel": "Stadtteil auswählen",
-    "showCoordinates": "Koordinaten auf Postkarte anzeigen",
-    "postcardLabel": "Wollen Sie Ihre Postkarte mit einer persönlichen Nachricht verschicken? Dann können Sie diese hier eintragen:",
-    "postcardPlaceholder": "Text auf Vorderseite"
+    "showCoordinates": "Koordinaten auf der Postkarte",
+    "postcardLabel": "Titel für die Vorderseite der Postkarte"
   },
   "buttons": {
-    "download": "Herunterladen",
     "downloading": "Wird erstellt …",
     "printFront": "Drucken"
   },
   "export": {
-    "title": "Postkarte herunterladen",
     "formatLabel": "Format",
     "formatHints": {
       "pdf": "PDF: druckfertig, Vorder- und Rückseite in einer Datei",
@@ -71,16 +45,15 @@
   },
   "postcard": {
     "front": {
-      "title": "Ihr Text hier",
       "footer": "",
       "subtitle": "Flächennutzung im Umkreis von {r} m"
     },
     "back": {
       "headline": "Wie viel Platz brauchen wir eigentlich, um zu wohnen, uns fortzubewegen und mal tief durchzuatmen?",
       "urlLine": "viddelfarven.stadtpuzzeln.de",
-      "promoBlurb": "Hamburg ist groß und vielfältig: Wald, Wiesen und Wasser treffen auf Industrie, Verkehr und urbanes Leben. Auf der Webseite können Sie Ihre unmittelbare Nachbarschaft erkunden und als persönliche Postkarte herunterladen.",
-      "footerShort": "stadtpuzzeln.de",
-      "greeting": "Grüße aus"
+      "promoBlurb": "Die Vorderseite zeigt, wie die Fläche rund um diesen Ort genutzt wird: jede Farbe eine Nutzung, jedes Feld so groß wie ihr Anteil. Dein eigenes Viertel als Postkarte gibt's über den QR-Code.",
+      "greeting": "Grüße aus",
+      "headlineSource": "– Frage aus Kiezcolors, CityLAB Berlin"
     }
   },
   "map": {
