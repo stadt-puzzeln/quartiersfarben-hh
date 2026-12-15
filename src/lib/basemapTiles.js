@@ -37,7 +37,7 @@ export const hhTiles = [
 
 /** Credit shown next to the basemap control (HTML). */
 const LGV_CREDIT =
-  "© <a target='_blank' rel='noopener' href='https://www.hamburg.de/bsw/landesbetrieb-geoinformation-und-vermessung/'>Freie und Hansestadt Hamburg, LGV</a>, " +
+  "© <a target='_blank' rel='noopener' href='https://www.hamburg.de/politik-und-verwaltung/behoerden/behoerde-fuer-stadtentwicklung-und-wohnen/aemter-und-landesbetrieb/landesbetrieb-geoinformation-und-vermessung'>Freie und Hansestadt Hamburg, LGV</a>, " +
   "<a target='_blank' rel='noopener' href='https://www.govdata.de/dl-de/by-2-0' style='white-space:nowrap'>dl-de/by-2-0</a>";
 
 /** HTML snippets for the active basemap (shown next to the control). The land-use data is LGV too. */
