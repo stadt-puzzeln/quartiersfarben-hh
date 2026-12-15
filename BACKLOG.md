@@ -68,7 +68,7 @@ Goal: one export pipeline whose output can go straight to a print shop, a kiosk 
 - [x] Radius, card text, coordinates toggle and language are stored in the URL hash (`#zoom/lat/lng&r=500&t=…&c=1&lang=en`; defaults left out, old links still work). A pasted link without parameters resets them to the defaults.
 - [x] `scripts/export_smoke.py`: Playwright smoke test for all formats + kiosk page size
 
-## M3 — New design · P1 · M
+## M3 — New design · P1 · M (built and merged 2026-12-15; Paul's text pass open)
 
 **Paul wants to see a plain HTML/CSS/JS mockup first, before anything is built into the Svelte app.**
 
