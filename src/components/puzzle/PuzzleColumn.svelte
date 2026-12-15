@@ -28,14 +28,17 @@
   const activate = (n) => () => (activeStep = n);
 </script>
 
-<nav class="column zine" style="--w:{width}px;--k:{k}px" aria-label="Quartiersfarben">
+<nav class="column zine" style="--w:{width}px;--k:{k}px" aria-label="Viddelfarven">
   <div class="stack">
     <PuzzlePiece edges={{ b: 1, r: -1 }} {k}>
       <div class="brand">
         <a href={brandLogoHref} target="_blank" rel="noopener noreferrer" aria-label="Stadtpuzzeln">
           <img src="{base}/stadtpuzzeln-mark.svg" alt="" width="44" height="44" />
         </a>
-        <h1 class="zine-wordmark wordmark"><span>Quartiers</span><span>farben</span></h1>
+        <div class="name">
+          <h1 class="zine-wordmark wordmark" lang="nds"><span>Viddel</span><span>farven</span></h1>
+          <p class="name-note">{@html appText.header.nameNote}</p>
+        </div>
         <LangSwitch label={appText.header.language} />
       </div>
       <p class="intro">{@html appText.description}</p>
@@ -101,7 +104,17 @@
     width: auto;
   }
   .wordmark {
-    font-size: 31px;
+    font-size: 34px;
+  }
+  .name-note {
+    margin: 6px 0 0;
+    font-size: 10.5px;
+    line-height: 1.3;
+  }
+  .name-note :global(i) {
+    font-style: normal;
+    background: rgb(255 204 0 / 0.8);
+    padding: 0 3px;
   }
   .intro {
     margin: 14px 0 0;

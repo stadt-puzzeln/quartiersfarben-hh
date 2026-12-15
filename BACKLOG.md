@@ -1,4 +1,4 @@
-# Backlog — Quartiersfarben Hamburg
+# Backlog — Viddelfarven Hamburg (formerly Quartiersfarben)
 
 _Created 2026-12-11 from the notes in `AGENTS.md`, plus open TODOs from earlier sessions._
 
@@ -88,6 +88,7 @@ Goal: one export pipeline whose output can go straight to a print shop, a kiosk 
   - [ ] Paul reviews the built app (desktop + phone); no legend on the phone yet (the back side has one)
   - [ ] Decide whether to drop `@kanton-basel-stadt/designsystem`. It brings the Basel look and fonts, plus the gotcha that numeric Tailwind spacing means raw pixels (`h-10` = 10 px).
 - [ ] **D4 – Copy pass:** intro text, labels, footer (planned since the last session)
+  - [x] New name **Viddelfarven** (2026-12-15, wordmark variant C from `mockups/k-name.html`: stacked, with "Plattdeutsch für Viertelfarben" on desktop). Texts, title, download file names, QR code (`static/qr.svg` → `https://viddelfarven.stadtpuzzeln.de`, decode-checked), docs. GitHub repo name left as is
 
 ## S0 — Shop phase 0: order by e-mail · P1 · S
 
@@ -140,7 +141,7 @@ Builds on what S0 teaches us. The app is a static site today, so this needs a sm
 
 ## Housekeeping / tech debt (rolling)
 
-- [ ] **Deploy the site** (Paul is on it): `quartiersfarben.stadtpuzzeln.de` resolves to All-Inkl but serves a 404, and HTTPS shows the generic `*.kasserver.com` certificate. The QR code and the postcard text already point there. Needs a deploy (static `build/`) and an SSL certificate (Let's Encrypt in KAS).
+- [ ] **Deploy the site** (Paul is on it): new domain **`viddelfarven.stadtpuzzeln.de`** (renamed 2026-12-15; Paul sets it up when it is time). The QR code and the postcard text already point there. The old `quartiersfarben.stadtpuzzeln.de` resolved to All-Inkl but served a 404 with the generic `*.kasserver.com` certificate. Needs a deploy (static `build/`) and an SSL certificate (Let's Encrypt in KAS).
 - [ ] Lockfiles: `package-lock.json` / `yarn.lock` have local platform churn (macOS → Linux entries). Decide on one package manager and regenerate cleanly.
 - [ ] Idea: QR code per card that opens exactly this place (permalink), instead of the static home page link
 - [ ] Real Stadtpuzzeln social links in `settings.js` (still placeholders)

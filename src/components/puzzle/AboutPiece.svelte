@@ -18,7 +18,7 @@
     { name: "Kiezcolors", href: footerLinks.kiezcolors, where: a.berlin, color: categories.forest?.color },
     { name: "Grätzlfarben", href: footerLinks.graetzlfarben, where: a.wien, color: categories.water?.color },
     { name: "Quartierfarben", href: "https://github.com/statabs/quartierfarben", where: a.basel, color: categories.commerce?.color },
-    { name: "Quartiersfarben", href: footerLinks.githubRepo, where: a.hamburg, color: "#f6c", here: true },
+    { name: "Viddelfarven", href: footerLinks.githubRepo, where: a.hamburg, color: "#f6c", here: true },
   ];
 </script>
 

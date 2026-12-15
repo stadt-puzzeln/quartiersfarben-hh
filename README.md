@@ -1,7 +1,8 @@
-# Quartiersfarben Hamburg, aka Grätzlfarben, aka Kiezcolors
+# Viddelfarven Hamburg, aka Grätzlfarben, aka Kiezcolors
 
-*Quartiersfarben* is a map based tool that creates a postcard showing the land-use distribution in your neighbourhood in Hamburg. It is a project by [Stadtpuzzeln](https://stadtpuzzeln.de/), adapted from the [Quartierfarben](https://github.com/statabs/quartierfarben) tool of the Statistical Office Basel-Stadt, which is based on the [Kiezcolors](https://kiezcolors.odis-berlin.de) tool of the [Open Data Informationsstelle Berlin](https://odis-berlin.de/) and the [Grätzlfarben](https://cartolab.at/graetzlfarben/) of the [TU Wien](https://cartography.tuwien.ac.at/).
-By zooming in and out you can pick a location and position it inside the circle. *Quartierfarben* then maps the individual areas onto a tree map diagram.
+*Viddelfarven* is a map based tool that creates a postcard showing the land-use distribution in your neighbourhood in Hamburg. It is a project by [Stadtpuzzeln](https://stadtpuzzeln.de/), adapted from the [Quartierfarben](https://github.com/statabs/quartierfarben) tool of the Statistical Office Basel-Stadt, which is based on the [Kiezcolors](https://kiezcolors.odis-berlin.de) tool of the [Open Data Informationsstelle Berlin](https://odis-berlin.de/) and the [Grätzlfarben](https://cartolab.at/graetzlfarben/) of the [TU Wien](https://cartography.tuwien.ac.at/).
+The name is Low German (Plattdeutsch): *Viddel* = quarter/neighbourhood, *Farv´n* = colours. Until December 2026 the project was called *Quartiersfarben*.
+By zooming in and out you can pick a location and position it inside the circle. *Viddelfarven* then maps the individual areas onto a tree map diagram.
 You can print the resulting motive as a postcard and share it!
 
 ## Tech stack
@@ -136,7 +137,7 @@ assumes blank cards, or cards with a pre-printed back side, are in the printer.
 Append `?kiosk` *before* the `#` sign in the URL:
 
 ```
-quartiersfarben.stadtpuzzeln.de/?kiosk#13/53.5511/9.9937
+viddelfarven.stadtpuzzeln.de/?kiosk#13/53.5511/9.9937
 ```
 
 Browsers in kiosk mode print without a dialog, but they print on the **printer's default

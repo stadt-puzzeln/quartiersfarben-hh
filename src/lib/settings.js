@@ -3,14 +3,14 @@
 // Load color configuration from JSON file (single source of truth)
 import colorConfig from "./colors.json";
 
-export const projectTitle = "Quartiersfarben";
+export const projectTitle = "Viddelfarven";
 
 /** Browser tab / `<title>` (and default `og:title`). */
 export const documentTitle = `${projectTitle} | Hamburg`;
 
-export const og_siteName = "Quartiersfarben Hamburg — Stadtpuzzeln";
+export const og_siteName = "Viddelfarven Hamburg — Stadtpuzzeln";
 
-export const url = "https://quartiersfarben.stadtpuzzeln.de/"; //for sharing — TODO: confirm final URL
+export const url = "https://viddelfarven.stadtpuzzeln.de/"; //for sharing — TODO: confirm final URL
 
 /** Logo link in the app header (Stadtpuzzeln). */
 export const brandLogoHref = "https://stadtpuzzeln.de/";
@@ -36,7 +36,7 @@ export const footerLinks = {
 export const feedbackEmail = "paul@stadtpuzzeln.de";
 
 /** Default mailto subject when using the Feedback link. */
-export const feedbackSubjectPrefix = "Feedback Quartiersfarben Hamburg - ";
+export const feedbackSubjectPrefix = "Feedback Viddelfarven Hamburg - ";
 
 /** Desktop sidebar width (px). Must match `lg:w-[…]` on `.sidebar-panel` in `+page.svelte`. */
 export const sidebarWidthLgPx = 400;
@@ -52,7 +52,7 @@ export const defaultLanguage = "de";
 /** When true: Herunterladen + optional Rückseite. When false (`?kiosk`): Drucken only. */
 export const printBackUI = true;
 
-export const downloadFilename = "Quartiersfarben-Hamburg-Postkarte";
+export const downloadFilename = "Viddelfarven-Hamburg-Postkarte";
 
 export const backsideSuffix = "-backside";
 
@@ -66,7 +66,7 @@ export const colors = {
 // Postcard (diagram) settings
 
 export const postcardFooter =
-  "stadtpuzzeln.de — Quartiersfarben Hamburg"; // leave empty to hide footer
+  "stadtpuzzeln.de — Viddelfarven Hamburg"; // leave empty to hide footer
 
 export const labelContrast = 1.3;
 

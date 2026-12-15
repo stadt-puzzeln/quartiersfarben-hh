@@ -60,7 +60,7 @@
       <a href={brandLogoHref} target="_blank" rel="noopener noreferrer" aria-label="Stadtpuzzeln">
         <img src="{base}/stadtpuzzeln-mark.svg" alt="" width="34" height="34" />
       </a>
-      <h1 class="zine-wordmark wordmark"><span>Quartiers</span><span>farben</span></h1>
+      <h1 class="zine-wordmark wordmark" lang="nds" title={appText.header.nameNote.replace(/<[^>]+>/g, "")}><span>Viddel</span><span>farven</span></h1>
       <LangSwitch label={appText.header.language} />
     </div>
   </PuzzlePiece>
@@ -125,7 +125,7 @@
     width: auto;
   }
   .wordmark {
-    font-size: 19px;
+    font-size: 21px;
   }
   .brand :global(.lang) {
     align-self: center;

@@ -1,8 +1,10 @@
-# Agent instructions — Quartiersfarben Hamburg
+# Agent instructions — Viddelfarven Hamburg
 
 Map-based tool that turns the land use around an address in Hamburg into a printable
 postcard. A project by [Stadtpuzzeln](https://stadtpuzzeln.de/). Fork of Basel's
 *Quartierfarben* (lineage: Kiezcolors Berlin → Grätzlfarben Wien → Quartierfarben Basel).
+Renamed from *Quartiersfarben* to **Viddelfarven** (Plattdeutsch: Viddel = Viertel, Farv´n = Farben) on
+2026-12-15; domain `viddelfarven.stadtpuzzeln.de`. The repo/folder is still called `quartiersfarben-hh`.
 
 **Roadmap and priorities live in [`BACKLOG.md`](BACKLOG.md).** We work through it one
 milestone per session; tick items off there when they're done.

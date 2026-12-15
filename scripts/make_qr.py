@@ -14,7 +14,7 @@ import sys
 
 import segno
 
-URL = sys.argv[1] if len(sys.argv) > 1 else "https://quartiersfarben.stadtpuzzeln.de"
+URL = sys.argv[1] if len(sys.argv) > 1 else "https://viddelfarven.stadtpuzzeln.de"
 OUT = pathlib.Path(__file__).resolve().parent.parent / "static" / "qr.svg"
 
 qr = segno.make(URL, error="m", micro=False)
