@@ -25,6 +25,7 @@ Data: Hamburg Urban Data Platform, OGC API Features at `https://api.hamburg.de/d
 | Build vector tiles | `scripts/build_tiles.sh` → `static/tiles/{z}/{x}/{y}.pbf` (GDAL `ogr2ogr`, layer `landuse-data`) |
 | Export smoke test | `npm run build`, `node_modules/.bin/vite preview --port 5199 --strictPort &`, then `uv run scripts/export_smoke.py` → `export-check/` |
 | PDF fonts (TTF) | `uv run scripts/extract_pdf_fonts.py` → `src/assets/fonts/*.ttf` (from the embedded web-font CSS) |
+| Docker image (deploy) | `docker build -t viddelfarven .` → nginx serving `build/` (see [`docs/deploy.md`](docs/deploy.md), Dokploy) |
 | Archivo font files | `uv run scripts/build_archivo_font.py <Archivo variable TTF>` → UI woff2, ExtraBold TTF (PDF), embedded CSS |
 
 `landuse.geojson` and `static/tiles/` are gitignored; CI (`.github/workflows/build-tiles.yml`)
@@ -43,6 +44,7 @@ rebuilds and commits the tiles daily.
 - `src/components/PrintAndDownload.svelte`: download options (format, sides, print-shop options) / kiosk print button
 - `src/lib/postcardMapDisk.js`: map disk on the back (raster snapshot; print resolution on export)
 - `src/lib/geo/analysisUrlHash.js`: permalink hash `#zoom/lat/lng&r=…&t=…&c=1&lang=…`
+- `Dockerfile`, `docker/nginx.conf`, `docs/deploy.md`: deployment with Dokploy (auto-deploy on push to `main`)
 - `docs/kiosk.md`: kiosk machine setup (printer paper, Firefox/Chromium silent printing)
 - `src/lib/geo/hamburgGeocode.js`: address search (Zentraler AdressService, `gages_vereinfacht`)
 
