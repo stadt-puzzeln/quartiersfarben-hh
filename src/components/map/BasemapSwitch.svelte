@@ -1,5 +1,5 @@
 <!-- Background map switch (M3 design): a strip of tape plus pills, like the radius control.
-     Only two options (OpenStreetMap / none), so no dropdown. -->
+     Only two options (Hamburg grey-blue map / none), so no dropdown. -->
 <script>
   import { basemapId } from "$lib/stores.js";
   import { BASEMAP_IDS } from "$lib/basemapTiles.js";

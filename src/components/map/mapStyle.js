@@ -1,5 +1,5 @@
 import { landuses, categories, landuseFieldname } from "$lib/settings.js";
-import { osmTiles } from "$lib/basemapTiles.js";
+import { hhTiles, BASEMAP_TILE_SIZE } from "$lib/basemapTiles.js";
 
 const landuseColors = [];
 Object.keys(landuses).forEach((key) => {
@@ -7,8 +7,6 @@ Object.keys(landuses).forEach((key) => {
   landuseColors.push(categories[landuses[key].category].color);
 });
 
-const osmAttribution =
-  "&copy; <a target='_blank' href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a>-Mitwirkende";
 
 export default function (location) {
   return {
@@ -20,11 +18,11 @@ export default function (location) {
       delay: 0,
     },
     sources: {
-      osm: {
+      hh: {
         type: "raster",
-        tiles: osmTiles,
-        tileSize: 256,
-        attribution: osmAttribution,
+        tiles: hhTiles,
+        tileSize: BASEMAP_TILE_SIZE,
+        // the credit is shown by Map.svelte (basemapAttribution), not MapLibre's control
       },
       "landuse-source": {
         type: "vector",
@@ -58,16 +56,16 @@ export default function (location) {
         },
       },
       {
-        id: "basemap-osm",
+        id: "basemap-hh",
         type: "raster",
-        source: "osm",
+        source: "hh",
         layout: {
           visibility: "visible",
         },
         paint: {
-          "raster-saturation": -1,
-          "raster-contrast": 0.1,
-          "raster-opacity": 0.7,
+          // light grey-blue map over the land-use colours: keep its blue water, let the
+          // colours show through
+          "raster-opacity": 0.62,
         },
         minzoom: 0,
       },
