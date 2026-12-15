@@ -50,7 +50,7 @@
 
   /** Back (148 × 105 mm, same unit scale as the front): left = map disk, question, legend;
    *  right = greeting, stamp box, address lines, QR + URL. */
-  function back(svg, place, { title = "" } = {}) {
+  function back(svg, place, { title = "", url = "viddelfarven.stadtpuzzeln.de" } = {}) {
     const W = 625.83, H = 444, MID = W / 2;
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     svg.replaceChildren();
@@ -102,7 +102,7 @@
     // QR + URL + blurb, bottom-aligned
     el("image", { href: "../static/qr.svg", x: MID + 22, y: H - 22 - 64, width: 64, height: 64 }, svg);
     const u = el("text", { x: MID + 96, y: H - 22 - 54, "font-family": "Fira Mono", "font-weight": 700, "font-size": 8, fill: INK }, svg);
-    u.textContent = "quartiersfarben.stadtpuzzeln.de";
+    u.textContent = url;
     const ba = { "font-family": "Fira Mono", "font-size": 6.6, fill: "#333" };
     const blurb = "Hamburg ist groß und vielfältig: Wald, Wiesen und Wasser treffen auf Industrie, Verkehr und urbanes Leben. Erkunden Sie Ihre Nachbarschaft und machen Sie daraus eine Postkarte.";
     textLines(svg, wrap(svg, blurb, W - 22 - (MID + 96), ba), MID + 96, H - 22 - 40, 9, ba);
