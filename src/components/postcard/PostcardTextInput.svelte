@@ -7,7 +7,7 @@
   $: appText = $lang === "en" ? en : de;
 </script>
 
-<div class="flex w-full flex-col">
+<div>
   <label class="sr-only" for="postcard-text-input">{appText.inputs.postcardLabel}</label>
   <input
     id="postcard-text-input"

@@ -64,7 +64,7 @@
 </script>
 
 {#if $printBackUI}
-  <div class="flex w-full flex-col gap-[12px]">
+  <div class="export">
     <div class="zine-opts" role="radiogroup" aria-labelledby="export-format-{uid}">
       <span id="export-format-{uid}" class="sr-only">{t.formatLabel}</span>
       {#each FORMATS as f}
@@ -95,17 +95,17 @@
       <span>{busy ? appText.buttons.downloading : appText.steps.go}</span>
     </button>
     {#if failed}
-      <p role="alert" class="m-0 text-sm text-red-700">{t.error}</p>
+      <p role="alert" class="error">{t.error}</p>
     {/if}
   </div>
 {:else}
-  <div class="flex w-full flex-col gap-[12px]">
+  <div class="export">
     <button type="button" class="zine-go" on:click={print} disabled={busy} aria-busy={busy}>
       <svg width="24" height="24" viewBox="-6 -6 42 42" aria-hidden="true"><path d={PIECE_ICON} fill="currentColor" /></svg>
       <span>{appText.buttons.printFront}</span>
     </button>
     {#if failed}
-      <p role="alert" class="m-0 text-sm text-red-700">{appText.export.error}</p>
+      <p role="alert" class="error">{appText.export.error}</p>
     {/if}
   </div>
 {/if}
@@ -131,5 +131,15 @@
   }
   .shop input {
     accent-color: var(--sp-ink);
+  }
+  .export {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .error {
+    margin: 0;
+    font-size: 13px;
+    color: #b91c1c;
   }
 </style>

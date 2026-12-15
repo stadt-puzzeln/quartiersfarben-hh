@@ -1,49 +1,87 @@
-/* Fonts and Tailwind come from app.postcss (@kanton-basel-stadt/designsystem). */
+/* Global styles. No CSS framework: a small reset, a few helpers, and the shared pieces of the
+   M3 look ("Puzzle × Zine"). Component styles live in the components. */
+@import "@fontsource/fira-mono/400.css";
 
-/* Shared form-control shell style for native input and svelte-select wrapper. */
-.input,
-.address-search-dds .dds-address-select.svelte-select {
-  width: 100%;
-  height: 46px;
-  min-height: 46px;
+/* --- Reset ------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
   box-sizing: border-box;
-  border: 1px solid #1e4557;
-  border-radius: 4px;
-  background: #fff;
-  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  font-family: var(--sp-mono);
+  color: var(--sp-ink);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+figure {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+ul {
+  padding: 0;
+  list-style: none;
+}
+a {
+  color: inherit;
+}
+img,
+svg,
+canvas {
+  display: block;
+  max-width: none;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+summary {
+  cursor: pointer;
 }
 
-.input:hover,
-.address-search-dds .dds-address-select.svelte-select:hover {
-  border-color: #0e81a7;
-}
-
-.input:focus,
-.input:focus-visible,
-.address-search-dds .dds-address-select.svelte-select.focused {
-  border-color: #9156b4;
-  box-shadow: 0 0 10px 0 #9156b4;
-  outline: none;
-}
-
-/* Off-screen while preparing print (screen only). */
-body.quartierfarben-printing #quartierfarben-print-root {
-  position: fixed;
-  left: -10000px;
-  top: 0;
-  width: 105mm;
-  height: 148mm;
+/* --- Helpers ----------------------------------------------------------------------- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
   overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.pointer-events-none {
   pointer-events: none;
 }
-
-body.quartierfarben-printing #quartierfarben-print-root svg {
-  width: 105mm;
-  height: 148mm;
-  display: block;
+.pointer-events-auto {
+  pointer-events: auto;
 }
-
-/* Print rules are injected at runtime from postcardExport.js for a single A6 page. */
 
 /* ------------------------------------------------------------------------------------
    M3 design "Puzzle × Zine" (mockups/j-puzzle-zine.html): shared pieces of the look.

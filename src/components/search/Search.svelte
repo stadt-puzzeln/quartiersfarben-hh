@@ -158,7 +158,7 @@
     clearTimeout(debounceTimeout);
   });
 </script>
-<div class="address-search-dds flex w-full flex-col gap-[0.5rem]">
+<div class="address-search-dds">
   <label class="sr-only" for={inputId}>
     {appText.inputs.searchLabel}
   </label>
@@ -239,5 +239,19 @@
 
   .address-search-dds .dds-option.is-selected {
     font-weight: 700;
+  }
+
+  /* Phone/tablet: the search sits in the horizontally scrolling step strip, which would clip
+     the list (and hide it behind the strip). Pin it above the strip instead (--strip-h is set
+     by +page.svelte). */
+  @media (max-width: 1023px) {
+    .address-search-dds .dds-dropdown {
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      top: auto;
+      bottom: calc(var(--strip-h, 290px) + 6px);
+      max-height: 40vh;
+    }
   }
 </style>

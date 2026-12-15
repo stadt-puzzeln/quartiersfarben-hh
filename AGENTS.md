@@ -11,7 +11,7 @@ milestone per session; tick items off there when they're done.
 
 ## Stack
 
-SvelteKit (Svelte 4) + MapLibre GL + Turf + d3, built as a static site (`adapter-static`).
+SvelteKit (Svelte 4) + MapLibre GL + Turf + d3, built as a static site (`adapter-static`). Plain CSS, npm (`package-lock.json`).
 Data: Hamburg Urban Data Platform, OGC API Features at `https://api.hamburg.de/datasets/v1`
 (no key; one OAF service per dataset: `/datasets/v1/{id}/collections/{coll}/items`).
 
@@ -48,8 +48,9 @@ rebuilds and commits the tiles daily.
 
 ## Gotchas
 
-- **Tailwind spacing is in raw pixels.** The Basel design system maps `h-10` to 10 px, not 40 px.
-  Use arbitrary values (`h-[44px]`, `gap-[1.25rem]`) for real sizes.
+- **No CSS framework** (the Basel design system and Tailwind were removed in M3). Global reset,
+  helpers (`.sr-only`, `.pointer-events-*`) and the shared Zine classes are in `src/routes/styles.css`;
+  everything else is scoped component CSS.
 - **Category order invariant:** the key order of `colors.json` `categories` must equal
   `CATEGORY_ORDER` in `settings.js`, and every palette must define every category.
 - **The analysis is viewport-bound:** `getLanduseSizes` uses `queryRenderedFeatures`, so the

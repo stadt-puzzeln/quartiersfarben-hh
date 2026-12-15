@@ -86,7 +86,7 @@ Goal: one export pipeline whose output can go straight to a print shop, a kiosk 
   - [x] Basemap switch as pills instead of a dropdown
   - [x] Fixed on the way: the radius zoom limit used 256-px tile maths (circle could get twice too big for the screen), and a broken viewport meta (`maximum-scale=0.8`) made phones lay out at 487 px
   - [ ] Paul reviews the built app (desktop + phone); no legend on the phone yet (the back side has one)
-  - [ ] Decide whether to drop `@kanton-basel-stadt/designsystem`. It brings the Basel look and fonts, plus the gotcha that numeric Tailwind spacing means raw pixels (`h-10` = 10 px).
+  - [x] Dropped `@kanton-basel-stadt/designsystem` and Tailwind/PostCSS (2026-12-15): own small reset in `styles.css`, the ~30 remaining utility classes rewritten as scoped CSS. Also removed unused leftovers (svelte-select, chroma-js, proj4, @swissgeo/coordinates, textures, d3-transition, confetti, Netlify/auto adapters, two Turf modules) and added `@turf/boolean-point-in-polygon`, which was only there as a transitive dependency
 - [ ] **D4 – Copy pass:** intro text, labels, footer (planned since the last session)
   - [x] New name **Viddelfarven** (2026-12-15, wordmark variant C from `mockups/k-name.html`: stacked, with "Plattdeutsch für Viertelfarben" on desktop). Texts, title, download file names, QR code (`static/qr.svg` → `https://viddelfarven.stadtpuzzeln.de`, decode-checked), docs. GitHub repo name left as is
 
@@ -142,7 +142,7 @@ Builds on what S0 teaches us. The app is a static site today, so this needs a sm
 ## Housekeeping / tech debt (rolling)
 
 - [ ] **Deploy the site** (Paul is on it): new domain **`viddelfarven.stadtpuzzeln.de`** (renamed 2026-12-15; Paul sets it up when it is time). The QR code and the postcard text already point there. The old `quartiersfarben.stadtpuzzeln.de` resolved to All-Inkl but served a 404 with the generic `*.kasserver.com` certificate. Needs a deploy (static `build/`) and an SSL certificate (Let's Encrypt in KAS).
-- [ ] Lockfiles: `package-lock.json` / `yarn.lock` have local platform churn (macOS → Linux entries). Decide on one package manager and regenerate cleanly.
+- [x] Lockfiles: npm only; `yarn.lock` removed (2026-12-15)
 - [ ] Idea: QR code per card that opens exactly this place (permalink), instead of the static home page link
 - [ ] Real Stadtpuzzeln social links in `settings.js` (still placeholders)
 - [ ] 1000 m radius: only once the analysis is faster (see M4 performance)

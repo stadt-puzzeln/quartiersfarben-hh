@@ -230,13 +230,4 @@
     font-size: 11.5px;
     line-height: 1.5;
   }
-  /* The address suggestions would be clipped by the scroller: pin them above the strip. */
-  .strip :global(.dds-dropdown) {
-    position: fixed;
-    left: 14px;
-    right: 14px;
-    top: auto;
-    bottom: calc(var(--strip-h) + 6px);
-    max-height: 40vh;
-  }
 </style>

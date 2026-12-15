@@ -54,16 +54,16 @@
 <!-- Desktop: puzzle column on the left, the card taped on the right. Phone/tablet (M3 design J):
      header piece, map, swipeable strip of step pieces, taped card thumbnail. The map stays
      mounted across the breakpoint. -->
-<section class={$isMobile ? "mobile" : "relative min-h-[100dvh] w-full"} style="--strip-h:{STRIP_H}px">
+<section class={$isMobile ? "mobile" : "desktop"} style="--strip-h:{STRIP_H}px">
   <div
-    class={$isMobile ? "mobile-map" : "fixed inset-0 z-0 h-[100dvh]"}
+    class={$isMobile ? "mobile-map" : "desktop-map"}
     style={$isMobile ? `bottom:${STRIP_H - MAP_UNDER_STRIP}px` : ""}
   >
     <Map />
   </div>
   {#if !$isMobile}
     <PuzzleColumn width={sidebarWidthLgPx} />
-    <div class="pointer-events-none fixed inset-0 z-[25]">
+    <div class="desk-layer pointer-events-none">
       <PostcardDesk />
     </div>
   {:else}
@@ -84,5 +84,19 @@
     left: 0;
     right: 0;
     top: 0;
+  }
+  .desktop {
+    position: relative;
+    min-height: 100dvh;
+  }
+  .desktop-map {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+  }
+  .desk-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 25;
   }
 </style>

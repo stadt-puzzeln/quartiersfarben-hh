@@ -339,7 +339,7 @@ https://observablehq.com/@d3/treemap
 </script>
 
 <div class="postcard-wrap">
-  <main class="w-full text-center" bind:this={visWrapper} />
+  <main bind:this={visWrapper} />
 </div>
 
 <style>

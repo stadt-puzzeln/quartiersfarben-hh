@@ -120,7 +120,6 @@ async function sideSvg(side) {
   const live = get(frontSvgStore)?.node?.();
   if (!live) return null;
   const clone = /** @type {SVGSVGElement} */ (live.cloneNode(true));
-  clone.classList.remove("border");
   // d3 fades cells/labels in; an export during the transition would catch them half-transparent.
   clone.querySelectorAll("[style]").forEach((el) => {
     if (el instanceof SVGElement || el instanceof HTMLElement) el.style.removeProperty("opacity");

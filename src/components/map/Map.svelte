@@ -512,15 +512,14 @@
 <!-- #map must stay empty: MapLibre owns it. Overlay canvas is a sibling. -->
 <div
   bind:this={mapShell}
-  class="relative flex h-full min-h-full min-w-0 w-full flex-1 lg:min-h-0 lg:h-full"
-  class:pointer-events-none={!showMapCanvas}
-  class:opacity-0={!showMapCanvas}
+  class="map-shell"
+  class:is-hidden={!showMapCanvas}
   style="--sidebar-overlay-w: {$isMobile ? 0 : sidebarWidthLgPx}px;"
 >
-  <div id="map" class="absolute inset-0 z-0 min-h-[120px] w-full"></div>
-  <canvas id="myCanvas" class="pointer-events-none absolute inset-0 z-[1] h-full w-full"></canvas>
+  <div id="map"></div>
+  <canvas id="myCanvas"></canvas>
 
-  <div class="pointer-events-none absolute inset-0 z-10 min-h-0 zine">
+  <div class="map-ui pointer-events-none zine">
   {#if !$isMobile}
     <MapKey />
   {/if}
@@ -680,5 +679,33 @@
       text-align: left;
       font-size: 10px;
     }
+  }
+  .map-shell {
+    position: relative;
+    display: flex;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+  }
+  .map-shell.is-hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+  #map {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+  #myCanvas {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+  }
+  .map-ui {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
   }
 </style>
