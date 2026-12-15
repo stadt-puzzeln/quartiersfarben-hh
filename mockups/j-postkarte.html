@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<title>Quartiersfarben – J Postkarte (Vorder- und Rückseite)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" />
+<style>
+  @font-face { font-family: "Fira Mono"; src: url("../src/assets/fonts/FiraMono.ttf"); }
+  body { margin: 0; padding: 40px; background: #e9e5dc; font-family: "Fira Mono", monospace; display: flex; gap: 40px; align-items: flex-start; justify-content: center; }
+  figure { margin: 0; display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
+  svg { display: block; background: #fff; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+  #front { height: 780px; }
+  #back { width: 780px; }
+</style>
+</head>
+<body>
+  <figure><svg id="front"></svg>Vorderseite · 105 × 148 mm</figure>
+  <figure><svg id="back"></svg>Rückseite · 148 × 105 mm</figure>
+<script src="assets/minimap.js"></script>
+<script src="common.js"></script>
+<script src="zine.js"></script>
+<script>
+  let place = "altstadt";
+  const draw = () => { ZINE.front(front, QF2.PLACES[place]); ZINE.back(back, QF2.PLACES[place]); };
+  QF2.placeSwitcher((k) => { place = k; draw(); });
+  document.fonts.ready.then(draw); draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Quartiersfarben – H „Farbkarte“</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@300;400;600;800&display=swap" />
+<style>
+  /* H — "Farbkarte": "Quartiersfarben" taken literally. You take a colour sample of the city
+     (the round map is the sample), the result is a paint fan with one chip per land use,
+     sorted by share, and the postcard is the sample card of your shade. The shade number
+     is the postcode. */
+  @font-face { font-family: "Fira Mono"; src: url("../src/assets/fonts/FiraMono.ttf"); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: "Libre Franklin", sans-serif; color: #1a1a1a; background: #fff; font-size: 15px; overflow: hidden; }
+  button, input { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  input { cursor: text; outline: none; }
+
+  .top { display: flex; align-items: center; gap: 14px; padding: 16px 36px; }
+  .top img { height: 34px; }
+  .top b { font-weight: 800; font-size: 19px; }
+  .top b span { font-weight: 300; }
+  .top nav { margin-left: auto; display: flex; gap: 22px; font-size: 14px; }
+  .top nav .on { font-weight: 600; }
+  .top nav .soon { color: #aaa; cursor: default; }
+
+  .stage { display: grid; grid-template-columns: 360px 1fr 330px; gap: 20px; padding: 6px 36px 0; height: calc(100vh - 70px); }
+
+  /* 1 · sample */
+  .sample h2, .shade h2, .take h2 { margin: 0 0 4px; font-size: 13px; font-weight: 400; color: #777; }
+  .sample h2 b, .shade h2 b, .take h2 b { color: #1a1a1a; font-weight: 600; }
+  .loupe { position: relative; width: 320px; height: 320px; margin: 18px 0 20px; border-radius: 50%;
+    background: url("assets/map.jpg") 40% 50% / 900px auto; box-shadow: inset 0 0 0 1px rgba(0,0,0,.25), 0 18px 40px -16px rgba(0,0,0,.35); }
+  .loupe::after { content: ""; position: absolute; inset: -12px; border-radius: 50%; border: 1.3px solid #1a1a1a; border-style: dashed; }
+  .loupe .pin { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(45deg); }
+  .loupe .drag { position: absolute; left: 50%; bottom: -40px; transform: translateX(-50%); font-size: 12px; color: #777; white-space: nowrap; }
+  .search { display: flex; gap: 10px; align-items: center; border-bottom: 1.5px solid #1a1a1a; padding: 6px 0; margin-top: 46px; }
+  .search input { flex: 1; font-size: 16px; }
+  .search input::placeholder { color: #999; }
+  .sizes { display: flex; gap: 22px; margin-top: 18px; align-items: center; font-size: 14px; }
+  .sizes button { display: flex; gap: 8px; align-items: center; color: #888; }
+  .sizes button i { border-radius: 50%; border: 1.3px solid #888; }
+  .sizes button.on { color: #1a1a1a; font-weight: 600; }
+  .sizes button.on i { border-color: #1a1a1a; background: #f6c; }
+
+  /* 2 · the fan */
+  .shade { position: relative; display: flex; flex-direction: column; align-items: center; }
+  .shade .name { text-align: center; margin-top: 6px; }
+  .shade .nr { font-family: "Fira Mono"; font-size: 13px; letter-spacing: .08em; }
+  .shade .name input { display: block; width: 100%; text-align: center; font-size: 40px; font-weight: 800; letter-spacing: -.02em; padding: 0 0 2px; border-bottom: 1.5px dotted transparent; }
+  .shade .name input:hover, .shade .name input:focus { border-bottom-color: #1a1a1a; }
+  .shade .name input::placeholder { color: #1a1a1a; }
+  .fan { position: relative; flex: 1; width: 100%; }
+  .chip { position: absolute; left: 50%; bottom: 30px; width: 116px; height: 580px; margin-left: -58px; transform-origin: 50% 550px;
+    background: #fff; border-radius: 5px; box-shadow: 0 1px 1px rgba(0,0,0,.15), 0 8px 22px -6px rgba(0,0,0,.3);
+    transition: transform .5s cubic-bezier(.2,.8,.2,1); display: flex; flex-direction: column; overflow: hidden; }
+  .chip .sw { flex: 1; background: var(--c); }
+  .chip .lab { height: 118px; padding: 9px 10px; display: flex; flex-direction: column; gap: 2px; font-size: 12px; line-height: 1.25; }
+  .chip .lab .no { font-family: "Fira Mono"; font-size: 10px; color: #777; }
+  .chip .lab .pc { font-size: 26px; font-weight: 800; letter-spacing: -.02em; margin-top: auto; }
+  .chip:hover { z-index: 50 !important; }
+  .rivet { position: absolute; left: 50%; bottom: 49px; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; z-index: 40;
+    background: radial-gradient(circle at 40% 35%, #fff, #bbb 60%, #888); box-shadow: 0 1px 2px rgba(0,0,0,.4); }
+
+  /* 3 · take it home */
+  .take { display: flex; flex-direction: column; gap: 14px; padding-top: 2px; }
+  .card { width: 100%; aspect-ratio: 105/148; box-shadow: 0 1px 1px rgba(0,0,0,.15), 0 14px 30px -10px rgba(0,0,0,.35); transform: rotate(1.2deg); background: #fff; }
+  .card svg { width: 100%; height: 100%; display: block; }
+  .sides { display: flex; gap: 16px; font-size: 13.5px; color: #888; }
+  .sides .on { color: #1a1a1a; font-weight: 600; }
+  .formats { display: flex; gap: 14px; font-size: 13.5px; color: #888; align-items: center; }
+  .formats .on { color: #1a1a1a; font-weight: 600; }
+  .go { align-self: flex-start; display: flex; align-items: center; gap: 12px; padding: 12px 20px 12px 14px; border-radius: 99px; background: #1a1a1a; color: #fff; font-weight: 600; font-size: 16px; }
+  .go:hover { background: #006699; }
+</style>
+</head>
+<body>
+<div class="top">
+  <img src="../static/stadtpuzzeln-mark.svg" alt="" /><b>Quartiers.<span>farben</span></b>
+  <nav><button class="on">Flächennutzung</button><button class="soon">Straßenbäume · bald</button><button class="soon">Geschosse · bald</button><button>DE</button></nav>
+</div>
+<div class="stage">
+  <section class="sample">
+    <h2><b>1 · Probe nehmen.</b> Wo in Hamburg?</h2>
+    <div class="loupe"><svg class="pin" width="30" height="30" viewBox="-6 -6 42 42"><path id="pin" fill="#f6c" stroke="#1a1a1a" stroke-width="1.5" /></svg>
+      <span class="drag">Karte im Kreis verschieben</span></div>
+    <div class="search"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="6.5" cy="6.5" r="5.5" fill="none" stroke="#1a1a1a" stroke-width="1.5" /><path d="M10.5 10.5 15 15" stroke="#1a1a1a" stroke-width="1.5" /></svg>
+      <input placeholder="Adresse, z. B. Rathausmarkt 1" /></div>
+    <div class="sizes" id="sizes"><span style="color:#777">Probengröße</span>
+      <button class="on" data-r="250"><i style="width:14px;height:14px"></i>250 m</button>
+      <button data-r="500"><i style="width:22px;height:22px"></i>500 m</button></div>
+  </section>
+
+  <section class="shade">
+    <h2><b>2 · Ihr Farbton.</b> Name zum Ändern anklicken.</h2>
+    <div class="name"><span class="nr" id="nr"></span><input id="title" /></div>
+    <div class="fan" id="fan"></div>
+  </section>
+
+  <section class="take">
+    <h2><b>3 · Mitnehmen.</b> Als Musterkarte im Postkartenformat.</h2>
+    <div class="card"><svg id="card"></svg></div>
+    <div class="sides"><button class="on">Vorderseite</button><button>Rückseite</button><button style="color:#bbb">+ zweite Karte (bald)</button></div>
+    <div class="formats" data-seg><button class="on">PDF</button><button>PNG</button><button>SVG</button><span style="color:#ccc">|</span><label><input type="checkbox" /> für die Druckerei</label></div>
+    <button class="go"><svg width="22" height="22" viewBox="-6 -6 42 42"><path id="goPin" fill="#fc0" stroke="#fff" stroke-width="2" /></svg>Musterkarte herunterladen</button>
+  </section>
+</div>
+<script src="assets/minimap.js"></script>
+<script src="common.js"></script>
+<script>
+  const { CATS, PLACES, ranked, renderCard, placeSwitcher, piecePath } = QF2;
+  let place = "altstadt", radius = 250;
+  const title = document.getElementById("title");
+  const piece = piecePath(30, 30, { t: 1, r: 1, b: -1, l: -1 }, 9);
+  document.getElementById("pin").setAttribute("d", piece);
+  document.getElementById("goPin").setAttribute("d", piece);
+
+  function draw() {
+    const p = PLACES[place], list = ranked(p), n = list.length;
+    title.placeholder = p.name;
+    document.getElementById("nr").textContent = `Farbton Nr. ${p.plz}`;
+    const fan = document.getElementById("fan");
+    const spread = Math.min(15, 84 / n);
+    fan.innerHTML = list.map(([k, v], i) => {
+      const a = (i - (n - 1) / 2) * spread;
+      return `<div class="chip" style="--c:${CATS[k][1]};transform:rotate(${a}deg);z-index:${i}">
+        <div class="lab"><span class="no">${p.plz}-${String(i + 1).padStart(2, "0")}</span>${CATS[k][0]}<span class="pc">${v} %</span></div><div class="sw"></div></div>`;
+    }).join("") + `<div class="rivet"></div>`;
+    renderCard(document.getElementById("card"), p, { title: title.value.trim(), radius, font: "Libre Franklin", marker: "puzzle" });
+  }
+  title.oninput = draw;
+  document.getElementById("sizes").onclick = (e) => { const b = e.target.closest("button"); if (!b) return;
+    radius = +b.dataset.r; document.querySelectorAll("#sizes button").forEach((x) => x.classList.toggle("on", x === b)); draw(); };
+  document.querySelectorAll("[data-seg], .sides").forEach((g) => g.onclick = (e) => { const b = e.target.closest("button"); if (b) g.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); });
+  placeSwitcher((k) => { place = k; draw(); });
+  document.fonts.ready.then(draw); draw();
+</script>
+</body>
+</html>

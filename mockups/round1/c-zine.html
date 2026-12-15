@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Quartiersfarben – Mockup C „Zine“</title>
+<!-- Mockup only: Google Fonts via CDN. The real app would self-host the chosen fonts. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" />
+<link rel="stylesheet" href="base.css" />
+<style>
+  /* C — "Zine": risograph / DIY print. Off-white paper, pink + blue overprinted (multiply),
+     monospace everywhere, tape, dashed cut lines, slightly crooked stickers. Most "artistic";
+     ties in with the printed postcard (cut lines = it's something you make and send). */
+  :root { --y: #fc0; --p: #f6c; --b: #069; --ink: #1b1b1b; --paper: #f6f1e7; }
+  .variant-c { font-family: "Fira Mono", monospace; }
+  .variant-c .sidebar { background: var(--paper); color: var(--ink);
+    background-image: radial-gradient(rgba(0,0,0,.06) 1px, transparent 1.2px); background-size: 6px 6px; }
+  .variant-c .sidebar::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; border-right: 2px dashed var(--ink); }
+  .variant-c .brand { border-bottom: 2px dashed var(--ink); }
+  .variant-c .brand-name { font-size: 16px; }
+  .variant-c .brand-name b { color: var(--p); }
+  .variant-c .lang { border-style: dashed; }
+
+  .variant-c .title { font-family: "Archivo"; font-weight: 900; font-stretch: 110%; font-size: 64px; line-height: .85; letter-spacing: -.02em; }
+  .variant-c .title span:first-child { color: var(--p); mix-blend-mode: multiply; }
+  .variant-c .title span:last-child { color: var(--b); mix-blend-mode: multiply; margin-top: -4px; margin-left: 18px; }
+  .variant-c .claim { display: inline-block; background: var(--y); padding: 3px 10px; font-size: 13px; transform: rotate(1.5deg); box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+  .variant-c .intro { font-size: 13.5px; line-height: 1.6; }
+
+  .variant-c .themes-label { text-transform: uppercase; font-size: 11px; letter-spacing: .1em; }
+  .variant-c .theme { background: #fff; border: 1.5px solid var(--ink); font-size: 13px; position: relative; }
+  .variant-c .theme.is-active { background: var(--p); }
+  .variant-c .theme.is-active::before { content: ""; position: absolute; left: 50%; top: -7px; width: 34px; height: 12px; transform: translateX(-50%) rotate(-4deg); background: rgba(255, 204, 0, .75); }
+  .variant-c .theme:not(.is-active):not([data-theme=landuse]) { border-style: dashed; background: transparent; }
+
+  .variant-c .step { border-top: 2px dashed var(--ink); padding-top: 14px; position: relative; }
+  .variant-c .step::before { content: "✂"; position: absolute; top: -12px; left: -4px; font-size: 16px; background: var(--paper); padding: 0 4px; }
+  .variant-c .step-head { font-family: "Archivo"; font-weight: 800; font-size: 22px; }
+  .variant-c .step-num { font-family: "Archivo"; font-weight: 900; font-size: 38px; line-height: 1; color: var(--b); mix-blend-mode: multiply; text-shadow: 3px 2px 0 var(--p); }
+  .variant-c .step-hint { font-size: 12.5px; }
+  .variant-c .search input, .variant-c .field input { border: 1.5px solid var(--ink); background: #fff; outline: none; font-family: "Fira Mono"; font-size: 14px; }
+  .variant-c .search input:focus, .variant-c .field input:focus { background: #fff8d6; }
+  .variant-c .field span { font-size: 12.5px; }
+  .variant-c .toggle { font-size: 13.5px; }
+  .variant-c .toggle input:checked + .toggle-ui { background: var(--b); }
+
+  .variant-c .pills { border: 1.5px solid var(--ink); background: #fff; }
+  .variant-c .pills button { font-size: 13px; }
+  .variant-c .pills button + button { border-left: 1.5px dashed var(--ink); }
+  .variant-c .pills button.is-active { background: var(--b); color: #fff; }
+  .variant-c .cta { background: var(--ink); color: var(--paper); font-family: "Archivo"; font-weight: 800; font-size: 19px; position: relative; }
+  .variant-c .cta::before { content: ""; position: absolute; inset: 0; transform: translate(5px, 5px); background: var(--p); z-index: -1; }
+  .variant-c .step-3 { isolation: isolate; }
+  .variant-c .cta:hover { background: var(--b); }
+
+  .variant-c .zoom button { background: var(--paper); border: 1.5px solid var(--ink); }
+  .variant-c .radius > span { background: var(--y); padding: 1px 6px; align-self: flex-start; transform: rotate(-2deg); }
+  .variant-c .radius .pills button.is-active { background: var(--p); color: var(--ink); }
+  .variant-c .legend span { background: var(--paper); border: 1.5px solid var(--ink); font-size: 12px; }
+  .variant-c .map-circle { border: 2px dashed #fff; outline: 2px dashed var(--ink); outline-offset: 2px; }
+  .variant-c .map { filter: saturate(.85) contrast(1.05); }
+
+  .variant-c .card-area { transform: translateY(-50%) rotate(1.4deg); }
+  .variant-c .card { box-shadow: 0 14px 30px rgba(0,0,0,.35); position: relative; }
+  .variant-c .card::before, .variant-c .card::after { content: ""; position: absolute; width: 90px; height: 24px; background: rgba(255, 204, 0, .7); z-index: 2; }
+  .variant-c .card::before { top: -10px; left: 30px; transform: rotate(-8deg); }
+  .variant-c .card::after { top: -10px; right: 30px; transform: rotate(6deg); }
+  .variant-c .page { background: var(--paper); border: 1.5px solid var(--ink); }
+  .variant-c .page.is-active { background: var(--b); color: #fff; }
+  .variant-c .page.is-soon { border-style: dashed; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="../assets/minimap.js"></script>
+<script src="shared.js"></script>
+<script>QF.mount({ variant: "c" });</script>
+</body>
+</html>

@@ -5,7 +5,7 @@
 # ]
 # ///
 """
-Quartiersfarben Hamburg — land-use ETL.
+Viddelfarven Hamburg — land-use ETL.
 
 Fetches ALKIS "tatsächliche Nutzung" (actual land use per parcel) from the
 Urban Data Platform Hamburg (OGC API - Features) and writes a single GeoJSON
@@ -83,7 +83,7 @@ def make_session() -> requests.Session:
         allowed_methods=("GET",),
     )
     s.mount("https://", HTTPAdapter(max_retries=retry))
-    s.headers.update({"User-Agent": "quartiersfarben-hamburg-etl"})
+    s.headers.update({"User-Agent": "viddelfarven-hamburg-etl"})
     return s
 
 

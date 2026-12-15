@@ -1,79 +1,52 @@
-<!-- map legend: use explicit px/rem — DDS Tailwind spacing differs from default Tailwind -->
-
+<!-- Map legend as paper labels (M3 design). Categories that don't occur inside the circle
+     are shown faded with a dashed border. -->
 <script>
-  import { FONT_STACK_MONO } from "$lib/fontMono.js";
-  import { lang, isMobile } from "$lib/stores.js";
+  import { lang, isMobile, areaSizes } from "$lib/stores.js";
   import { categories } from "$lib/settings.js";
+
+  $: present = (key) => ($areaSizes?.[key]?.p ?? 0) >= 0.5;
 </script>
 
-<div
-  class="map-legend pointer-events-auto inline-block"
-  class:z-20={!$isMobile}
-  class:absolute={!$isMobile}
-  class:relative={$isMobile}
-  class:map-legend--desktop={!$isMobile}
-  style={$isMobile
-    ? ""
-    : "max-width: min(38rem, max(14rem, calc(100% - 22rem)));"}
-  class:my-[1rem]={$isMobile}
-  class:mx-0={$isMobile}
->
-  {#each Object.values(categories) as { color, name, name_en } (name)}
-    <div class="map-legend-item inline-block align-middle">
-      <div
-        class="map-legend-swatch rounded-full ml-2 inline-block"
-        style="background-color:{color};border:1.5px solid white;"
-      ></div>
-      <p
-        class="map-legend-text align-middle ml-1 inline-block mb-2 leading-snug"
-        style="font-family:{FONT_STACK_MONO};text-shadow: 2px 0 #fff, -2px 0 #fff, 0 2px #fff, 0 -2px #fff,
-      1px 1px #fff, -1px -1px #fff, 1px -1px #fff, -1px 1px #fff;"
-      >
-        {$lang === "de" ? name : name_en}
-      </p>
-    </div>
+<ul class="map-legend zine pointer-events-auto" class:desktop={!$isMobile}>
+  {#each Object.entries(categories) as [key, { color, name, name_en }] (key)}
+    <li class="zine-paper" class:absent={$areaSizes && !present(key)}>
+      <i style="background:{color}"></i>{$lang === "de" ? name : name_en}
+    </li>
   {/each}
-</div>
+</ul>
 
 <style>
-  /* Legend type: ~14px mobile / ~16px desktop */
-  .map-legend-swatch {
-    width: 14px;
-    height: 14px;
-    min-width: 14px;
-    min-height: 14px;
+  .map-legend {
+    list-style: none;
+    margin: 1rem 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
   }
-
-  .map-legend--desktop .map-legend-swatch {
-    width: 16px;
-    height: 16px;
-    min-width: 16px;
-    min-height: 16px;
-  }
-
-  /* Below postcard (z-40) and zoom (z-40); above map (z-0) */
-  .map-legend--desktop {
-    left: calc(var(--sidebar-overlay-w, 0px) + 8px);
+  .map-legend.desktop {
+    position: absolute;
+    z-index: 20;
+    margin: 0;
+    left: calc(var(--sidebar-overlay-w, 0px) + 4rem);
     bottom: 16px;
+    max-width: min(40rem, calc(100% - var(--sidebar-overlay-w, 0px) - 30rem));
   }
-
-  .map-legend-text {
-    color: #333333;
-    font-size: 0.875rem;
-    line-height: 1.35;
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 9px;
+    font-size: 12px;
+    border: 1.5px solid var(--sp-ink);
   }
-
-  .map-legend--desktop .map-legend-text {
-    font-size: 1rem;
-    line-height: 1.35;
+  li.absent {
+    opacity: 0.45;
+    border-style: dashed;
   }
-
-  .map-legend-item {
-    margin-right: 10px;
-    margin-bottom: 8px;
-  }
-
-  .map-legend--desktop .map-legend-item {
-    margin-right: 12px;
+  i {
+    width: 11px;
+    height: 11px;
+    display: inline-block;
   }
 </style>

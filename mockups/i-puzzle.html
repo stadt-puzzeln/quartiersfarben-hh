@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Quartiersfarben – I „Puzzle“</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@300;400;600;800&display=swap" />
+<style>
+  /* I — "Puzzle": the three steps are three jigsaw pieces that fit into each other. The
+     piece you're working on carries its logo colour (pink, blue, yellow — drawn like the
+     logo: colour field slightly offset from the line); the others are line only. The map
+     marker is the puzzle piece from the style guide. When the place changes, the postcard
+     puts itself together again from its pieces. Motion is the signature here. */
+  @font-face { font-family: "Fira Mono"; src: url("../src/assets/fonts/FiraMono.ttf"); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: "Libre Franklin", sans-serif; color: #1a1a1a; font-size: 15px; overflow: hidden; }
+  button, input { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  input { cursor: text; outline: none; }
+
+  .map { position: fixed; inset: 0; background: url("assets/map.jpg") 30% 50% / cover; filter: grayscale(.2); }
+  .map::after { content: ""; position: absolute; inset: 0; background: rgba(255,255,255,.35); }
+  .ring { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+
+  .brand { position: fixed; left: 32px; top: 22px; display: flex; align-items: center; gap: 12px; background: #fff; padding: 8px 16px 8px 10px; border-radius: 4px; }
+  .brand img { height: 34px; }
+  .brand b { font-weight: 800; font-size: 19px; }
+  .brand b span { font-weight: 300; }
+  .themes { position: fixed; right: 32px; top: 26px; display: flex; gap: 6px; }
+  .themes button { background: #fff; padding: 7px 13px; border-radius: 99px; font-size: 13.5px; }
+  .themes .on { background: #1a1a1a; color: #fff; }
+  .themes .soon { color: #999; }
+
+  /* the three pieces */
+  .pieces { position: fixed; left: 32px; top: 92px; width: 400px; }
+  .piece { position: absolute; left: 0; width: 400px; cursor: pointer; }
+  .piece svg.shape { position: absolute; left: -50px; top: -50px; overflow: visible; pointer-events: none; }
+  .piece .body { position: relative; padding: 20px 58px 0 26px; display: flex; flex-direction: column; gap: 10px; }
+  .piece h2 { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -.01em; display: flex; gap: 10px; align-items: baseline; }
+  .piece h2 small { font-weight: 300; font-size: 14px; }
+  .piece .u { border-bottom: 1.5px solid currentColor; padding: 4px 0; width: 100%; font-size: 16px; }
+  .piece .u::placeholder { color: inherit; opacity: .55; }
+  .piece .opts { display: flex; gap: 16px; font-size: 14px; align-items: center; }
+  .piece .opts button { opacity: .6; }
+  .piece .opts button.on { opacity: 1; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+  .piece .go { align-self: flex-start; margin-top: 2px; font-weight: 800; font-size: 17px; display: flex; gap: 10px; align-items: center; }
+  .piece.blue { color: #1a1a1a; }
+  .piece.active.blue { color: #fff; }
+  .shape .fill { transition: opacity .25s; }
+  .piece:not(.active) .shape .fill { opacity: 0; }
+  .piece:not(.active) .body > :not(h2) { opacity: .75; }
+
+  /* postcard */
+  .desk { position: fixed; right: 56px; top: 50%; transform: translateY(-46%); width: 390px; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+  .card { width: 100%; aspect-ratio: 105/148; background: #fff; box-shadow: 0 2px 3px rgba(0,0,0,.15), 0 24px 50px -16px rgba(0,0,0,.45); transform: rotate(-1.5deg); }
+  .card svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .desk .tabs { display: flex; gap: 6px; }
+  .desk .tabs button { background: #fff; padding: 7px 13px; border-radius: 99px; font-size: 13.5px; }
+  .desk .tabs .on { background: #1a1a1a; color: #fff; }
+  .desk .tabs .soon { color: #999; border: 1.3px dashed #999; background: rgba(255,255,255,.7); }
+</style>
+</head>
+<body>
+<div class="map"></div>
+<svg class="ring" width="300" height="300" viewBox="-150 -150 300 300">
+  <circle r="140" fill="none" stroke="#fff" stroke-width="6" opacity=".8" />
+  <circle r="140" fill="none" stroke="#1a1a1a" stroke-width="1.6" />
+  <g transform="rotate(45) translate(-14 -14)"><path id="marker" fill="#f6c" stroke="#1a1a1a" stroke-width="1.5" /></g>
+</svg>
+
+<div class="brand"><img src="../static/stadtpuzzeln-mark.svg" alt="" /><b>Quartiers.<span>farben</span></b></div>
+<div class="themes"><button class="on">Flächennutzung</button><button class="soon">Straßenbäume · bald</button><button class="soon">Geschosse · bald</button><button>DE</button></div>
+
+<div class="pieces" id="pieces">
+  <div class="piece pink active" data-i="0"><div class="body">
+    <h2>Ort finden <small>Wo in Hamburg?</small></h2>
+    <input class="u" placeholder="Adresse, z. B. Rathausmarkt 1" />
+    <div class="opts" data-seg><span>Umkreis</span><button class="on">250 m</button><button>500 m</button></div>
+  </div></div>
+  <div class="piece blue" data-i="1"><div class="body">
+    <h2>Beschriften <small>Was soll draufstehen?</small></h2>
+    <input class="u" id="title" />
+    <div class="opts" data-seg><span>Koordinaten</span><button class="on">zeigen</button><button>weglassen</button></div>
+  </div></div>
+  <div class="piece yellow" data-i="2"><div class="body">
+    <h2>Mitnehmen <small>als Datei</small></h2>
+    <div class="opts" data-seg><button class="on">PDF</button><button>PNG</button><button>SVG</button><label style="font-size:13px"><input type="checkbox" /> für die Druckerei</label></div>
+    <button class="go"><svg width="22" height="22" viewBox="-6 -6 42 42"><path class="pp" fill="#1a1a1a" /></svg>Postkarte herunterladen</button>
+  </div></div>
+</div>
+
+<div class="desk">
+  <div class="card"><svg id="card"></svg></div>
+  <div class="tabs" data-seg><button class="on">Vorderseite</button><button>Rückseite</button><button class="soon">+ Karte 2 · bald</button></div>
+</div>
+
+<script src="assets/minimap.js"></script>
+<script src="common.js"></script>
+<script>
+  const { PLACES, renderCard, placeSwitcher, piecePath } = QF2;
+  let place = "altstadt";
+  const title = document.getElementById("title");
+  const pp = piecePath(30, 30, { t: 1, r: 1, b: -1, l: -1 }, 9);
+  document.getElementById("marker").setAttribute("d", piecePath(28, 28, { t: 1, r: 1, b: -1, l: -1 }, 8.5));
+  document.querySelectorAll(".pp").forEach((p) => p.setAttribute("d", pp));
+
+  // Lay the three pieces out so that each tab sits in the next piece's hole.
+  const COLORS = { pink: "#f6c", blue: "#006699", yellow: "#fc0" };
+  const H = [150, 178, 168], W = 400, K = 38, GAP = 5;
+  let y = 0;
+  document.querySelectorAll(".piece").forEach((el, i) => {
+    const edges = { t: i ? -1 : 0, b: i < 2 ? 1 : 0, r: [-1, 1, -1][i], l: 0 };
+    const d = piecePath(W, H[i], edges, K);
+    const color = COLORS[el.classList[1]];
+    el.style.top = y + "px"; el.style.height = H[i] + "px";
+    if (i) el.querySelector(".body").style.paddingTop = "44px";
+    el.insertAdjacentHTML("afterbegin", `<svg class="shape" width="${W + 100}" height="${H[i] + 100}" viewBox="-50 -50 ${W + 100} ${H[i] + 100}">
+      <path d="${d}" fill="#fff" />
+      <path class="fill" d="${d}" fill="${color}" transform="translate(-5 -4)" />
+      <path d="${d}" fill="none" stroke="#1a1a1a" stroke-width="1.5" />
+    </svg>`);
+    el.onclick = () => document.querySelectorAll(".piece").forEach((x) => x.classList.toggle("active", x === el));
+    y += H[i] + GAP;
+  });
+
+  // The card assembles itself: every treemap tile flies in like a puzzle piece.
+  function draw(animate) {
+    const p = PLACES[place];
+    title.placeholder = p.name;
+    const svg = document.getElementById("card");
+    renderCard(svg, p, { title: title.value.trim(), font: "Libre Franklin", marker: "puzzle" });
+    if (!animate) return;
+    [...svg.querySelectorAll("rect")].slice(1).forEach((r, i) => {
+      const dx = (Math.random() - .5) * 500, dy = -120 - Math.random() * 300, rot = (Math.random() - .5) * 60;
+      r.style.transformBox = "fill-box"; r.style.transformOrigin = "center";
+      r.animate([{ transform: `translate(${dx}px, ${dy}px) rotate(${rot}deg)`, opacity: 0 }, { transform: "none", opacity: 1 }],
+        { duration: 650, delay: i * 90, easing: "cubic-bezier(.2,.9,.25,1.15)", fill: "backwards" });
+    });
+  }
+  title.oninput = () => draw(false);
+  document.querySelectorAll("[data-seg]").forEach((g) => g.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) g.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); }));
+  placeSwitcher((k) => { place = k; draw(true); });
+  document.fonts.ready.then(() => draw(true)); draw(false);
+</script>
+</body>
+</html>

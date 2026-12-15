@@ -57,7 +57,7 @@ export function renderTreemapIntoGroup(groupEl, data, opts) {
     width,
     height,
     paddingOuter = 2,
-    fontFamily = "IBM Plex Sans Text",
+    fontFamily = "Archivo, sans-serif",
     percentFontFamily = '"Fira Mono", ui-monospace, monospace',
     percentFontSize = 9,
     showPercentLabels = true,

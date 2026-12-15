@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Quartiersfarben – Mockup B „Stadtplan“</title>
+<!-- Mockup only: Google Fonts via CDN. The real app would self-host the chosen fonts. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" />
+<link rel="stylesheet" href="base.css" />
+<style>
+  /* B — "Stadtplan": calm and friendly. White paper, Stadtpuzzeln blue as the main colour,
+     yellow/pink/blue as small puzzle-piece accents, rounded shapes, clear 1-2-3 steps.
+     The safest option: closest to today's app, easiest on long texts and accessibility. */
+  :root { --y: #fc0; --p: #f6c; --b: #069; --ink: #14213d; --soft: #eef4f8; }
+  .variant-b { font-family: "Space Grotesk", system-ui, sans-serif; }
+  .variant-b .sidebar { background: #fff; color: var(--ink); box-shadow: 4px 0 24px rgba(0, 40, 80, .12); }
+  .variant-b .brand { border-bottom: 1px solid #dde5ec; }
+  .variant-b .brand-name { font-weight: 700; }
+  .variant-b .brand-name b { color: var(--p); }
+  .variant-b .lang { border-color: #c4d2dd; color: var(--b); font-weight: 700; }
+
+  .variant-b .hero { position: relative; padding-top: 10px; }
+  .variant-b .hero::before { /* three puzzle colours as a signature stripe */
+    content: ""; display: block; width: 96px; height: 8px; margin-bottom: 18px; border-radius: 4px;
+    background: linear-gradient(90deg, var(--y) 0 33.3%, var(--p) 0 66.6%, var(--b) 0); }
+  .variant-b .title { font-size: 52px; font-weight: 700; letter-spacing: -.03em; line-height: .95; color: var(--b); }
+  .variant-b .title span { display: inline; }
+  .variant-b .title span:last-child { color: var(--ink); }
+  .variant-b .claim { font-weight: 500; color: var(--b); }
+  .variant-b .intro { color: #334; }
+
+  .variant-b .themes { background: var(--soft); border-radius: 14px; padding: 12px; }
+  .variant-b .themes-label { font-weight: 700; color: var(--b); text-transform: uppercase; letter-spacing: .06em; font-size: 11px; }
+  .variant-b .theme { border: 1.5px solid #c4d2dd; border-radius: 99px; font-weight: 500; }
+  .variant-b .theme i { border-radius: 3px; }
+  .variant-b .theme.is-active { border-color: var(--b); background: var(--b); color: #fff; }
+  .variant-b .theme em { background: var(--y); color: var(--ink); border-radius: 99px; padding: 1px 6px; opacity: 1; }
+
+  .variant-b .step { position: relative; padding-left: 52px; }
+  .variant-b .step::before { content: ""; position: absolute; left: 17px; top: 40px; bottom: -18px; border-left: 2px dashed #c4d2dd; }
+  .variant-b .step-3::before { display: none; }
+  .variant-b .step-head { font-size: 19px; font-weight: 700; }
+  .variant-b .step-num { position: absolute; left: 0; top: -4px; width: 36px; height: 36px; display: grid; place-items: center;
+    border-radius: 10px; font-size: 17px; color: var(--ink); background: var(--y); }
+  .variant-b .step-2 .step-num { background: var(--p); }
+  .variant-b .step-3 .step-num { background: var(--b); color: #fff; }
+  .variant-b .search input, .variant-b .field input { border: 1.5px solid #c4d2dd; border-radius: 12px; background: #fff; outline: none; }
+  .variant-b .search input:focus, .variant-b .field input:focus { border-color: var(--b); box-shadow: 0 0 0 3px rgba(0, 102, 153, .15); }
+  .variant-b .toggle input:checked + .toggle-ui { background: var(--b); }
+
+  .variant-b .pills { background: var(--soft); border-radius: 99px; padding: 3px; }
+  .variant-b .pills button { border-radius: 99px; font-weight: 500; }
+  .variant-b .pills button.is-active { background: #fff; color: var(--b); font-weight: 700; box-shadow: 0 1px 4px rgba(0, 40, 80, .2); }
+  .variant-b .printshop summary { color: var(--b); font-weight: 500; }
+  .variant-b .cta { background: var(--b); color: #fff; border-radius: 14px; font-weight: 700; box-shadow: 0 6px 16px rgba(0, 102, 153, .3); }
+  .variant-b .cta::after { content: "  ↓"; }
+  .variant-b .cta:hover { background: #00557f; }
+
+  .variant-b .zoom button { background: #fff; color: var(--b); border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+  .variant-b .radius > span { font-weight: 700; color: var(--ink); background: rgba(255,255,255,.9); border-radius: 6px; padding: 1px 6px; align-self: flex-start; }
+  .variant-b .radius .pills { background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+  .variant-b .radius .pills button.is-active { background: var(--b); color: #fff; }
+  .variant-b .legend span { background: rgba(255,255,255,.94); border-radius: 99px; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  .variant-b .legend i { border-radius: 50%; }
+  .variant-b .map-circle { border: 3px solid #fff; box-shadow: 0 0 0 2px var(--b); }
+
+  .variant-b .card { border-radius: 4px; box-shadow: 0 18px 40px rgba(0, 30, 60, .35); }
+  .variant-b .page { background: rgba(255,255,255,.95); border-radius: 99px; box-shadow: 0 1px 4px rgba(0,0,0,.15); font-weight: 500; }
+  .variant-b .page.is-active { background: var(--b); color: #fff; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="../assets/minimap.js"></script>
+<script src="shared.js"></script>
+<script>QF.mount({ variant: "b" });</script>
+</body>
+</html>

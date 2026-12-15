@@ -140,6 +140,8 @@ def run_cases(page, panel, cases, out, failures):
             panel.get_by_role("radio", name=re.compile(f"^{fmt}$", re.I)).click()
             side_label = {"both": "Beide", "front": "Vorderseite", "back": "Rückseite"}[sides]
             panel.get_by_role("radio", name=side_label).click()
+            # print-shop options sit in a collapsed <details>
+            panel.locator("details.shop").first.evaluate("d => d.open = true")
             for label, want in ((r"Beschnitt", bleed), (r"Schnittmarken", marks)):
                 box = panel.get_by_role("checkbox", name=re.compile(label))
                 if box.is_checked() != want:
@@ -147,7 +149,7 @@ def run_cases(page, panel, cases, out, failures):
             expected = 2 if (fmt != "pdf" and sides == "both") else 1
             downloads = []
             page.on("download", downloads.append)
-            panel.get_by_role("button", name="Herunterladen").click()
+            panel.get_by_role("button", name="Postkarte holen").click()
             for _ in range(900):
                 if len(downloads) >= expected:
                     break
@@ -174,8 +176,10 @@ def run_cases(page, panel, cases, out, failures):
                     fonts = pdf_fonts(f)
                     info += f"pages(mm)={pages} fonts={fonts}"
                     subprocess.run(["pdftoppm", "-r", "150", "-png", str(f), str(f.with_suffix(""))])
-                    if "Fira Mono" not in fonts and sides != "back":
+                    if "Fira Mono" not in fonts:
                         failures.append(f"{f.name}: Fira Mono not embedded")
+                    if not any("Archivo" in x for x in fonts) and sides != "front":
+                        failures.append(f"{f.name}: Archivo not embedded")
                 else:
                     text = f.read_text()
                     m = re.search(r'<svg[^>]*\swidth="([^"]+)"[^>]*\sheight="([^"]+)"', text)

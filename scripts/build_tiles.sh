@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Build the land-use vector tiles for Quartiersfarben Hamburg.
+# Build the land-use vector tiles for Viddelfarven Hamburg.
 #
 # Input : landuse.geojson (produced by `uv run etl.py`)
 # Output: static/tiles/{z}/{x}/{y}.pbf  (layer name: landuse-data)

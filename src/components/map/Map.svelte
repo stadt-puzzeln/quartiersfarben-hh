@@ -5,7 +5,7 @@
   import { get } from "svelte/store";
   import mapStyle from "./mapStyle.js";
   import MapKey from "./MapKey.svelte";
-  import BasemapDropdown from "./BasemapDropdown.svelte";
+  import BasemapSwitch from "./BasemapSwitch.svelte";
   import { BASEMAP_LAYER_IDS, basemapAttribution } from "$lib/basemapTiles.js";
 
   import drawCanvasCircle from "$assets/scripts/drawCanvasCircle";
@@ -26,7 +26,6 @@
     analysisRadiusOptions,
     defaultTextOnCard,
     defaultLanguage,
-    colors as themeColors
   } from "$lib/settings.js";
   import {
     getViewportCenterLngLat
@@ -286,8 +285,6 @@
   // Card changes without a map move (radius, text, coordinates, language) update the link too.
   $: $circleRadius, $textVis, $showCoordinates, $lang, syncAnalysisUrlFromMap();
 
-  const RADIUS_ACTIVE_COLOR = themeColors.primary;
-
   /** Format a radius (m) for the control: 1000 → "1 km", else "N m". */
   function formatRadius(m) {
     return m >= 1000 ? `${m / 1000} km` : `${m} m`;
@@ -308,7 +305,8 @@
     const minSide = Math.min(rect.width, rect.height);
     if (!minSide) return mapMaxZoom;
     const lat = getViewportCenterLngLat(map)[1];
-    const groundResZ0 = 156543.03392 * Math.cos((lat * Math.PI) / 180); // m/px at zoom 0
+    // m/px at zoom 0. MapLibre zoom levels are based on 512-px tiles (half the 256-px value).
+    const groundResZ0 = 78271.51696 * Math.cos((lat * Math.PI) / 180);
     const margin = 0.88; // leave the circle a little breathing room from the edge
     // circle diameter (px) = 2·radius·2^z / groundResZ0  ≤  minSide·margin
     const zFit = Math.log2((minSide * margin * groundResZ0) / (2 * radius));
@@ -432,13 +430,19 @@
     let resizeObserver;
     tick().then(() => {
       if (typeof ResizeObserver !== "undefined" && mapShell) {
-        resizeObserver = new ResizeObserver(() => resizeMap());
+        // The container also changes size without a window resize (layout switch at the
+        // breakpoint, phone toolbars): re-fit the circle then too.
+        resizeObserver = new ResizeObserver(() => {
+          resizeMap();
+          applyRadiusZoomConstraint(map, get(circleRadius));
+        });
         resizeObserver.observe(mapShell);
       }
     });
 
     map.on("load", function () {
       resizeMap();
+      applyRadiusZoomConstraint(map, get(circleRadius));
       applyBasemapVisibility(get(basemapId));
 
       /** After tiles settle — registered after first circle draw to avoid a premature wrong hash. */
@@ -508,109 +512,46 @@
 <!-- #map must stay empty: MapLibre owns it. Overlay canvas is a sibling. -->
 <div
   bind:this={mapShell}
-  class="relative flex h-full min-h-full min-w-0 w-full flex-1 lg:min-h-0 lg:h-full"
-  class:pointer-events-none={!showMapCanvas}
-  class:opacity-0={!showMapCanvas}
+  class="map-shell"
+  class:is-hidden={!showMapCanvas}
   style="--sidebar-overlay-w: {$isMobile ? 0 : sidebarWidthLgPx}px;"
 >
-  <div id="map" class="absolute inset-0 z-0 min-h-[120px] w-full"></div>
-  <canvas id="myCanvas" class="pointer-events-none absolute inset-0 z-[1] h-full w-full"></canvas>
+  <div id="map"></div>
+  <canvas id="myCanvas"></canvas>
 
-  <div class="pointer-events-none absolute inset-0 z-10 min-h-0">
+  <div class="map-ui pointer-events-none zine">
   {#if !$isMobile}
     <MapKey />
   {/if}
-  <div
-    class="absolute left-[1rem] top-[1rem] z-40 flex flex-col gap-[0.5rem] pointer-events-auto lg:left-[calc(var(--sidebar-overlay-w)+1rem)]"
-  >
-    <button
-      type="button"
-      class="button is-strong is-icon-only drop-shadow-xl"
-      on:click={zoomInWithinCity}
-      on:keypress={zoomInWithinCity}
-      aria-label="Zoom in"
-    >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="20"
-        height="20"
-        fill="currentColor"
-        viewBox="0 0 16 16"
-        aria-hidden="true"
-      >
-        <path
-          d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"
-        />
-      </svg>
-    </button>
-    <button
-      type="button"
-      class="button is-strong is-icon-only drop-shadow-xl"
-      on:click={zoomOutWithinCity}
-      on:keypress={zoomOutWithinCity}
-      aria-label="Zoom out"
-    >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="20"
-        height="20"
-        fill="currentColor"
-        viewBox="0 0 16 16"
-        aria-hidden="true"
-      >
-        <path d="M4 8a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7A.5.5 0 0 1 4 8z" />
-      </svg>
-    </button>
+  <div class="map-tools pointer-events-auto">
+    <div class="zoom">
+      <button type="button" class="zine-box" on:click={zoomInWithinCity} aria-label="Zoom in">+</button>
+      <button type="button" class="zine-box" on:click={zoomOutWithinCity} aria-label="Zoom out">−</button>
+    </div>
+    <span class="zine-tape" aria-hidden="true">{appText.map.radius}</span>
+    <div role="group" aria-label={appText.map.radiusAria} class="zine-pills">
+      {#each analysisRadiusOptions as r}
+        <button type="button" on:click={() => setRadius(r)} aria-pressed={$circleRadius === r}>{formatRadius(r)}</button>
+      {/each}
+    </div>
   </div>
 
-  <div
-    class="pointer-events-auto absolute bottom-[1rem] right-[1rem] z-50 flex max-w-[min(100%-2rem,20rem)] flex-col items-end gap-y-2"
-  >
-    <div class="flex shrink-0 flex-col items-end gap-y-1">
-      <span
-        class="text-right text-sm font-medium leading-snug text-gray-900 lg:text-base"
-        style="text-shadow: 1px 0 #fff, -1px 0 #fff, 0 1px #fff, 0 -1px #fff;"
-      >
-        {appText.map.radius}
-      </span>
-      <div
-        role="group"
-        aria-label={appText.map.radiusAria}
-        class="inline-flex overflow-hidden rounded-full border border-gray-400 bg-white/95 shadow-md"
-      >
-        {#each analysisRadiusOptions as r, i}
-          <button
-            type="button"
-            on:click={() => setRadius(r)}
-            aria-pressed={$circleRadius === r}
-            class="px-[0.8rem] py-[0.35rem] text-sm font-semibold leading-none transition-colors lg:text-base
-              {i > 0 ? 'border-l border-gray-300' : ''}
-              {$circleRadius === r
-                ? 'text-white'
-                : 'text-gray-800 hover:bg-gray-100'}"
-            style={$circleRadius === r
-              ? `background-color:${RADIUS_ACTIVE_COLOR};`
-              : ""}
-          >
-            {formatRadius(r)}
-          </button>
-        {/each}
-      </div>
-    </div>
-    <div class="flex max-w-[min(100%,20rem)] flex-col items-end gap-y-1">
-      <BasemapDropdown
-        ariaLabel={appText.map.basemapAria}
-        optionLabels={appText.map.basemapOptions}
-      />
-      {#if basemapAttribution[$basemapId]}
-        <div
-          class="text-right text-xs leading-snug text-gray-800 [&_a]:underline"
-          style="text-shadow: 1px 0 #fff, -1px 0 #fff, 0 1px #fff, 0 -1px #fff;"
-        >
-          {@html basemapAttribution[$basemapId]}
-        </div>
-      {/if}
-    </div>
+  <div class="themes pointer-events-auto" role="group" aria-label={appText.themes.label}>
+    <span class="label">{appText.themes.label}</span>
+    <button type="button" class="zine-box is-on" aria-pressed="true">{appText.themes.landuse}</button>
+    <button type="button" class="zine-box is-soon" aria-disabled="true">{appText.themes.trees}<small>{appText.card.soon}</small></button>
+    <button type="button" class="zine-box is-soon" aria-disabled="true">{appText.themes.floors}<small>{appText.card.soon}</small></button>
+  </div>
+
+  <div class="basemap pointer-events-auto">
+    <BasemapSwitch
+      label={appText.map.basemapLabel}
+      ariaLabel={appText.map.basemapAria}
+      optionLabels={appText.map.basemapOptions}
+    />
+    {#if basemapAttribution[$basemapId]}
+      <div class="attribution">{@html basemapAttribution[$basemapId]}</div>
+    {/if}
   </div>
   </div>
 </div>
@@ -619,5 +560,152 @@
   /* z-index set on element; keep below UI overlay (z-10) */
   #myCanvas {
     pointer-events: none;
+  }
+
+  .map-tools {
+    position: absolute;
+    left: calc(var(--sidebar-overlay-w) + 4rem);
+    top: 22px;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .zoom {
+    display: flex;
+    gap: 6px;
+  }
+  .zoom .zine-box {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    font-size: 19px;
+    cursor: pointer;
+  }
+  .zoom .zine-box:hover {
+    background-color: #fff;
+  }
+
+  .themes {
+    position: absolute;
+    right: 24px;
+    top: 22px;
+    z-index: 40;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .themes .label {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: #fff;
+    padding: 2px 4px;
+  }
+  .themes .zine-box {
+    position: relative;
+  }
+  .themes .zine-box.is-on {
+    background: var(--sp-pink);
+  }
+  .themes .zine-box.is-on::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -7px;
+    width: 34px;
+    height: 12px;
+    transform: translateX(-50%) rotate(-4deg);
+    background: rgb(255 204 0 / 0.8);
+  }
+  .themes small {
+    font-size: 10.5px;
+    margin-left: 4px;
+  }
+
+  .basemap {
+    position: absolute;
+    right: 24px;
+    bottom: 16px;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    max-width: 20rem;
+  }
+  .attribution {
+    font-size: 11px;
+    text-align: right;
+    background: rgb(255 255 255 / 0.8);
+    padding: 1px 4px;
+  }
+  .attribution :global(a) {
+    text-decoration: underline;
+  }
+
+  /* Phone/tablet: below the header piece; the step strip covers the bottom of the map. */
+  @media (max-width: 1023px) {
+    .map-tools {
+      left: auto;
+      right: 14px;
+      top: 84px;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .zoom {
+      display: none;
+    }
+    .themes {
+      left: 14px;
+      right: auto;
+      top: 90px;
+    }
+    .themes .label,
+    .themes .is-soon {
+      display: none;
+    }
+    .basemap {
+      left: 14px;
+      right: auto;
+      bottom: 82px;
+      align-items: flex-start;
+    }
+    .basemap :global(.zine-tape) {
+      display: none;
+    }
+    .attribution {
+      text-align: left;
+      font-size: 10px;
+    }
+  }
+  .map-shell {
+    position: relative;
+    display: flex;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+  }
+  .map-shell.is-hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+  #map {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+  #myCanvas {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+  }
+  .map-ui {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
   }
 </style>

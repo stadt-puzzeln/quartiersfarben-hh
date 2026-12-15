@@ -1,4 +1,4 @@
-# Backlog — Quartiersfarben Hamburg
+# Backlog — Viddelfarven Hamburg (formerly Quartiersfarben)
 
 _Created 2026-12-11 from the notes in `AGENTS.md`, plus open TODOs from earlier sessions._
 
@@ -68,20 +68,29 @@ Goal: one export pipeline whose output can go straight to a print shop, a kiosk 
 - [x] Radius, card text, coordinates toggle and language are stored in the URL hash (`#zoom/lat/lng&r=500&t=…&c=1&lang=en`; defaults left out, old links still work). A pasted link without parameters resets them to the defaults.
 - [x] `scripts/export_smoke.py`: Playwright smoke test for all formats + kiosk page size
 
-## M3 — New design · P1 · M
+## M3 — New design · P1 · M (built and merged 2026-12-15; Paul's text pass open)
 
 **Paul wants to see a plain HTML/CSS/JS mockup first, before anything is built into the Svelte app.**
 
-- [ ] **D1 – Mockup** in `mockups/` (static files, no build step, opens straight in a browser)
+- [x] **D1 – Mockup** in `mockups/` (static files, no build step, opens straight in a browser). 2026-12-12: three variants, open `mockups/index.html`: **A Plakat** (yellow poster), **B Stadtplan** (calm, blue), **C Zine** (riso/overprint). Each includes the theme switcher and a "+ Karte 2" tab. Not yet covered: mobile, back side. 2026-12-14: round 1 rejected; **round 2** (`mockups/KONZEPT.md`): **D Sucher**, **E Werkbank**, **F Das Quartier spricht**, all in the logo's language (white paper, fine black line, offset colour fields, viewfinder corners). Round 1 moved to `mockups/round1/`. Round 2 also felt generic ("KI-Klassiker" boxes / Material). **Round 3**: **G Kartenblatt**, **H Farbkarte**, **I Puzzle**, using the style guide (Acumin → Libre Franklin stand-in, puzzle-piece marker). **Round 4**: Paul's pick = puzzle-piece steps (I) + C's map elements → `j-puzzle-zine.html`. Refined: full-height piece column, credits piece, Zine back side (`j-postkarte.html`), phone layout (`j-mobile.html`). Text to be revised by Paul. For the Svelte build: svg2pdf likely ignores `mix-blend-mode` (overprinted wordmark only on screen, not on the card) and needs Archivo as TTF
   - Left panel: a more urban, artistic style
   - Use more of the Stadtpuzzeln colours. The logo uses `#fc0` (yellow), `#f6c` (pink) and `#069` (blue); the app still uses the Basel navy `#313178` / `#9F4305` (`settings.js` → `colors`)
   - Apply the same style to the postcard front: title text and the lat/lng line
   - Optionally 2–3 variants side by side
   - Also sketch where a theme switcher and a second page would go (prepares M4)
-- [ ] **D2 – Review** with Paul, decide on the direction
-- [ ] **D3 – Build it** into the app
-  - Decide whether to drop `@kanton-basel-stadt/designsystem`. It brings the Basel look and fonts, plus the gotcha that numeric Tailwind spacing means raw pixels (`h-10` = 10 px).
+- [x] **D2 – Review** with Paul, decide on the direction: **J Puzzle × Zine** (2026-12-14)
+- [ ] **D3 – Build it** into the app (2026-12-14: J built, desktop + phone/tablet)
+  - [x] Desktop: puzzle column (`src/components/puzzle/`), Zine map tools/theme tape/legend labels, card taped on a desk with front/back tabs (`PostcardDesk.svelte`)
+  - [x] Postcard front (mono title block) and back (Zine layout) in the new style; IBM Plex replaced by Archivo (`scripts/build_archivo_font.py`); exports checked with the smoke test
+  - [x] Phone/tablet (≤ 1023 px): header piece, swipeable strip of step pieces (`PuzzleStrip.svelte`), card as a taped thumbnail that opens full screen (`MobileCard.svelte`). Old sidebar/footer components removed
+  - [x] Basemap switch as pills instead of a dropdown
+  - [x] Fixed on the way: the radius zoom limit used 256-px tile maths (circle could get twice too big for the screen), and a broken viewport meta (`maximum-scale=0.8`) made phones lay out at 487 px
+  - [ ] Paul reviews the built app (desktop + phone); no legend on the phone yet (the back side has one)
+  - [x] Dropped `@kanton-basel-stadt/designsystem` and Tailwind/PostCSS (2026-12-15): own small reset in `styles.css`, the ~30 remaining utility classes rewritten as scoped CSS. Also removed unused leftovers (svelte-select, chroma-js, proj4, @swissgeo/coordinates, textures, d3-transition, confetti, Netlify/auto adapters, two Turf modules) and added `@turf/boolean-point-in-polygon`, which was only there as a transitive dependency
 - [ ] **D4 – Copy pass:** intro text, labels, footer (planned since the last session)
+  - [x] New name **Viddelfarven** (2026-12-15, wordmark variant C from `mockups/k-name.html`: stacked, with "Plattdeutsch für Viertelfarben" on desktop). Texts, title, download file names, QR code (`static/qr.svg` → `https://viddelfarven.stadtpuzzeln.de`, decode-checked), docs. GitHub repo name left as is
+  - [x] Own texts instead of the ones taken over from Basel (2026-12-15, "du"): intro, meta description, back-side blurb, accessibility note, screen-reader labels. The back-side question stays, marked as a quote from Kiezcolors (CityLAB Berlin). Unused Basel strings removed from the locales
+  - [ ] Paul's own pass over the drafts
 
 ## S0 — Shop phase 0: order by e-mail · P1 · S
 
@@ -134,8 +143,8 @@ Builds on what S0 teaches us. The app is a static site today, so this needs a sm
 
 ## Housekeeping / tech debt (rolling)
 
-- [ ] **Deploy the site** (Paul is on it): `quartiersfarben.stadtpuzzeln.de` resolves to All-Inkl but serves a 404, and HTTPS shows the generic `*.kasserver.com` certificate. The QR code and the postcard text already point there. Needs a deploy (static `build/`) and an SSL certificate (Let's Encrypt in KAS).
-- [ ] Lockfiles: `package-lock.json` / `yarn.lock` have local platform churn (macOS → Linux entries). Decide on one package manager and regenerate cleanly.
+- [ ] **Deploy the site** (Paul is on it): new domain **`viddelfarven.stadtpuzzeln.de`** (renamed 2026-12-15; Paul sets it up when it is time). The QR code and the postcard text already point there. The old `quartiersfarben.stadtpuzzeln.de` resolved to All-Inkl but served a 404 with the generic `*.kasserver.com` certificate. Needs a deploy (static `build/`) and an SSL certificate (Let's Encrypt in KAS).
+- [x] Lockfiles: npm only; `yarn.lock` removed (2026-12-15)
 - [ ] Idea: QR code per card that opens exactly this place (permalink), instead of the static home page link
 - [ ] Real Stadtpuzzeln social links in `settings.js` (still placeholders)
 - [ ] 1000 m radius: only once the analysis is faster (see M4 performance)

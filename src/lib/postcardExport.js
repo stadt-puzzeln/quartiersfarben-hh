@@ -9,10 +9,9 @@
 import { browser } from "$app/environment";
 import { get } from "svelte/store";
 import firaMonoCss from "$assets/postcard-back-font-fira-mono.txt?raw";
-import plexSansCss from "$assets/postcard-back-plex-sans-only.css.txt?raw";
+import archivoCss from "$assets/postcard-font-archivo.txt?raw";
 import firaMonoTtfUrl from "$assets/fonts/FiraMono.ttf?url";
-import plexTextTtfUrl from "$assets/fonts/IBMPlexSansText.ttf?url";
-import plexBoldTtfUrl from "$assets/fonts/IBMPlexSansBold.ttf?url";
+import archivoTtfUrl from "$assets/fonts/ArchivoExtraBold.ttf?url";
 import { areaSizes, svg as frontSvgStore } from "./stores.js";
 import {
   categories,
@@ -63,7 +62,7 @@ async function inlineExternalImagesInSvg(svgEl) {
 /** Web fonts each side uses, embedded as @font-face data URLs (SVG and PNG downloads). */
 const SIDE_FONT_CSS = {
   front: firaMonoCss,
-  back: `${firaMonoCss}\n${plexSansCss}`,
+  back: `${firaMonoCss}\n${archivoCss}`,
 };
 
 /**
@@ -121,7 +120,6 @@ async function sideSvg(side) {
   const live = get(frontSvgStore)?.node?.();
   if (!live) return null;
   const clone = /** @type {SVGSVGElement} */ (live.cloneNode(true));
-  clone.classList.remove("border");
   // d3 fades cells/labels in; an export during the transition would catch them half-transparent.
   clone.querySelectorAll("[style]").forEach((el) => {
     if (el instanceof SVGElement || el instanceof HTMLElement) el.style.removeProperty("opacity");
@@ -348,8 +346,7 @@ async function rasterizeToPng({ svgEl, widthMm, heightMm }, dpi) {
 /** jsPDF needs TTF; these are the postcard's web fonts converted by scripts/extract_pdf_fonts.py. */
 const PDF_FONTS = [
   { family: "Fira Mono", file: "FiraMono.ttf", url: firaMonoTtfUrl },
-  { family: "IBM Plex Sans Text", file: "IBMPlexSansText.ttf", url: plexTextTtfUrl },
-  { family: "IBM Plex Sans Bold", file: "IBMPlexSansBold.ttf", url: plexBoldTtfUrl },
+  { family: "Archivo ExtraBold", file: "ArchivoExtraBold.ttf", url: archivoTtfUrl },
 ];
 
 /** @type {Promise<{ file: string, family: string, base64: string }[]> | null} */

@@ -60,7 +60,7 @@ export function firstBaseline(
 
 /**
  * Resolves once the given CSS font shorthands are loaded (or immediately outside the browser).
- * @param {string[]} fonts e.g. ['15px "IBM Plex Sans Text"']
+ * @param {string[]} fonts e.g. ['17px "Archivo ExtraBold"']
  */
 export async function loadFonts(fonts) {
   if (!browser || !document.fonts?.load) return;
@@ -69,4 +69,17 @@ export async function loadFonts(fonts) {
   } catch {
     // measuring with a fallback font is still better than nothing
   }
+}
+
+/**
+ * Width of a single line of text in layout units (canvas measurement, works for hidden SVGs).
+ * @param {string} text
+ * @param {{ fontSize: number, fontFamily: string, fontWeight?: number | string }} opts
+ */
+export function textWidth(text, { fontSize, fontFamily, fontWeight = 400 }) {
+  if (!browser) return 0;
+  const c = context();
+  if (!c) return 0;
+  c.font = `${fontWeight} ${fontSize}px ${fontFamily}`;
+  return c.measureText(String(text ?? "")).width;
 }

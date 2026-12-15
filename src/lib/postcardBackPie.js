@@ -2,8 +2,8 @@ import { arc, pie } from "d3-shape";
 import { select } from "d3-selection";
 
 /** Outer radius of land-use donut (matches PostcardBack layout) */
-export const PIE_OUTER_R = 50;
-export const PIE_INNER_R = 14;
+export const PIE_OUTER_R = 68;
+export const PIE_INNER_R = 20;
 
 /**
  * Same inclusion rules as the treemap: categories with rounded share &lt; 1% are omitted.

@@ -9,7 +9,7 @@ exactly A6 (105 × 148 mm)._
 Open the app with `?kiosk` **before** the `#`:
 
 ```
-https://quartiersfarben.stadtpuzzeln.de/?kiosk#16/53.5511/9.9937
+https://viddelfarven.stadtpuzzeln.de/?kiosk#16/53.5511/9.9937
 ```
 
 - The sidebar shows a single **Drucken** button instead of the download options.
@@ -41,7 +41,7 @@ paper size** and the stored print settings instead. So the reliable fix is on th
 
 ### Firefox
 
-- Start: `firefox --kiosk --private-window "https://quartiersfarben.stadtpuzzeln.de/?kiosk"`
+- Start: `firefox --kiosk --private-window "https://viddelfarven.stadtpuzzeln.de/?kiosk"`
 - Do **one manual print** first with the dialog: printer = kiosk printer, paper A6, margins
   *None*, headers & footers *off*, scale 100 %. Firefox stores these per printer.
 - Then, in `about:config`:
@@ -54,7 +54,7 @@ paper size** and the stored print settings instead. So the reliable fix is on th
 
 ### Chromium-based (Chrome, Edge, Chromium)
 
-- Start: `chrome --kiosk --kiosk-printing "https://quartiersfarben.stadtpuzzeln.de/?kiosk"`
+- Start: `chrome --kiosk --kiosk-printing "https://viddelfarven.stadtpuzzeln.de/?kiosk"`
   (`--kiosk-printing` prints to the default printer without a dialog).
 - Do one manual print first in a normal window with the same printer: *More settings →
   Paper size A6, Margins None, Headers and footers off, Scale default*. Chrome reuses the last

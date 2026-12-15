@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Quartiersfarben – F „Das Quartier spricht“</title>
+<!-- Mockup only: Inter via CDN (the app already ships Inter through the design system). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" />
+<link rel="stylesheet" href="common.css" />
+<style>
+  /* F — "Das Quartier spricht": D's layout, but the interface takes on the colours of the
+     chosen place. A strip of the shares, the place name, one sentence; the accent colour
+     (offset fields, CTA shadow, mini-map) is the dominant land use. The legend becomes a
+     ranked list in the sidebar instead of floating over the map. */
+  :root { transition: --accent .3s; }
+  .quartier { margin: 0 -28px; padding: 0 28px 24px; border-bottom: var(--line) solid var(--ink); }
+  .strip { display: flex; height: 22px; margin: 0 -28px 18px; border-bottom: var(--line) solid var(--ink); }
+  .strip i { background: var(--c); transition: flex-grow .4s; }
+  .strip i + i { border-left: 1px solid #fff; }
+  .qname { font-size: 34px; font-weight: 800; letter-spacing: -.02em; margin: 0; line-height: 1.05; }
+  .qsent { margin: 10px 0 16px; line-height: 1.5; font-size: 15.5px; }
+  .bars { display: grid; grid-template-columns: 1fr 120px 38px; gap: 5px 10px; align-items: center; font-size: 13px; }
+  .bars .b { height: 9px; background: var(--c); border: 1px solid var(--ink); }
+  .bars .p { font-family: "Fira Mono"; font-size: 12px; text-align: right; }
+  .bar .wordmark { font-size: 24px; margin: 0; }
+  .app { display: grid; grid-template-columns: 420px 1fr; height: 100vh; }
+  aside { border-right: var(--line) solid var(--ink); overflow-y: auto; display: flex; flex-direction: column; }
+  .bar { display: flex; align-items: center; justify-content: space-between; padding: 14px 28px; border-bottom: var(--line) solid var(--ink); }
+  .bar img { height: 40px; }
+  .body { padding: 0 28px 26px; display: flex; flex-direction: column; gap: 30px; }
+  .wordmark { font-size: 46px; }
+  .intro { margin: 12px 0 0; line-height: 1.55; color: #333; }
+  .themes { display: flex; flex-wrap: wrap; gap: 10px; }
+  .themes .ink { display: inline-flex; gap: 8px; align-items: center; font-size: 14px; }
+  .themes .ink i { width: 9px; height: 9px; background: var(--c); border: 1px solid var(--ink); }
+  .step { display: grid; grid-template-columns: 34px 1fr; column-gap: 12px; }
+  .step .n { font-family: "Fira Mono"; font-size: 13px; padding-top: 3px; }
+  .step h2 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+  .step .content { grid-column: 2; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+  details { font-size: 14px; margin: 4px 0 14px; }
+  summary { cursor: pointer; }
+  details label { display: flex; gap: 8px; margin: 6px 0; }
+  .foot { margin-top: auto; padding: 16px 28px; border-top: var(--line) solid var(--ink); font-size: 12px; color: #555; }
+
+  main { position: relative; overflow: hidden; }
+  .map { --cx: 36%; --cy: 50%; --r: 160px; }
+  .tools { position: absolute; left: 20px; top: 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+  .tools .zoom { display: flex; flex-direction: column; background: #fff; border: var(--line) solid var(--ink); }
+  .tools .zoom button { width: 34px; height: 34px; font-size: 18px; }
+  .tools .zoom button + button { border-top: var(--line) solid var(--ink); }
+  .tools .seg { background: #fff; }
+  .tools .seg .ink { padding: 5px 10px; font-size: 13px; }
+  .legend { position: absolute; left: 20px; bottom: 20px; background: #fff; border: var(--line) solid var(--ink); padding: 10px 12px;
+    display: grid; grid-template-columns: repeat(2, auto); gap: 4px 18px; font-size: 12.5px; }
+  .legend span { display: flex; gap: 7px; align-items: center; }
+  .legend i { width: 14px; height: 9px; background: var(--c); }
+
+  .desk { position: absolute; right: 52px; top: 50%; transform: translateY(-50%); width: 380px; display: flex; flex-direction: column; gap: 16px; }
+  .card-frame { --vf-gap: 16px; --vf-len: 26px; }
+  .card-actions { display: flex; gap: 10px; justify-content: center; font-size: 13.5px; }
+  .card-actions .ink { background: #fff; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="bar"><h1 class="wordmark small-wm">Quartiers<span class="dot">.</span><span class="light">farben</span></h1><img src="../static/stadtpuzzeln-logo-horizontal.svg" alt="Stadt.puzzeln" style="height:30px;margin-left:auto;margin-right:14px" /><button class="ink" style="padding:3px 10px;font-size:13px">DE</button></div>
+    <div class="body">
+      <div class="quartier">
+        <div class="strip" id="strip"></div>
+        <span class="label">Ihr Ausschnitt · 250 m Umkreis</span>
+        <h2 class="qname" id="qname"></h2>
+        <p class="qsent" id="qsent"></p>
+        <div class="bars" id="bars"></div>
+      </div>
+      <div>
+        <span class="label">Was soll die Karte zeigen?</span>
+        <div class="themes">
+          <button class="ink on"><i style="--c:#eaa63e"></i>Flächennutzung</button>
+          <button class="ink soon"><i style="--c:#7eb18e"></i>Straßenbäume<small>bald</small></button>
+          <button class="ink soon"><i style="--c:#9ed8ed"></i>Geschosse<small>bald</small></button>
+        </div>
+      </div>
+      <section class="step"><span class="n">01</span><h2>Ausschnitt wählen</h2>
+        <div class="content"><p class="hint">Adresse suchen oder die Karte verschieben.</p><input class="field" placeholder="z. B. Rathausmarkt 1" /></div></section>
+      <section class="step"><span class="n">02</span><h2>Karte beschriften</h2>
+        <div class="content"><p class="hint">Ohne eigenen Text steht dort der Stadtteil.</p>
+          <input class="field" id="title" placeholder="Hamburg-Altstadt" />
+          <div style="margin-top:12px"><label class="switch"><input type="checkbox" id="coords" checked /><i></i>Koordinaten anzeigen</label></div></div></section>
+      <section class="step"><span class="n">03</span><h2>Mitnehmen</h2>
+        <div class="content"><p class="hint">Als Datei zum Drucken oder Weiterschicken.</p>
+          <div class="row seg" data-seg><button class="ink on">PDF</button><button class="ink">PNG</button><button class="ink">SVG</button></div>
+          <details><summary>Für die Druckerei …</summary><label><input type="checkbox" /> 3 mm Beschnitt</label><label><input type="checkbox" /> Schnittmarken</label></details>
+          <button class="cta">Postkarte herunterladen</button></div></section>
+    </div>
+    <div class="foot">Daten: ALKIS Hamburg (LGV) · Karte © OpenStreetMap · Ein Projekt von Stadt.puzzeln</div>
+  </aside>
+  <main>
+    <div class="map"><div class="veil"></div><div class="circle vf"></div></div>
+    <div class="tools">
+      <div class="zoom"><button>+</button><button>−</button></div>
+      <div class="seg" data-seg><button class="ink on">250 m</button><button class="ink">500 m</button></div>
+    </div>
+    <div class="desk">
+      <div class="card-frame vf"><div class="flip" id="flip"><div class="flip-inner">
+        <div class="face"><svg id="card"></svg></div>
+        <div class="face rear"><img src="assets/back.png" alt="Rückseite" /></div>
+      </div></div></div>
+      <div class="card-actions">
+        <button class="ink" id="turn">↻ Umdrehen</button>
+        <button class="ink soon">+ Karte 2: Bäume</button>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="assets/minimap.js"></script>
+<script src="common.js"></script>
+<script>
+  const { CATS, PLACES, entries, ranked, sentence, renderCard, placeSwitcher } = QF2;
+  let place = "altstadt";
+  const title = document.getElementById("title"), coords = document.getElementById("coords");
+  function draw() {
+    const p = PLACES[place];
+    title.placeholder = p.name;
+    const top = ranked(p)[0][0], accent = CATS[top][1];
+    document.documentElement.style.setProperty("--accent", accent);
+    renderCard(document.getElementById("card"), p, { title: title.value.trim(), coords: coords.checked, accent });
+    document.getElementById("strip").innerHTML = entries(p).map(([k, v]) => `<i title="${CATS[k][0]}" style="--c:${CATS[k][1]};flex-grow:${v}"></i>`).join("");
+    document.getElementById("qname").textContent = title.value.trim() || p.name;
+    document.getElementById("qsent").innerHTML = `Rund um ${p.anchor}: ${sentence(p)}.`;
+    const max = ranked(p)[0][1];
+    document.getElementById("bars").innerHTML = ranked(p).map(([k, v]) =>
+      `<span>${CATS[k][0]}</span><span class="b" style="--c:${CATS[k][1]};width:${(v / max) * 100}%"></span><span class="p">${v} %</span>`).join("");
+  }
+  title.oninput = draw; coords.onchange = draw;
+  document.getElementById("turn").onclick = () => document.getElementById("flip").classList.toggle("back");
+  document.querySelectorAll("[data-seg]").forEach((g) => g.onclick = (e) => { const b = e.target.closest("button"); if (b) g.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); });
+  placeSwitcher((k) => { place = k; draw(); });
+  document.fonts.ready.then(draw); draw();
+</script>
+</body>
+</html>

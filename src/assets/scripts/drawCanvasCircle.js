@@ -28,26 +28,35 @@ export default function (map, canvas, circleRadius) {
 
   ctx.moveTo(cx - width / 4, cy - height / 4);
   ctx.arc(cx, cy, radius, 0, 2 * Math.PI, true);
-  ctx.fillStyle = "rgba(255,255,255,0.4)";
+  ctx.fillStyle = "rgba(255,255,255,0.55)";
   ctx.strokeStyle = "rgba(255,255,255,0)";
   ctx.lineWidth = 0.1;
   ctx.fill();
   ctx.stroke();
   ctx.closePath();
 
+  // Double-dashed ring (M3 design): white dashes on the edge, ink dashes just outside.
+  ctx.setLineDash([7, 5]);
   ctx.beginPath();
   ctx.arc(cx, cy, radius, 0, 2 * Math.PI, true);
-  ctx.strokeStyle = "rgba(255,255,255,1)";
+  ctx.strokeStyle = "#fff";
   ctx.lineWidth = 2;
   ctx.stroke();
 
   ctx.beginPath();
-  ctx.arc(cx, cy, 4, 0, 2 * Math.PI, true);
-  ctx.fillStyle = "rgba(255,255,255,0.8)";
+  ctx.arc(cx, cy, radius + 4, 0, 2 * Math.PI, true);
+  ctx.strokeStyle = "#1b1b1b";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, 6, 0, 2 * Math.PI, true);
+  ctx.fillStyle = "#fff";
   ctx.fill();
 
   ctx.beginPath();
-  ctx.arc(cx, cy, 2, 0, 2 * Math.PI, true);
-  ctx.fillStyle = "rgba(0,0,0,0.8)";
+  ctx.arc(cx, cy, 3.5, 0, 2 * Math.PI, true);
+  ctx.fillStyle = "#1b1b1b";
   ctx.fill();
 }

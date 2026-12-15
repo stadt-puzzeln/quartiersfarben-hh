@@ -1,15 +1,17 @@
-# Agent instructions — Quartiersfarben Hamburg
+# Agent instructions — Viddelfarven Hamburg
 
 Map-based tool that turns the land use around an address in Hamburg into a printable
 postcard. A project by [Stadtpuzzeln](https://stadtpuzzeln.de/). Fork of Basel's
 *Quartierfarben* (lineage: Kiezcolors Berlin → Grätzlfarben Wien → Quartierfarben Basel).
+Renamed from *Quartiersfarben* to **Viddelfarven** (Plattdeutsch: Viddel = Viertel, Farv´n = Farben) on
+2026-12-15; domain `viddelfarven.stadtpuzzeln.de`. The repo/folder is still called `quartiersfarben-hh`.
 
 **Roadmap and priorities live in [`BACKLOG.md`](BACKLOG.md).** We work through it one
 milestone per session; tick items off there when they're done.
 
 ## Stack
 
-SvelteKit (Svelte 4) + MapLibre GL + Turf + d3, built as a static site (`adapter-static`).
+SvelteKit (Svelte 4) + MapLibre GL + Turf + d3, built as a static site (`adapter-static`). Plain CSS, npm (`package-lock.json`).
 Data: Hamburg Urban Data Platform, OGC API Features at `https://api.hamburg.de/datasets/v1`
 (no key; one OAF service per dataset: `/datasets/v1/{id}/collections/{coll}/items`).
 
@@ -23,6 +25,7 @@ Data: Hamburg Urban Data Platform, OGC API Features at `https://api.hamburg.de/d
 | Build vector tiles | `scripts/build_tiles.sh` → `static/tiles/{z}/{x}/{y}.pbf` (GDAL `ogr2ogr`, layer `landuse-data`) |
 | Export smoke test | `npm run build`, `node_modules/.bin/vite preview --port 5199 --strictPort &`, then `uv run scripts/export_smoke.py` → `export-check/` |
 | PDF fonts (TTF) | `uv run scripts/extract_pdf_fonts.py` → `src/assets/fonts/*.ttf` (from the embedded web-font CSS) |
+| Archivo font files | `uv run scripts/build_archivo_font.py <Archivo variable TTF>` → UI woff2, ExtraBold TTF (PDF), embedded CSS |
 
 `landuse.geojson` and `static/tiles/` are gitignored; CI (`.github/workflows/build-tiles.yml`)
 rebuilds and commits the tiles daily.
@@ -33,7 +36,9 @@ rebuilds and commits the tiles daily.
 - `src/lib/postcardFormat.js`: postcard geometry derived from the size in settings (viewBoxes, units per mm, `@page` size)
 - `src/lib/colors.json`: land-use classes → categories → colours
 - `src/components/map/Map.svelte`: map, analysis circle, live land-use analysis
-- `src/components/postcard/`: front (d3 treemap + mini-map) and back (map disk, legend, QR)
+- `src/components/puzzle/`: the UI as jigsaw pieces (design J): `PuzzleColumn` (desktop sidebar), `PuzzleStrip` (phone/tablet header + swipeable steps), `PuzzlePiece` (one piece; outline from `src/lib/puzzle.js`), `AboutPiece` (lineage, credits, imprint)
+- `src/components/postcard/`: front (d3 treemap + mini-map) and back (map disk, legend, QR); `PostcardDesk` (desktop: card taped on the map, front/back tabs), `MobileCard` (phone: thumbnail → full-screen card)
+- `src/routes/styles.css`: brand colours (`--sp-*`) and the shared Zine classes (`.zine-input`, `.zine-opts`, `.zine-box`, `.zine-pills`, `.zine-tape`, `.zine-go`)
 - `src/lib/postcardExport.js`: one export pipeline (side SVG → frame with bleed/crop marks → SVG/PNG/PDF) + kiosk print
 - `src/components/PrintAndDownload.svelte`: download options (format, sides, print-shop options) / kiosk print button
 - `src/lib/postcardMapDisk.js`: map disk on the back (raster snapshot; print resolution on export)
@@ -43,8 +48,9 @@ rebuilds and commits the tiles daily.
 
 ## Gotchas
 
-- **Tailwind spacing is in raw pixels.** The Basel design system maps `h-10` to 10 px, not 40 px.
-  Use arbitrary values (`h-[44px]`, `gap-[1.25rem]`) for real sizes.
+- **No CSS framework** (the Basel design system and Tailwind were removed in M3). Global reset,
+  helpers (`.sr-only`, `.pointer-events-*`) and the shared Zine classes are in `src/routes/styles.css`;
+  everything else is scoped component CSS.
 - **Category order invariant:** the key order of `colors.json` `categories` must equal
   `CATEGORY_ORDER` in `settings.js`, and every palette must define every category.
 - **The analysis is viewport-bound:** `getLanduseSizes` uses `queryRenderedFeatures`, so the
@@ -61,6 +67,12 @@ rebuilds and commits the tiles daily.
   preprocessor parses any `<style>…</style>` it finds, even inside comments. Inject SVG font CSS from JS.
 - **svg2pdf ignores a nested SVG's own `<style>`** (for `<image href="*.svg">`). Use presentation
   attributes in SVGs that end up on the card (see `static/stadtpuzzeln-logo-horizontal.svg`).
+- **Every postcard SVG exists exactly once in the DOM** (exports look them up by id/class). Desktop
+  renders both sides in `PostcardDesk`, phone in `MobileCard`; the layouts are `{#if}` branches.
+- **No d3 transitions on the card:** they stalled at ~4 % opacity in headless Chromium and an export can
+  catch them half-way. Fade-ins are CSS animations.
+- **MapLibre zoom uses 512-px tiles:** ground resolution at zoom 0 is 78 271.5 m/px, not 156 543.
+- Measure SVG text with `textWidth()` / `wrapText()` (`svgTextWrap.js`, canvas-based), so it works for hidden SVGs too.
 - **CSS has no `A6` page keyword.** Chromium drops `@page { size: A6 }` and prints on the default paper;
   use millimetres.
 

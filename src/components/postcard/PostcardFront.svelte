@@ -11,7 +11,6 @@ https://observablehq.com/@d3/treemap
     treemapBinary,
   } from "d3-hierarchy";
   import { select } from "d3-selection";
-  import { transition } from "d3-transition";
   import { geoMercator, geoPath } from "d3-geo";
   import {
     areaSizes,
@@ -19,54 +18,35 @@ https://observablehq.com/@d3/treemap
     textVis,
     locationText,
     lang,
-    isMobile,
-    screenWidth,
     mapCenter,
     showCoordinates,
+    circleRadius,
   } from "$lib/stores.js";
   import {
     categories,
     postcardMargin,
-    miniMapMarkerColor,
   } from "$lib/settings.js";
   import { FONT_STACK_MONO } from "$lib/fontMono.js";
   import { buildTreemapData } from "$lib/postcardTreemap.js";
   import { FRONT } from "$lib/postcardFormat.js";
+  import { textWidth, loadFonts } from "$lib/svgTextWrap.js";
+  import { onMount } from "svelte";
 
   import geojson from "$lib/borders.js";
   import { miniMapOutline } from "$lib/geo/miniMapOutline.js";
 
-  /** Front title should match legend / numeric mono style. */
-  const FONT_SANS = FONT_STACK_MONO;
-  const FONT_SANS_BOLD = 'Inter, "Inter Fallback", system-ui, sans-serif';
-
-  /** Title line (viewBox y); higher = more room for coords + mini-map below */
-  const TITLE_Y = 0.855;
-  /** Front title base size (one step smaller than before). */
-  const TITLE_FONT_SIZE = 27;
+  /* Title block (M3 "Zine" look): mono title on a pink highlighter stroke, a light line
+     saying what the card shows, coordinates in a dashed blue box. Left-aligned. */
+  const TEXT_X = 14;
+  const TITLE_BASELINE = 548;
+  const TITLE_FONT_SIZE = 30;
   const TITLE_FONT_MIN = 14;
-  const TITLE_HORIZONTAL_PADDING = 36;
-
-  /**
-   * Shrinks title text until it fits in the available width.
-   * @param {import("d3-selection").Selection<SVGTextElement, string, SVGSVGElement, unknown>} selection
-   */
-  function fitTitleTextSelection(selection) {
-    selection.each(function (d) {
-      const node = this;
-      if (!node) return;
-      node.setAttribute("font-size", String(TITLE_FONT_SIZE));
-      if (!d || !String(d).trim()) return;
-      let size = TITLE_FONT_SIZE;
-      while (
-        size > TITLE_FONT_MIN &&
-        node.getComputedTextLength() > width - TITLE_HORIZONTAL_PADDING
-      ) {
-        size -= 0.5;
-        node.setAttribute("font-size", String(size));
-      }
-    });
-  }
+  /** Room on the right for the mini-map */
+  const TITLE_MAX_W = 444 - TEXT_X - 96;
+  const SUBTITLE_BASELINE = 570;
+  const COORDS_BASELINE = 604;
+  const HIGHLIGHT = "#f6c";
+  const COORDS_COLOR = "#069";
 
   /** WGS84 degrees on postcard (5 digits after decimal point). */
   function formatCoordForLabel(value) {
@@ -76,14 +56,78 @@ https://observablehq.com/@d3/treemap
 
   function coordinatesLineText(center) {
     if (!center?.length) return "";
-    return (
-      "Lat " +
-      formatCoordForLabel(center[1]) +
-      " N, Lng " +
-      formatCoordForLabel(center[0]) +
-      " E"
-    );
+    return `${formatCoordForLabel(center[1])} N · ${formatCoordForLabel(center[0])} E`;
   }
+
+  function fitTitleSize(text) {
+    let size = TITLE_FONT_SIZE;
+    while (size > TITLE_FONT_MIN && textWidth(text, { fontSize: size, fontFamily: FONT_STACK_MONO }) > TITLE_MAX_W) {
+      size -= 0.5;
+    }
+    return size;
+  }
+
+  /** (Re)draws the title, subtitle and coordinates below the treemap. */
+  function drawTitleBlock() {
+    if (!$svg) return;
+    $svg.selectAll(".title-block").remove();
+    const g = $svg.append("g").attr("class", "title-block");
+    const title = resolveTitleText($textVis, $locationText);
+    if (title) {
+      const size = fitTitleSize(title);
+      const w = textWidth(title, { fontSize: size, fontFamily: FONT_STACK_MONO });
+      g.append("rect")
+        .attr("x", TEXT_X - 4)
+        .attr("y", TITLE_BASELINE - size * 0.42)
+        .attr("width", w + 8)
+        .attr("height", size * 0.5)
+        .attr("fill", HIGHLIGHT)
+        .attr("opacity", 0.75)
+        .attr("transform", `rotate(-0.6 ${TEXT_X} ${TITLE_BASELINE})`);
+      g.append("text")
+        .attr("class", "title-text")
+        .attr("x", TEXT_X)
+        .attr("y", TITLE_BASELINE)
+        .attr("font-family", FONT_STACK_MONO)
+        .attr("font-size", size)
+        .attr("fill", "#1b1b1b")
+        .text(title);
+    }
+    g.append("text")
+      .attr("x", TEXT_X)
+      .attr("y", SUBTITLE_BASELINE)
+      .attr("font-family", FONT_STACK_MONO)
+      .attr("font-size", 12)
+      .attr("fill", "#1b1b1b")
+      .text((appText.postcard?.front?.subtitle ?? "").replace("{r}", String($circleRadius ?? "")));
+    if ($showCoordinates && $mapCenter) {
+      const line = coordinatesLineText($mapCenter);
+      const fs = 10.5;
+      const w = textWidth(line, { fontSize: fs, fontFamily: FONT_STACK_MONO });
+      g.append("rect")
+        .attr("x", TEXT_X - 6)
+        .attr("y", COORDS_BASELINE - fs - 3)
+        .attr("width", w + 12)
+        .attr("height", fs + 9)
+        .attr("fill", "none")
+        .attr("stroke", COORDS_COLOR)
+        .attr("stroke-width", 1)
+        .attr("stroke-dasharray", "3 2");
+      g.append("text")
+        .attr("class", "coordinates-text")
+        .attr("x", TEXT_X)
+        .attr("y", COORDS_BASELINE)
+        .attr("font-family", FONT_STACK_MONO)
+        .attr("font-size", fs)
+        .attr("fill", COORDS_COLOR)
+        .text(line);
+    }
+  }
+
+  let fontsReady = 0;
+  onMount(() => {
+    loadFonts([`${TITLE_FONT_SIZE}px "Fira Mono"`]).then(() => (fontsReady += 1));
+  });
 
   let projection;
   const borders = miniMapOutline(geojson());
@@ -103,7 +147,6 @@ https://observablehq.com/@d3/treemap
   }
 
   /** Horizontal inset for scale math — matches mx-[1.5rem] / sm:mx-[2rem] (DDS maps px-8 to 8px!) */
-  $: mobileHorizontalInsetPx = $screenWidth >= 640 ? 64 : 48;
 
   let treemap;
   function sumByCount(d) {
@@ -119,32 +162,11 @@ https://observablehq.com/@d3/treemap
     if (!size) return;
     const data = buildTreemapData(size, categories, $lang);
     redraw(data);
+    drawTitleBlock();
   }
 
   $: dataUpdated($areaSizes);
-  $: updateText($textVis, $locationText);
-  $: if ($svg) {
-    $svg.selectAll(".coordinates-text").remove();
-    if ($showCoordinates && $mapCenter) {
-      const coordText = coordinatesLineText($mapCenter);
-      $svg
-        .append("text")
-        .attr("class", "coordinates-text")
-        .attr(
-          "transform",
-          "translate(" +
-            width / 2 +
-            "," +
-            (height * 0.93 - postcardMargin) +
-            ")",
-        )
-        .attr("text-anchor", "middle")
-        .attr("font-family", FONT_STACK_MONO)
-        .attr("font-size", 13)
-        .attr("fill", "#666666")
-        .text(coordText);
-    }
-  }
+  $: $svg, $textVis, $locationText, $showCoordinates, $mapCenter, $circleRadius, appText, fontsReady, drawTitleBlock();
 
   function resolveTitleText(customText, autoText) {
     if (customText && customText.trim()) return customText;
@@ -152,48 +174,11 @@ https://observablehq.com/@d3/treemap
     return "";
   }
 
-  function updateText(customText, autoText) {
-    if (!$svg) {
-      return;
-    }
-
-    const titleSelection = $svg
-      .selectAll(".title-text")
-      .data([resolveTitleText(customText, autoText)])
-      .text(function (d) {
-        return d;
-      });
-    fitTitleTextSelection(titleSelection);
-
-    // Update coordinates text
-    $svg.selectAll(".coordinates-text").remove();
-    if ($showCoordinates && $mapCenter) {
-      const coordText = coordinatesLineText($mapCenter);
-      $svg
-        .append("text")
-        .attr("class", "coordinates-text")
-        .attr(
-          "transform",
-          "translate(" +
-            width / 2 +
-            "," +
-            (height * 0.93 - postcardMargin) +
-            ")",
-        )
-        .attr("text-anchor", "middle")
-        .attr("font-family", FONT_STACK_MONO)
-        .attr("font-size", 13)
-        .attr("fill", "#666666")
-        .text(coordText);
-    }
-  }
-
   function redraw(data) {
     if ($svg) {
       $svg.remove();
     }
 
-    const t = transition().duration(1000);
 
     $svg = select(visWrapper)
       .append("svg")
@@ -201,7 +186,7 @@ https://observablehq.com/@d3/treemap
       .attr("height", FRONT.heightMm + "mm")
       .attr("viewBox", `0 0 ${width} ${height}`)
       .attr("xmlns", "http://www.w3.org/2000/svg")
-      .attr("class", "postcard inline " + ($isMobile ? "border" : ""))
+      .attr("class", "postcard inline")
       // On screen: 1 layout unit = 1 CSS px. Exports set their own size (postcardExport.js).
       .attr(
         "style",
@@ -218,9 +203,10 @@ https://observablehq.com/@d3/treemap
 
     treemap = treemapLayout()
       .tile(treemapBinary)
-      .size([width - 2 * postcardMargin, height - 120])
+      .size([width - 2 * postcardMargin, height - 112])
       .round(true)
-      .paddingOuter(4);
+      .paddingOuter(6)
+      .paddingInner(8);
 
     const root = hierarchy(data);
     treemap(root.sum(sumByCount));
@@ -241,50 +227,6 @@ https://observablehq.com/@d3/treemap
         );
       });
 
-    $svg
-      .selectAll(".title-text")
-      .data([resolveTitleText($textVis, $locationText)])
-      .enter()
-      .append("text")
-      .attr("class", "title-text")
-      .attr(
-        "transform",
-        "translate(" +
-          width / 2 +
-          "," +
-          (height * TITLE_Y - postcardMargin) +
-          ")",
-      )
-      .attr("text-anchor", "middle")
-      .attr("font-family", FONT_SANS)
-      .attr("font-weight", "400")
-      .attr("font-size", TITLE_FONT_SIZE)
-      .attr("fill", "#292929")
-      .text(function (d) {
-        return d;
-      });
-    fitTitleTextSelection($svg.selectAll(".title-text"));
-
-    if ($showCoordinates && $mapCenter) {
-      const coordText = coordinatesLineText($mapCenter);
-      $svg
-        .append("text")
-        .attr("class", "coordinates-text")
-        .attr(
-          "transform",
-          "translate(" +
-            width / 2 +
-            "," +
-            (height * 0.93 - postcardMargin) +
-            ")",
-        )
-        .attr("text-anchor", "middle")
-        .attr("font-family", FONT_STACK_MONO)
-        .attr("font-size", 13)
-        .attr("fill", "#666666")
-        .text(coordText);
-    }
-
     let rect = cell
       .append("rect")
       .attr("id", function (d) {
@@ -299,9 +241,7 @@ https://observablehq.com/@d3/treemap
       .attr("fill", function (d) {
         return d.data.color; // color(d.parent.data.id);
       })
-      .style("opacity", 0);
-
-    rect.transition(t).style("opacity", 1);
+      ;
 
     let titleFunc = (d) =>
       d.data.label +
@@ -330,10 +270,7 @@ https://observablehq.com/@d3/treemap
       .attr("fill", function (d) {
         return "#000000";
       })
-      .style("cursor", "default")
-      .style("opacity", 0);
-
-    txt.transition(t).style("opacity", 1);
+      .style("cursor", "default");
 
     txt.append("title").text(titleFunc);
 
@@ -348,9 +285,9 @@ https://observablehq.com/@d3/treemap
           ")",
       )
       .attr("text-anchor", "middle")
-      .attr("font-family", FONT_SANS_BOLD)
-      .attr("font-size", 10)
-      .attr("fill", "#2f2fa2")
+      .attr("font-family", FONT_STACK_MONO)
+      .attr("font-size", 9)
+      .attr("fill", "#1b1b1b")
       .text(appText.postcard.front.footer);
 
     const mapWidth = 60; // in viewBox units
@@ -366,9 +303,9 @@ https://observablehq.com/@d3/treemap
       .enter()
       .append("path")
       .attr("d", path)
-      .attr("stroke", "#000000")
+      .attr("stroke", "#1b1b1b")
       .attr("fill", "none")
-      .attr("stroke-width", 0.65)
+      .attr("stroke-width", 0.7)
       .attr("stroke-opacity", 1)
       .attr("vector-effect", "non-scaling-stroke");
 
@@ -381,7 +318,15 @@ https://observablehq.com/@d3/treemap
         .attr("cx", marker[0])
         .attr("cy", marker[1])
         .attr("r", MINI_MAP_MARKER_R)
-        .attr("fill", miniMapMarkerColor);
+        .attr("fill", "#fff")
+        .attr("stroke", "#1b1b1b")
+        .attr("stroke-width", 1);
+      map
+        .append("circle")
+        .attr("cx", marker[0])
+        .attr("cy", marker[1])
+        .attr("r", 1.2)
+        .attr("fill", "#1b1b1b");
     }
 
     // Park in bottom-right, inside postcard margin
@@ -391,86 +336,26 @@ https://observablehq.com/@d3/treemap
                    ${height - postcardMargin - mapHeight - 10})`,
     );
   }
-
-  function updateData(newData) {
-    const root = hierarchy(newData);
-    treemap(root.sum(sumByCount));
-
-    const cells = $svg.selectAll("g").data(root.leaves());
-
-    // Exit old elements not present in the new data
-    cells.exit().transition().duration(1000).style("opacity", 0).remove();
-
-    // Update existing elements
-    cells
-      .transition()
-      .duration(1000)
-      .attr("transform", function (d) {
-        return "translate(" + d.x0 + "," + d.y0 + ")";
-      });
-
-    cells
-      .select("rect")
-      .transition()
-      .duration(1000)
-      .attr("width", function (d) {
-        return d.x1 - d.x0;
-      })
-      .attr("height", function (d) {
-        return d.y1 - d.y0;
-      })
-      .attr("fill", function (d) {
-        return d.data.color;
-      });
-
-    // Enter new elements present in the new data
-    const newCells = cells
-      .enter()
-      .append("g")
-      .attr("transform", function (d) {
-        return "translate(" + d.x0 + "," + d.y0 + ")";
-      });
-
-    newCells
-      .append("rect")
-      .attr("width", function (d) {
-        return d.x1 - d.x0;
-      })
-      .attr("height", function (d) {
-        return d.y1 - d.y0;
-      })
-      .attr("fill", function (d) {
-        return d.data.color;
-      })
-      .style("opacity", 0)
-      .transition()
-      .duration(1000)
-      .style("opacity", 1);
-  }
 </script>
 
-<div
-  class={$isMobile
-    ? "relative mx-[1.5rem] pt-[2rem] text-center sm:mx-[2rem]"
-    : "postcard-desktop border drop-shadow-xl"}
-  style={$screenWidth <= 500
-    ? $isMobile
-      ? `transform-origin: top left; transform:scale(${($screenWidth - mobileHorizontalInsetPx) / width}); height: ${(height * $screenWidth) / width}px;`
-      : `transform-origin: top center; top: calc(50% - 3rem); transform: translateY(-50%) scale(${($screenWidth - mobileHorizontalInsetPx) / width}); height: ${(height * $screenWidth) / width}px;`
-    : ""}
->
-  <main class="w-full text-center" bind:this={visWrapper} />
+<div class="postcard-wrap">
+  <main bind:this={visWrapper} />
 </div>
 
 <style>
-  /* Out of document flow: do not use `relative` here or the tall SVG steals flex space from the map */
-  .postcard-desktop {
-    position: absolute;
-    right: 3rem;
-    /* Slightly above center — frees space for map overlays / legend */
-    top: calc(50% - 3rem);
-    transform: translateY(-50%);
+  .postcard-wrap {
     pointer-events: auto;
-    z-index: 25;
+  }
+  .postcard-wrap :global(svg) {
+    display: block;
+  }
+  /* Fade the tiles in on screen (CSS, so an export never catches a half-finished d3 transition). */
+  main :global(g.cell) {
+    animation: cell-in 0.6s ease-out;
+  }
+  @keyframes cell-in {
+    from {
+      opacity: 0;
+    }
   }
 </style>

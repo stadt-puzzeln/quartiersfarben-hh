@@ -1,0 +1,91 @@
+/* M3 mockups, round 2 — the visual vocabulary taken from the Stadtpuzzeln logo:
+   white paper, fine black line, colour fields slightly offset, viewfinder corners. */
+@font-face { font-family: "Fira Mono"; src: url("../src/assets/fonts/FiraMono.ttf"); }
+
+:root {
+  --ink: #111;
+  --paper: #fff;
+  --y: #fc0; --p: #f6c; --b: #069;   /* brand: small doses only */
+  --accent: var(--y);                /* F overrides this with the dominant land use */
+  --line: 1.5px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font-family: Inter, system-ui, sans-serif; color: var(--ink); background: var(--paper); font-size: 15px; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+
+/* Wordmark like "Stadt.puzzeln": bold + light, the dot as a joint */
+.wordmark { font-weight: 800; letter-spacing: -.035em; line-height: .95; margin: 0; }
+.wordmark .dot { color: var(--p); }
+.wordmark .light { font-weight: 300; }
+
+/* Viewfinder corners (logo frame). Put on any positioned element. */
+.vf { position: relative; }
+.vf::after {
+  content: ""; position: absolute; inset: calc(var(--vf-gap, 10px) * -1); pointer-events: none;
+  --c: var(--vf-color, var(--ink)); --l: var(--vf-len, 22px); --t: var(--vf-w, 2px);
+  background:
+    linear-gradient(var(--c) 0 0) top left / var(--l) var(--t) no-repeat,
+    linear-gradient(var(--c) 0 0) top left / var(--t) var(--l) no-repeat,
+    linear-gradient(var(--c) 0 0) top right / var(--l) var(--t) no-repeat,
+    linear-gradient(var(--c) 0 0) top right / var(--t) var(--l) no-repeat,
+    linear-gradient(var(--c) 0 0) bottom left / var(--l) var(--t) no-repeat,
+    linear-gradient(var(--c) 0 0) bottom left / var(--t) var(--l) no-repeat,
+    linear-gradient(var(--c) 0 0) bottom right / var(--l) var(--t) no-repeat,
+    linear-gradient(var(--c) 0 0) bottom right / var(--t) var(--l) no-repeat;
+}
+
+/* Outline control with an offset colour field behind the line (logo technique):
+   the fill is shifted up-left, the black line stays where it is. */
+.ink { position: relative; border: var(--line) solid var(--ink); padding: 8px 14px; background: transparent; transition: background .15s, box-shadow .15s; }
+.ink.on, .ink.solid {
+  background: linear-gradient(var(--fill, var(--accent)), var(--fill, var(--accent))) -4px -3px / 100% 100% no-repeat;
+  box-shadow: -4px -3px 0 var(--fill, var(--accent));
+}
+.ink:not(.on):not(.soon):hover { box-shadow: -4px -3px 0 var(--fill, var(--accent)); }
+.ink.soon { border-style: dashed; color: #777; cursor: not-allowed; }
+.ink small { font-size: 11px; color: #777; margin-left: 4px; }
+
+.seg { display: inline-flex; }
+.seg .ink + .ink { margin-left: calc(var(--line) * -1); }
+
+.field { width: 100%; padding: 10px 12px; border: var(--line) solid var(--ink); background: #fff; outline: none; }
+.field:focus { box-shadow: -4px -3px 0 var(--accent); }
+.label { display: block; font-size: 13px; font-weight: 600; margin: 0 0 6px; }
+.hint { font-size: 13px; color: #555; margin: 4px 0 10px; }
+.mono { font-family: "Fira Mono", monospace; }
+
+.switch { display: inline-flex; gap: 10px; align-items: center; cursor: pointer; font-size: 14px; }
+.switch input { position: absolute; opacity: 0; }
+.switch i { width: 34px; height: 18px; border: var(--line) solid var(--ink); border-radius: 99px; position: relative; }
+.switch i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 11px; height: 11px; border-radius: 50%; background: var(--ink); transition: transform .15s; }
+.switch input:checked + i { background: var(--accent); }
+.switch input:checked + i::after { transform: translateX(16px); }
+
+.cta { display: block; width: 100%; padding: 14px; font-weight: 700; font-size: 16px; color: #fff; background: var(--ink); box-shadow: -5px -4px 0 var(--accent); transition: box-shadow .1s; }
+.cta:hover { box-shadow: -2px -2px 0 var(--accent); }
+
+/* Map stand-in with the analysis circle in viewfinder corners */
+.map { position: absolute; inset: 0; background: url("assets/map.jpg") center / cover; filter: grayscale(.15); }
+.map .veil { position: absolute; inset: 0; background: rgba(255,255,255,.5);
+  -webkit-mask: radial-gradient(circle at var(--cx, 50%) var(--cy, 50%), transparent var(--r, 150px), #000 calc(var(--r, 150px) + 1px));
+          mask: radial-gradient(circle at var(--cx, 50%) var(--cy, 50%), transparent var(--r, 150px), #000 calc(var(--r, 150px) + 1px)); }
+.map .circle { position: absolute; left: var(--cx, 50%); top: var(--cy, 50%); width: calc(var(--r, 150px) * 2); height: calc(var(--r, 150px) * 2);
+  transform: translate(-50%, -50%); border-radius: 50%; border: 1.5px solid var(--ink); --vf-gap: 14px; --vf-len: 28px; }
+.map .circle::before { content: ""; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; transform: translate(-50%, -50%); border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 3px #fff; }
+
+/* Postcard as an object: flips over */
+.flip { perspective: 1600px; }
+.flip-inner { position: relative; width: 100%; aspect-ratio: 105 / 148; transition: transform .7s cubic-bezier(.3,.7,.3,1); transform-style: preserve-3d; }
+.flip.back .flip-inner { transform: rotateY(180deg); }
+.face { position: absolute; inset: 0; backface-visibility: hidden; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.15), 0 16px 34px rgba(0,0,0,.18); }
+.face svg { display: block; width: 100%; height: 100%; }
+.face.rear { transform: rotateY(180deg); overflow: hidden; }
+.face.rear img { position: absolute; left: 50%; top: 50%; width: 141%; transform: translate(-50%, -50%) rotate(90deg); }
+
+/* Mockup-only place switcher (not part of the design) */
+.mock-places { position: fixed; left: 50%; transform: translateX(-50%); top: 10px; z-index: 99; display: flex; gap: 4px; align-items: center;
+  font: 12px system-ui, sans-serif; background: #222; color: #ddd; padding: 6px 8px; border-radius: 6px; opacity: .9; }
+.mock-places button { color: #ddd; padding: 3px 7px; border-radius: 4px; }
+.mock-places button.on { background: #555; color: #fff; }
