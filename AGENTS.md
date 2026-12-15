@@ -22,6 +22,7 @@ Data: Hamburg Urban Data Platform, OGC API Features at `https://api.hamburg.de/d
 | Dev server | `npm run dev` (or `node_modules/.bin/vite dev`) |
 | Production build | `npm run build` → `build/` |
 | Fetch land-use data | `uv run etl.py` → `landuse.geojson` (ALKIS `NutzungFlurstueck`, ~330k parcels) |
+| Shares per Stadtteil/Bezirk | `uv run scripts/district_stats.py` → `static/districts.json` (needs `landuse.geojson`; ~20 s, CI runs it daily after the tiles) |
 | Build vector tiles | `scripts/build_tiles.sh` → `static/tiles/{z}/{x}/{y}.pbf` (GDAL `ogr2ogr`, layer `landuse-data`) |
 | Export smoke test | `npm run build`, `node_modules/.bin/vite preview --port 5199 --strictPort &`, then `uv run scripts/export_smoke.py` → `export-check/` |
 | PDF fonts (TTF) | `uv run scripts/extract_pdf_fonts.py` → `src/assets/fonts/*.ttf` (from the embedded web-font CSS) |

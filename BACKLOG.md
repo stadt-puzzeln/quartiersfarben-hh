@@ -120,7 +120,7 @@ As a **second page / second postcard** next to the land-use card. Both datasets 
 ## M5 — Districts instead of circles → book · P2 · L
 
 - [ ] Shape mode: **Stadtteil** (104), **Bezirk** (7), optionally Ortsteil, instead of the circle (`verwaltungsgrenzen/stadtteile`, `…/bezirke`)
-- [ ] **Precompute** the statistics offline in the ETL (Python/geopandas: ALKIS parcels × district polygons → `districts.json` with category shares per district, later per theme). The live analysis in the browser only sees the viewport, so it can't handle large districts. This is the "takes time to calculate" part, and it runs once per data update in CI instead of in the browser.
+- [x] **Precompute** (2026-12-15): `scripts/district_stats.py` → `static/districts.json` (104 Stadtteile, 7 Bezirke, all of Hamburg; shares per category + simplified outlines), daily in CI after the tiles. Was: precompute the statistics offline in the ETL (Python/geopandas: ALKIS parcels × district polygons → `districts.json` with category shares per district, later per theme). The live analysis in the browser only sees the viewport, so it can't handle large districts. This is the "takes time to calculate" part, and it runs once per data update in CI instead of in the browser.
 - [ ] Postcard variant: district outline (on the front and/or as the map image on the back) instead of the disk
 - [ ] **Batch export** of all districts as print-ready PDFs (Node + headless browser, reusing the M2 pipeline)
 - [ ] **Book:** decide the format, then cover, table of contents by Bezirk, one page per Stadtteil, maybe comparison pages ("greenest / most built-up Stadtteil")
