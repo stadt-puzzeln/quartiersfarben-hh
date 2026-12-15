@@ -39,7 +39,7 @@ npm run build
 
 You can preview the production build with `npm run preview`.
 
-To deploy your app, simply copy the `build` folder to your web server.
+To deploy, copy the `build` folder to any web server, or use the `Dockerfile` (nginx). The Hamburg site runs on Dokploy, see [`docs/deploy.md`](docs/deploy.md).
 
 ## Data Processing Pipeline & Tile-Creation
 

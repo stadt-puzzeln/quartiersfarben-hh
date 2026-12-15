@@ -143,7 +143,7 @@ Builds on what S0 teaches us. The app is a static site today, so this needs a sm
 
 ## Housekeeping / tech debt (rolling)
 
-- [ ] **Deploy the site** (Paul is on it): new domain **`viddelfarven.stadtpuzzeln.de`** (renamed 2026-12-15; Paul sets it up when it is time). The QR code and the postcard text already point there. The old `quartiersfarben.stadtpuzzeln.de` resolved to All-Inkl but served a 404 with the generic `*.kasserver.com` certificate. Needs a deploy (static `build/`) and an SSL certificate (Let's Encrypt in KAS).
+- [ ] **Deploy the site** on Paul's Dokploy server: `Dockerfile` + `docker/nginx.conf` ready and tested locally (container passes the export smoke test), steps in [`docs/deploy.md`](docs/deploy.md). Domain `viddelfarven.stadtpuzzeln.de` (wildcard A record already on the server). Open: create the app in Dokploy, deploy key, webhook for auto-deploy, check the live site
 - [x] Lockfiles: npm only; `yarn.lock` removed (2026-12-15)
 - [ ] Idea: QR code per card that opens exactly this place (permalink), instead of the static home page link
 - [ ] Real Stadtpuzzeln social links in `settings.js` (still placeholders)
