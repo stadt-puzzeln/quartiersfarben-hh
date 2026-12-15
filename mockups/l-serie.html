@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<title>Viddelfarven – L Serie: alle Stadtteile</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" />
+<style>
+  @font-face { font-family: "Fira Mono"; src: url("../src/assets/fonts/FiraMono.ttf"); }
+  :root { --y: #fc0; --p: #f6c; --b: #069; --ink: #1b1b1b; }
+  body { margin: 0; padding: 36px 44px 60px; font-family: "Fira Mono", monospace; color: var(--ink); font-size: 13px;
+    background-color: #f6f1e7; background-image: radial-gradient(rgba(0,0,0,.06) 1px, transparent 1.2px); background-size: 6px 6px; }
+  h1 { font-family: "Archivo"; font-weight: 900; font-size: 34px; margin: 0; letter-spacing: -.02em; }
+  h1 span { background: linear-gradient(transparent 55%, rgba(255,102,204,.75) 55%); padding: 0 4px; }
+  .lead { max-width: 78ch; line-height: 1.55; }
+  .tabs { display: flex; gap: 6px; margin: 18px 0 24px; }
+  .tabs button { font: inherit; border: 1.5px solid var(--ink); background: #fff; padding: 5px 11px; cursor: pointer; }
+  .tabs button.on { background: var(--b); color: #fff; }
+  section { margin: 0 0 34px; }
+  h2 { font-family: "Archivo"; font-weight: 800; font-size: 22px; margin: 0 0 12px; display: flex; gap: 12px; align-items: baseline; }
+  h2 small { font-family: "Fira Mono"; font-weight: 400; font-size: 12.5px; }
+  .row { display: flex; flex-wrap: wrap; gap: 14px; }
+  .row figure { margin: 0; width: 132px; }
+  .row figure.bez { width: 160px; }
+  .row svg { display: block; width: 100%; background: #fff; box-shadow: 0 4px 12px rgba(0,0,0,.18); }
+  .row figure.bez svg { outline: 3px solid var(--p); outline-offset: 3px; }
+  .row figcaption { font-size: 10.5px; margin-top: 5px; color: #444; }
+  /* comparison page */
+  #compare { display: none; max-width: 1100px; }
+  .bars { display: grid; grid-template-columns: 170px 1fr 70px; gap: 3px 10px; align-items: center; font-size: 11.5px; }
+  .bars .bar { display: flex; height: 13px; border: 1px solid var(--ink); }
+  .bars .bar i { display: block; height: 100%; }
+  .bars .grp { grid-column: 1 / -1; font-family: "Archivo"; font-weight: 800; font-size: 15px; margin-top: 12px; }
+  .bars .r { text-align: right; color: #555; }
+  .sortby { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+  .sortby button { font: inherit; font-size: 12px; border: 1.5px solid var(--ink); background: #fff; padding: 3px 8px; cursor: pointer; display: inline-flex; gap: 5px; align-items: center; }
+  .sortby button i { width: 10px; height: 10px; }
+  .sortby button.on { background: var(--ink); color: #fff; }
+</style>
+</head>
+<body>
+  <h1>Hamburg in <span>104 Postkarten</span></h1>
+  <p class="lead">Mockup M5 · Serie: jeder Bezirk (pink umrandet) mit seinen Stadtteilen, als Vorderseiten wie aus der App. Daraus wird der Stapel zum Drucken (alle als PDF) und das Buch. Im Buch könnte zusätzlich eine <b>Vergleichsseite</b> stehen: alle Stadtteile als Balken, sortierbar nach einer Nutzung.</p>
+  <div class="tabs" id="tabs"><button class="on" data-t="cards">Postkarten nach Bezirk</button><button data-t="compare">Vergleichsseite</button></div>
+  <div id="cards"></div>
+  <div id="compare"><div class="sortby" id="sortby"></div><div class="bars" id="bars"></div></div>
+
+<script src="assets/minimap.js"></script>
+<script src="assets/districts.js"></script>
+<script src="common.js"></script>
+<script src="zine.js"></script>
+<script src="district.js"></script>
+<script>
+  const { D, front, inBezirk, km2 } = DIST;
+  const { CATS, ORDER } = QF2;
+  const NS = "http://www.w3.org/2000/svg";
+  const coll = new Intl.Collator("de");
+  const bez = D.bezirke.slice().sort((a, b) => a.id - b.id);
+
+  function cards() {
+    const box = document.getElementById("cards");
+    for (const b of bez) {
+      const sec = document.createElement("section");
+      const st = inBezirk(b).sort((x, y) => coll.compare(x.name, y.name));
+      sec.innerHTML = `<h2>${b.name}<small>${st.length} Stadtteile · ${km2(b.m2)}</small></h2><div class="row"></div>`;
+      box.appendChild(sec);
+      const row = sec.querySelector(".row");
+      for (const [d, mode] of [[b, "bezirk"], ...st.map((s) => [s, "stadtteil"])]) {
+        const fig = document.createElement("figure");
+        if (mode === "bezirk") fig.className = "bez";
+        const svg = document.createElementNS(NS, "svg");
+        fig.appendChild(svg);
+        fig.insertAdjacentHTML("beforeend", `<figcaption>${mode === "bezirk" ? "Bezirk" : km2(d.m2)}</figcaption>`);
+        row.appendChild(fig);
+        front(svg, d, mode);
+      }
+    }
+  }
+
+  let sortKey = "greenspace";
+  function compare() {
+    const sb = document.getElementById("sortby");
+    sb.innerHTML = "<span>sortiert nach</span>" + ORDER.map((k) => `<button data-k="${k}" class="${k === sortKey ? "on" : ""}"><i style="background:${CATS[k][1]}"></i>${CATS[k][0]}</button>`).join("");
+    const rows = [];
+    for (const b of bez) {
+      rows.push(`<div class="grp">${b.name}</div>`);
+      for (const s of inBezirk(b).sort((x, y) => (y.mix[sortKey] || 0) - (x.mix[sortKey] || 0)))
+        rows.push(`<div>${s.name}</div><div class="bar">${ORDER.filter((k) => s.mix[k]).map((k) => `<i title="${CATS[k][0]} ${s.mix[k]} %" style="width:${s.mix[k]}%;background:${CATS[k][1]}"></i>`).join("")}</div><div class="r">${s.mix[sortKey] || 0} %</div>`);
+    }
+    document.getElementById("bars").innerHTML = rows.join("");
+  }
+  document.getElementById("sortby").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { sortKey = b.dataset.k; compare(); } });
+  document.getElementById("tabs").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("on", x === b));
+    document.getElementById("cards").style.display = b.dataset.t === "cards" ? "" : "none";
+    document.getElementById("compare").style.display = b.dataset.t === "compare" ? "block" : "none";
+  });
+  document.fonts.ready.then(() => { cards(); compare();
+    if (new URLSearchParams(location.search).get("t") === "compare") document.querySelector("[data-t=compare]").click(); });
+</script>
+</body>
+</html>

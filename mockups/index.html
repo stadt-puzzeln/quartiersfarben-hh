@@ -25,6 +25,16 @@
 <body>
   <h1 class="wordmark">Quartiers<span class="dot">.</span><span class="light">farben</span> · Runde 4</h1>
   <p>Paul: Puzzleteile aus Runde 3 + die Kartenelemente aus C (Runde 1). Desktop, Handy und die Postkarte selbst.</p>
+  <h2 style="margin-top:30px">M5 · Stadtteile &amp; Bezirke</h2>
+  <p>Postkarten für ganze Stadtteile und Bezirke, mit den echten Anteilen aus <code>static/districts.json</code>. Auswahl im Schritt 1 (Umkreis / Stadtteil / Bezirk), per Suche oder Klick auf die Karte. Rückseite in zwei Varianten (Leiste oben rechts in der Seite).</p>
+  <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)">
+    <figure><div class="frame"><iframe src="l-stadtteil.html?clean=1" loading="lazy"></iframe></div>
+      <figcaption><a href="l-stadtteil.html">L · Stadtteil wählen</a><br />Gewählter Stadtteil hell, Rest verschleiert, Nachbarn gestrichelt zum Anklicken. Vorderseite: „Flächennutzung im ganzen Stadtteil“, Bezirk und Fläche im Kasten, Stadtteil pink in der Mini-Karte.</figcaption></figure>
+    <figure><div class="frame"><iframe src="l-stadtteil.html?clean=1&side=back&v=A" loading="lazy"></iframe></div>
+      <figcaption><a href="l-stadtteil.html?side=back&v=A">Rückseite A · Kartenausschnitt</a> statt Kreis: die Karte in der Form des Stadtteils. <a href="l-stadtteil.html?side=back&v=B">B · Umriss</a>: Fläche pink mit Versatz (wie das Logo), Nachbarn gestrichelt.</figcaption></figure>
+    <figure><div class="frame"><iframe src="l-serie.html" loading="lazy"></iframe></div>
+      <figcaption><a href="l-serie.html">L · Serie</a><br />Alle 7 Bezirke und 104 Stadtteile als Kartenstapel, Grundlage für den Sammel-Download und das Buch. Dazu eine <a href="l-serie.html?t=compare">Vergleichsseite</a> mit allen Stadtteilen als Balken.</figcaption></figure>
+  </div>
   <p><b>Neuer Name:</b> <a href="k-name.html">Viddelfarven – drei Wortmarken (A gestapelt, B eine Zeile, C mit Übersetzung)</a></p>
   <div class="grid" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">
     <figure><div class="frame"><iframe src="j-puzzle-zine.html" loading="lazy"></iframe></div>
