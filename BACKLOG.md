@@ -146,7 +146,7 @@ Builds on what S0 teaches us. The app is a static site today, so this needs a sm
 - [x] **Deploy the site** (live 2026-12-15): https://viddelfarven.stadtpuzzeln.de on Paul's Dokploy server (Dockerfile + nginx, auto-deploy on push to `main`, Let's Encrypt). Export smoke test passes against the live site; steps in [`docs/deploy.md`](docs/deploy.md)
 - [x] Lockfiles: npm only; `yarn.lock` removed (2026-12-15)
 - [ ] Idea: QR code per card that opens exactly this place (permalink), instead of the static home page link
-- [ ] Real Stadtpuzzeln social links in `settings.js` (still placeholders)
+- [x] Contact & links (2026-12-16): contact is info@stadtpuzzeln.de; no Instagram/Facebook (won't be set up, maybe Mastodon later); no links to stadtpuzzeln.de while the site is rebuilt (`brandLogoHref` empty → logo without link)
 - [ ] 1000 m radius: only once the analysis is faster (see M4 performance)
 - [ ] Optional: building footprints overlay for a finer split between living and work
 - [ ] Dev environment: `npm install` fails with Zed's bundled npm (EALLOWSCRIPTS). The nvm node/npm on `PATH` works (used for M2). Note: npm also rewrites `yarn.lock`.

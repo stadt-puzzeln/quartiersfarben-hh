@@ -12,28 +12,22 @@ export const og_siteName = "Viddelfarven Hamburg — Stadtpuzzeln";
 
 export const url = "https://viddelfarven.stadtpuzzeln.de/"; //for sharing — TODO: confirm final URL
 
-/** Logo link in the app header (Stadtpuzzeln). */
-export const brandLogoHref = "https://stadtpuzzeln.de/";
+/** Logo link in the app header (Stadtpuzzeln). Empty while stadtpuzzeln.de is being rebuilt:
+ *  the logo is then shown without a link. */
+export const brandLogoHref = "";
 
-/** Site footer: external links (forks can override). */
-// TODO: replace social placeholders with Stadtpuzzeln's real handles.
+/** External links in the about piece (forks can override). No website or social media links
+ *  for now: stadtpuzzeln.de is being rebuilt; Mastodon may follow. */
 export const footerLinks = {
-  startseite: "https://stadtpuzzeln.de/",
-  datenschutz: "https://stadtpuzzeln.de/datenschutz",
-  ombudsstelle: "https://stadtpuzzeln.de/",
-  aboutUs: "https://stadtpuzzeln.de/",
   geoinformation: "https://www.hamburg.de/politik-und-verwaltung/behoerden/bsw/aemter/lgv",
   kiezcolors: "https://kiezcolors.odis-berlin.de/",
   graetzlfarben: "https://cartolab.at/graetzlfarben/",
   githubRepo: "https://github.com/stadt-puzzeln/quartiersfarben-hh",
   /** Stadtpuzzeln on GitHub (organization). */
   socialGithub: "https://github.com/stadt-puzzeln",
-  socialInstagram: "https://www.instagram.com/stadtpuzzeln/",
-  socialLinkedin: "https://stadtpuzzeln.de/",
-  socialYoutube: "https://stadtpuzzeln.de/",
 };
 
-export const feedbackEmail = "paul@stadtpuzzeln.de";
+export const feedbackEmail = "info@stadtpuzzeln.de";
 
 /** Default mailto subject when using the Feedback link. */
 export const feedbackSubjectPrefix = "Feedback Viddelfarven Hamburg - ";

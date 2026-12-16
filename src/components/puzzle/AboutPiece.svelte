@@ -42,8 +42,6 @@
 </details>
 <p class="links">
   <a href={feedbackHref}>{a.feedback}</a>
-  <a href={footerLinks.socialInstagram} target="_blank" rel="noopener noreferrer">{a.instagram}</a>
-  <a href={footerLinks.startseite} target="_blank" rel="noopener noreferrer">stadtpuzzeln.de</a>
   <span>{appText.siteFooter.copyright.replace("{year}", String(year))}</span>
 </p>
 
