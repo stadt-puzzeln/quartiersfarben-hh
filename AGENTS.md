@@ -46,7 +46,7 @@ rebuilds and commits the tiles daily.
 - `src/components/PrintAndDownload.svelte`: download options (format, sides, print-shop options) / kiosk print button
 - `src/lib/postcardMapDisk.js`: map disk on the back (raster snapshot; print resolution on export)
 - `src/lib/geo/analysisUrlHash.js`: permalink hash `#zoom/lat/lng&r=…&t=…&c=1&lang=…&d=st:02204`
-- `Dockerfile`, `docker/nginx.conf`, `docs/deploy.md`: deployment with Dokploy (auto-deploy on push to `main`)
+- `Dockerfile`, `docker/nginx.conf`, `docs/deploy.md`: deployment with Dokploy (Paul deploys manually; a push to `main` is not live yet)
 - `docs/kiosk.md`: kiosk machine setup (printer paper, Firefox/Chromium silent printing)
 - `src/lib/geo/hamburgGeocode.js`: address search (Zentraler AdressService, `gages_vereinfacht`)
 

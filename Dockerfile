@@ -4,7 +4,7 @@
 #   docker run --rm -p 8080:80 viddelfarven      → http://localhost:8080
 #
 # The land-use tiles (static/tiles, ~95 MB) come from the repo; CI rebuilds and commits them
-# daily, so every push to main (auto-deploy) ships fresh tiles.
+# daily; each (manual) deploy of main ships the latest tiles.
 
 # --- 1. Build -------------------------------------------------------------------------
 FROM node:22-alpine AS build

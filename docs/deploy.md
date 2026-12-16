@@ -20,15 +20,18 @@ server). The QR code on the back of every postcard points there, so keep it stab
    - HTTPS on, certificate provider **Let's Encrypt**
 5. **Deploy.** The first build takes a few minutes (npm install + build + ~95 MB of tiles).
 
-## Automatic deploys
+## Deploying updates
 
-Turn on **Auto Deploy** and add the application's **webhook URL** (shown in Dokploy under the
+**Current practice: Paul deploys by hand** (Dokploy → the application → Deploy). A push to
+`main` does not go live by itself, and neither do the daily tile/district updates from CI.
+
+Optional, if that should change: turn on **Auto Deploy** and add the application's **webhook URL** (shown in Dokploy under the
 application's deployment settings) to GitHub: repo Settings → Webhooks → Add webhook, content type
 `application/json`, "Just the push event". With a plain Git/SSH provider, Dokploy only hears about
 pushes through this webhook.
 
-Every push to `main` then redeploys, including the daily commit from the tile workflow
-(`.github/workflows/build-tiles.yml`), so the live site gets fresh land-use data each day.
+With that, every push to `main` would redeploy, including the daily commit from the tile workflow
+(`.github/workflows/build-tiles.yml`), so the live site would get fresh land-use data each day.
 
 ## Checking a deploy
 
