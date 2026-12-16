@@ -46,14 +46,17 @@
   "postcard": {
     "front": {
       "footer": "",
-      "subtitle": "Flächennutzung im Umkreis von {r} m"
+      "subtitle": "Flächennutzung im Umkreis von {r} m",
+      "subtitleStadtteil": "Flächennutzung im ganzen Stadtteil",
+      "subtitleBezirk": "Flächennutzung im ganzen Bezirk"
     },
     "back": {
       "headline": "Wie viel Platz brauchen wir eigentlich, um zu wohnen, uns fortzubewegen und mal tief durchzuatmen?",
       "urlLine": "viddelfarven.stadtpuzzeln.de",
       "promoBlurb": "Die Vorderseite zeigt, wie die Fläche rund um diesen Ort genutzt wird: jede Farbe eine Nutzung, jedes Feld so groß wie ihr Anteil. Dein eigenes Viertel als Postkarte gibt's über den QR-Code.",
       "greeting": "Grüße aus",
-      "headlineSource": "– Kiezcolors, CityLAB Berlin"
+      "headlineSource": "– Kiezcolors, CityLAB Berlin",
+      "promoBlurbDistrict": "Die Vorderseite zeigt, wie die Fläche in {name} genutzt wird: jede Farbe eine Nutzung, jedes Feld so groß wie ihr Anteil. Deinen eigenen Ort als Postkarte gibt's über den QR-Code."
     }
   },
   "map": {
@@ -109,5 +112,24 @@
     "landuse": "Flächennutzung",
     "trees": "Straßenbäume",
     "floors": "Geschosse"
+  },
+  "mode": {
+    "aria": "Was soll die Postkarte zeigen?",
+    "circle": "Umkreis",
+    "stadtteil": "Stadtteil",
+    "bezirk": "Bezirk"
+  },
+  "district": {
+    "searchLabel": "Stadtteil oder Bezirk suchen",
+    "placeholderStadtteil": "Stadtteil suchen, z. B. Ottensen",
+    "placeholderBezirk": "Bezirk suchen, z. B. Altona",
+    "hint": "… oder auf der Karte antippen.",
+    "noMatch": "Nichts gefunden",
+    "loadError": "Die Stadtteile konnten nicht geladen werden.",
+    "bezirkTitle": "Bezirk {name}",
+    "factsStadtteil": "Bezirk {b} · {a}",
+    "factsBezirk": "{n} Stadtteile · {a}",
+    "factsToggle": "Bezirk & Fläche",
+    "factsToggleBezirk": "Fläche"
   }
 }

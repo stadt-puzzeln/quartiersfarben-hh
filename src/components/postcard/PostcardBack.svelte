@@ -14,7 +14,11 @@
     postcardBackMapDiskReady,
     textVis,
     locationText,
+    analysisMode,
+    selectedDistrict,
   } from "$lib/stores.js";
+  import { geoMercator, geoPath } from "d3-geo";
+  import { mainlandGeometry } from "$lib/districts.js";
   import { categories } from "$lib/settings";
   import { BACK } from "$lib/postcardFormat.js";
   import { wrapText, textWidth, loadFonts } from "$lib/svgTextWrap.js";
@@ -22,7 +26,7 @@
     PIE_OUTER_R,
     renderLandusePieIntoGroup,
   } from "$lib/postcardBackPie.js";
-  import { applyMapDiskToPostcardBackImage } from "$lib/postcardMapDisk.js";
+  import { applyMapDiskToPostcardBackImage, DISTRICT_BOX as DB } from "$lib/postcardMapDisk.js";
   import { CARD_CREDIT, CARD_CREDIT_EN } from "$lib/basemapTiles.js";
 
   import firaMonoCss from "$assets/postcard-back-font-fira-mono.txt?raw";
@@ -113,8 +117,24 @@
   $: placeName = ($textVis && $textVis.trim()) || $locationText || "Hamburg";
   $: placeSize = (fontsLoaded, Math.min(14, (14 * (W - M - STAMP_W - 14 - RX)) / Math.max(1, textWidth(placeName, { fontSize: 14, fontFamily: MONO }))));
 
+  /** Stadtteil/Bezirk mode: map clip in the district's shape instead of the disk. */
+  $: district = $analysisMode !== "circle" && $selectedDistrict?.mode === $analysisMode ? $selectedDistrict : null;
+  /** Outline in the same Web Mercator framing as the snapshot (both centred in the box). */
+  $: districtPath = district ? districtOutline(district) : "";
+  function districtOutline(d) {
+    const g = mainlandGeometry(d.geometry);
+    // d3-geo wants clockwise exterior rings (the opposite of GeoJSON)
+    const f = { type: "Feature", properties: {},
+      geometry: { type: "MultiPolygon", coordinates: g.coordinates.map((rings) => [[...rings[0]].reverse()]) } };
+    const projection = geoMercator().fitExtent([[DB.x, DB.y], [DB.x + DB.w, DB.y + DB.h]], f);
+    return geoPath(projection)(f) ?? "";
+  }
+
+  $: blurb = district
+    ? (appText.postcard?.back?.promoBlurbDistrict ?? "").replace("{name}", district.name)
+    : appText.postcard?.back?.promoBlurb;
   $: blurbLines = (fontsLoaded,
-  wrapText(appText.postcard?.back?.promoBlurb, { fontSize: BLURB_SIZE, fontFamily: MONO, maxWidth: PROMO_W }));
+  wrapText(blurb, { fontSize: BLURB_SIZE, fontFamily: MONO, maxWidth: PROMO_W }));
   $: blurbTop = H - M - (blurbLines.length - 1) * BLURB_LH;
   $: urlBaseline = blurbTop - BLURB_LH - 4;
 
@@ -161,32 +181,42 @@
     preserveAspectRatio="xMinYMin meet"
   />
 
-  <!-- Map disk (raster snapshot) or land-use donut fallback, dashed ring outside, tape -->
+  <!-- Map disk (raster snapshot) or land-use donut fallback, dashed ring outside, tape.
+       Stadtteil/Bezirk: the snapshot in the district's shape with a dashed outline. -->
   <image
     id="postcard-back-map-disk"
-    x={CX - R}
-    y={CY - R}
-    width={2 * R}
-    height={2 * R}
-    preserveAspectRatio="xMidYMid slice"
+    x={district ? DB.x : CX - R}
+    y={district ? DB.y : CY - R}
+    width={district ? DB.w : 2 * R}
+    height={district ? DB.h : 2 * R}
+    preserveAspectRatio={district ? "xMidYMid meet" : "xMidYMid slice"}
     opacity={$postcardBackMapDiskReady ? 1 : 0}
   />
   <g visibility={$postcardBackMapDiskReady ? "hidden" : "visible"}>
     <g id="postcard-back-landuse-pie" bind:this={pieGroup} transform="translate({CX}, {CY})" />
   </g>
-  <circle cx={CX} cy={CY} r={R + 3.5} fill="none" stroke={INK} stroke-width="1.2" stroke-dasharray="4 3" />
+  {#if district}
+    <path d={districtPath} fill="none" stroke={INK} stroke-width="1.2" stroke-dasharray="4 3" stroke-linejoin="round" />
+  {:else}
+    <circle cx={CX} cy={CY} r={R + 3.5} fill="none" stroke={INK} stroke-width="1.2" stroke-dasharray="4 3" />
+  {/if}
   <!-- Licence credit (dl-de/by-2-0) for the map disk and the land-use data -->
   <text x={M} y={CY + R + 22} font-family={MONO} font-size="6" fill="#555"
     >{$lang === "en" ? CARD_CREDIT_EN : CARD_CREDIT}</text
   >
-  <rect
-    x={CX + R * 0.38}
-    y={CY - R - 9}
-    width="58"
-    height="14"
-    fill={TAPE}
-    transform="rotate(28 {CX + R * 0.38 + 29} {CY - R - 2})"
-  />
+  {#if district}
+    <rect x={DB.x + DB.w - 64} y={DB.y - 8} width="58" height="14" fill={TAPE}
+      transform="rotate(-6 {DB.x + DB.w - 35} {DB.y - 1})" />
+  {:else}
+    <rect
+      x={CX + R * 0.38}
+      y={CY - R - 9}
+      width="58"
+      height="14"
+      fill={TAPE}
+      transform="rotate(28 {CX + R * 0.38 + 29} {CY - R - 2})"
+    />
+  {/if}
 
   <!-- Land uses inside the circle, as paper labels -->
   {#each labels as l, i}

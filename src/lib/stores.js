@@ -24,3 +24,12 @@ export let analysisMap = writable(null);
 
 /** True when the postcard back shows a raster snapshot of the map analysis circle */
 export let postcardBackMapDiskReady = writable(false);
+
+/** What the card shows (M5): "circle" around the map centre, a whole "stadtteil" or "bezirk". */
+export let analysisMode = writable("circle");
+
+/** Selected district in Stadtteil/Bezirk mode (see $lib/districts.js), or null */
+export let selectedDistrict = writable(null);
+
+/** districts.json once loaded (see loadDistricts), or null */
+export let districtData = writable(null);
