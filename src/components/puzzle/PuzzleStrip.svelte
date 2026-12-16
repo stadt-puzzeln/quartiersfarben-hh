@@ -57,9 +57,13 @@
 <header class="head zine">
   <PuzzlePiece edges={{ b: 1 }} k={22} style="width:100%">
     <div class="brand">
-      <a href={brandLogoHref} target="_blank" rel="noopener noreferrer" aria-label="Stadtpuzzeln">
-        <img src="{base}/stadtpuzzeln-mark.svg" alt="" width="34" height="34" />
-      </a>
+      {#if brandLogoHref}
+        <a href={brandLogoHref} target="_blank" rel="noopener noreferrer" aria-label="Stadtpuzzeln">
+          <img src="{base}/stadtpuzzeln-mark.svg" alt="" width="34" height="34" />
+        </a>
+      {:else}
+        <img src="{base}/stadtpuzzeln-mark.svg" alt="Stadtpuzzeln" width="34" height="34" />
+      {/if}
       <h1 class="zine-wordmark wordmark" lang="nds" title={appText.header.nameNote.replace(/<[^>]+>/g, "")}><span>Viddel</span><span>farven</span></h1>
       <LangSwitch label={appText.header.language} />
     </div>

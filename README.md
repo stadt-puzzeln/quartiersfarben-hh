@@ -1,6 +1,6 @@
 # Viddelfarven Hamburg, aka Grätzlfarben, aka Kiezcolors
 
-*Viddelfarven* is a map based tool that creates a postcard showing the land-use distribution in your neighbourhood in Hamburg. It is a project by [Stadtpuzzeln](https://stadtpuzzeln.de/), adapted from the [Quartierfarben](https://github.com/statabs/quartierfarben) tool of the Statistical Office Basel-Stadt, which is based on the [Kiezcolors](https://kiezcolors.odis-berlin.de) tool of the [Open Data Informationsstelle Berlin](https://odis-berlin.de/) and the [Grätzlfarben](https://cartolab.at/graetzlfarben/) of the [TU Wien](https://cartography.tuwien.ac.at/).
+*Viddelfarven* is a map based tool that creates a postcard showing the land-use distribution in your neighbourhood in Hamburg. It is a project by Stadtpuzzeln, adapted from the [Quartierfarben](https://github.com/statabs/quartierfarben) tool of the Statistical Office Basel-Stadt, which is based on the [Kiezcolors](https://kiezcolors.odis-berlin.de) tool of the [Open Data Informationsstelle Berlin](https://odis-berlin.de/) and the [Grätzlfarben](https://cartolab.at/graetzlfarben/) of the [TU Wien](https://cartography.tuwien.ac.at/).
 The name is Low German (Plattdeutsch): *Viddel* = quarter/neighbourhood, *Farv´n* = colours. Until December 2026 the project was called *Quartiersfarben*.
 By zooming in and out you can pick a location and position it inside the circle. *Viddelfarven* then maps the individual areas onto a tree map diagram.
 You can print the resulting motive as a postcard and share it!
@@ -150,11 +150,11 @@ Before you create a pull request, write an issue so we can discuss your changes.
 
 ## Contributors
 
-ODIS Berlin / CityLAB Berlin has made the biggest contribution by developing and coding the initial [Kiezcolors](https://kiezcolors.odis-berlin.de) tool. On part of the research unit cartography at TU Wien, [Ester Scheck](https://github.com/ester-t-s) and [Florian Ledermann](https://github.com/floledermann) mostly worked on the code and the documentation while Sacha Schlumpf and Andrea Binn supported with feedback and brainstorming ideas. In the Statistisches Amt Kanton Basel-Stadt [Orhan Saeedi](https://github.com/osaeedi) and [Felix Michel](https://github.com/felixmichel) adapted it for their use case. [Stadtpuzzeln](https://stadtpuzzeln.de/) adapted it for Hamburg.
+ODIS Berlin / CityLAB Berlin has made the biggest contribution by developing and coding the initial [Kiezcolors](https://kiezcolors.odis-berlin.de) tool. On part of the research unit cartography at TU Wien, [Ester Scheck](https://github.com/ester-t-s) and [Florian Ledermann](https://github.com/floledermann) mostly worked on the code and the documentation while Sacha Schlumpf and Andrea Binn supported with feedback and brainstorming ideas. In the Statistisches Amt Kanton Basel-Stadt [Orhan Saeedi](https://github.com/osaeedi) and [Felix Michel](https://github.com/felixmichel) adapted it for their use case. Stadtpuzzeln adapted it for Hamburg.
 
 ## Contact
 
-If you have any questions, contact [Stadtpuzzeln](https://stadtpuzzeln.de/) or open an [issue](https://github.com/stadt-puzzeln/quartiersfarben-hh/issues).
+If you have any questions, write to info@stadtpuzzeln.de or open an [issue](https://github.com/stadt-puzzeln/quartiersfarben-hh/issues).
 
 ## Content Licensing
 

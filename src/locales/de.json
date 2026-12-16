@@ -8,8 +8,8 @@
   },
   "description": "Jedes Viertel hat seine eigenen Farben: das Grün der Parks, das Blau von Elbe und Alster, das Grau der Straßen. <b>Viddelfarven</b> zeigt, wie die Fläche rund um deinen Ort genutzt wird, und macht daraus eine Postkarte zum Verschicken oder Aufhängen.",
   "footer": {
-    "impressumHtml": "Viddelfarven Hamburg ist ein Projekt von <a target='_blank' href='https://stadtpuzzeln.de/'>Stadtpuzzeln</a>. <br><br>Die Darstellung basiert auf Geodaten der <a target='_blank' href='http://www.urbandataplatform.hamburg/'>Urban Data Platform Hamburg</a> (Freie und Hansestadt Hamburg, LGV), lizenziert unter dl-de/by-2-0 bzw. CC BY 4.0. Die Karte zeigt, wie der Boden genutzt wird, nicht aber durch wen. Grün- oder Sportflächen können privat oder eingeschränkt zugänglich sein. <br><br>Die Ortssuche verwendet den <a target='_blank' href='https://metaver.de/trefferanzeige?docuuid=73017BFD-0A5C-4C97-91E4-FB78F9698C72'>Zentralen AdressService Hamburg</a> (Gazetteer, LGV). Die Hintergrundkarte sind die <a target='_blank' href='https://metaver.de/trefferanzeige?docuuid=B6A59A2B-2D40-4676-9094-0EB73039ED34'>GeoBasisKarten Hamburg (grau-blau)</a> des LGV, lizenziert unter <a target='_blank' href='https://www.govdata.de/dl-de/by-2-0'>dl-de/by-2-0</a>. <br><br><strong>Credits:</strong><br><a target='_blank' href='https://kiezcolors.odis-berlin.de/'>Kiezcolors</a> der ODIS Berlin<br><a target='_blank' href='https://cartolab.at/graetzlfarben'>Grätzlfarben</a> des Forschungsbereichs Kartographie der TU Wien<br><a target='_blank' href='https://github.com/statabs/quartierfarben'>Quartierfarben</a> des Statistischen Amts Basel-Stadt",
-    "accessibilityStatement": "Viddelfarven soll für alle gut nutzbar sein. Wenn dir etwas auffällt, das nicht klappt, schreib uns an paul@stadtpuzzeln.de."
+    "impressumHtml": "Viddelfarven Hamburg ist ein Projekt von Stadtpuzzeln. <br><br>Die Darstellung basiert auf Geodaten der <a target='_blank' href='http://www.urbandataplatform.hamburg/'>Urban Data Platform Hamburg</a> (Freie und Hansestadt Hamburg, LGV), lizenziert unter dl-de/by-2-0 bzw. CC BY 4.0. Die Karte zeigt, wie der Boden genutzt wird, nicht aber durch wen. Grün- oder Sportflächen können privat oder eingeschränkt zugänglich sein. <br><br>Die Ortssuche verwendet den <a target='_blank' href='https://metaver.de/trefferanzeige?docuuid=73017BFD-0A5C-4C97-91E4-FB78F9698C72'>Zentralen AdressService Hamburg</a> (Gazetteer, LGV). Die Hintergrundkarte sind die <a target='_blank' href='https://metaver.de/trefferanzeige?docuuid=B6A59A2B-2D40-4676-9094-0EB73039ED34'>GeoBasisKarten Hamburg (grau-blau)</a> des LGV, lizenziert unter <a target='_blank' href='https://www.govdata.de/dl-de/by-2-0'>dl-de/by-2-0</a>. <br><br><strong>Credits:</strong><br><a target='_blank' href='https://kiezcolors.odis-berlin.de/'>Kiezcolors</a> der ODIS Berlin<br><a target='_blank' href='https://cartolab.at/graetzlfarben'>Grätzlfarben</a> des Forschungsbereichs Kartographie der TU Wien<br><a target='_blank' href='https://github.com/statabs/quartierfarben'>Quartierfarben</a> des Statistischen Amts Basel-Stadt",
+    "accessibilityStatement": "Viddelfarven soll für alle gut nutzbar sein. Wenn dir etwas auffällt, das nicht klappt, schreib uns an info@stadtpuzzeln.de."
   },
   "siteFooter": {
     "copyright": "© {year} Stadtpuzzeln"
@@ -53,7 +53,7 @@
       "urlLine": "viddelfarven.stadtpuzzeln.de",
       "promoBlurb": "Die Vorderseite zeigt, wie die Fläche rund um diesen Ort genutzt wird: jede Farbe eine Nutzung, jedes Feld so groß wie ihr Anteil. Dein eigenes Viertel als Postkarte gibt's über den QR-Code.",
       "greeting": "Grüße aus",
-      "headlineSource": "– Frage aus Kiezcolors, CityLAB Berlin"
+      "headlineSource": "– Kiezcolors, CityLAB Berlin"
     }
   },
   "map": {
@@ -85,8 +85,7 @@
     "hamburg": "Hamburg · Code auf GitHub",
     "data": "Daten: Urban Data Platform Hamburg (LGV) · Adresssuche: Zentraler AdressService · Hintergrundkarte: GeoBasisKarten Hamburg (LGV)",
     "legal": "Impressum & Hinweise",
-    "feedback": "Feedback",
-    "instagram": "Instagram"
+    "feedback": "Feedback"
   },
   "card": {
     "front": "Vorderseite",

@@ -8,9 +8,9 @@
   },
   "description": "Every neighbourhood has its own colours: the green of the parks, the blue of the Elbe and Alster, the grey of the streets. <b>Viddelfarven</b> shows how the land around your spot is used and turns it into a postcard to send or put on the wall.",
   "footer": {
-    "impressumHtml": "Viddelfarven Hamburg is a project by <a target='_blank' href='https://stadtpuzzeln.de/'>Stadtpuzzeln</a>. <br><br>The visualisation is based on geodata from the <a target='_blank' href='http://www.urbandataplatform.hamburg/'>Urban Data Platform Hamburg</a> (Freie und Hansestadt Hamburg, LGV), licensed under dl-de/by-2-0 or CC BY 4.0. The map shows how land is used, not who may use it. Green or sports areas may be private or only partly accessible. <br><br>Location search uses the <a target='_blank' href='https://metaver.de/trefferanzeige?docuuid=73017BFD-0A5C-4C97-91E4-FB78F9698C72'>Zentraler AdressService Hamburg</a> (gazetteer, LGV). The background map is the LGV's <a target='_blank' href='https://metaver.de/trefferanzeige?docuuid=B6A59A2B-2D40-4676-9094-0EB73039ED34'>GeoBasisKarten Hamburg (grey-blue)</a>, licensed under <a target='_blank' href='https://www.govdata.de/dl-de/by-2-0'>dl-de/by-2-0</a>. <br><br><strong>Credits:</strong><br><a target='_blank' href='https://kiezcolors.odis-berlin.de/'>Kiezcolors</a> by ODIS Berlin<br><a target='_blank' href='https://cartolab.at/graetzlfarben'>Grätzlfarben</a> by the Research Unit Cartography of TU Wien<br><a target='_blank' href='https://github.com/statabs/quartierfarben'>Quartierfarben</a> by the Statistical Office Basel-Stadt",
-    "accessibilityStatement": "Viddelfarven should work well for everyone. If something doesn't work for you, write to us at paul@stadtpuzzeln.de.",
-    "imprint": "Imprint: <br> This is a prototype – data and functionality without warranty! A project by <a href='https://stadtpuzzeln.de/' target='_blank'>Stadtpuzzeln</a>"
+    "impressumHtml": "Viddelfarven Hamburg is a project by Stadtpuzzeln. <br><br>The visualisation is based on geodata from the <a target='_blank' href='http://www.urbandataplatform.hamburg/'>Urban Data Platform Hamburg</a> (Freie und Hansestadt Hamburg, LGV), licensed under dl-de/by-2-0 or CC BY 4.0. The map shows how land is used, not who may use it. Green or sports areas may be private or only partly accessible. <br><br>Location search uses the <a target='_blank' href='https://metaver.de/trefferanzeige?docuuid=73017BFD-0A5C-4C97-91E4-FB78F9698C72'>Zentraler AdressService Hamburg</a> (gazetteer, LGV). The background map is the LGV's <a target='_blank' href='https://metaver.de/trefferanzeige?docuuid=B6A59A2B-2D40-4676-9094-0EB73039ED34'>GeoBasisKarten Hamburg (grey-blue)</a>, licensed under <a target='_blank' href='https://www.govdata.de/dl-de/by-2-0'>dl-de/by-2-0</a>. <br><br><strong>Credits:</strong><br><a target='_blank' href='https://kiezcolors.odis-berlin.de/'>Kiezcolors</a> by ODIS Berlin<br><a target='_blank' href='https://cartolab.at/graetzlfarben'>Grätzlfarben</a> by the Research Unit Cartography of TU Wien<br><a target='_blank' href='https://github.com/statabs/quartierfarben'>Quartierfarben</a> by the Statistical Office Basel-Stadt",
+    "accessibilityStatement": "Viddelfarven should work well for everyone. If something doesn't work for you, write to us at info@stadtpuzzeln.de.",
+    "imprint": "Imprint: <br> This is a prototype – data and functionality without warranty! A project by Stadtpuzzeln"
   },
   "siteFooter": {
     "copyright": "© {year} Stadtpuzzeln"
@@ -54,7 +54,7 @@
       "urlLine": "viddelfarven.stadtpuzzeln.de",
       "promoBlurb": "The front shows how the land around this spot is used: each colour one use, each field as large as its share. Get your own neighbourhood as a postcard via the QR code.",
       "greeting": "Greetings from",
-      "headlineSource": "– question from Kiezcolors, CityLAB Berlin"
+      "headlineSource": "– Kiezcolors, CityLAB Berlin"
     }
   },
   "map": {
@@ -86,8 +86,7 @@
     "hamburg": "Hamburg · code on GitHub",
     "data": "Data: Urban Data Platform Hamburg (LGV) · Address search: Zentraler AdressService · Background map: GeoBasisKarten Hamburg (LGV)",
     "legal": "Imprint & notes",
-    "feedback": "Feedback",
-    "instagram": "Instagram"
+    "feedback": "Feedback"
   },
   "card": {
     "front": "Front",
