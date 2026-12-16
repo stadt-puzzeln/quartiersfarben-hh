@@ -32,9 +32,13 @@
   <div class="stack">
     <PuzzlePiece edges={{ b: 1, r: -1 }} {k}>
       <div class="brand">
-        <a href={brandLogoHref} target="_blank" rel="noopener noreferrer" aria-label="Stadtpuzzeln">
-          <img src="{base}/stadtpuzzeln-mark.svg" alt="" width="44" height="44" />
-        </a>
+        {#if brandLogoHref}
+          <a href={brandLogoHref} target="_blank" rel="noopener noreferrer" aria-label="Stadtpuzzeln">
+            <img src="{base}/stadtpuzzeln-mark.svg" alt="" width="44" height="44" />
+          </a>
+        {:else}
+          <img src="{base}/stadtpuzzeln-mark.svg" alt="Stadtpuzzeln" width="44" height="44" />
+        {/if}
         <div class="name">
           <h1 class="zine-wordmark wordmark" lang="nds"><span>Viddel</span><span>farven</span></h1>
           <p class="name-note">{@html appText.header.nameNote}</p>
