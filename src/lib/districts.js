@@ -21,7 +21,7 @@ export const MODES = /** @type {const} */ (["circle", "stadtteil", "bezirk"]);
 export const DISTRICT_LAYER_IDS = ["district-veil", "district-hit", "district-lines", "district-sel-ink", "district-sel-white"];
 const PREFIX = { stadtteil: "st", bezirk: "bz" };
 
-/** @type {Promise<{ stadtteile: District[], bezirke: District[], updated: string }> | null} */
+/** @type {Promise<{ stadtteile: District[], bezirke: District[], hamburg: { m2: number, sizes: District["sizes"] }, updated: string }> | null} */
 let loading = null;
 
 /** Loads districts.json once (≈ 300 kB, ≈ 100 kB gzipped). */
@@ -42,6 +42,8 @@ export function loadDistricts() {
           }));
         return {
           updated: json.updated,
+          /** all of Hamburg: { m2, sizes } (the book's Hamburg card) */
+          hamburg: json.hamburg,
           stadtteile: conv(json.stadtteile, "stadtteil").sort((a, b) => a.name.localeCompare(b.name, "de")),
           bezirke: conv(json.bezirke, "bezirk").sort((a, b) => a.name.localeCompare(b.name, "de")),
         };

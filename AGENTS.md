@@ -39,6 +39,7 @@ rebuilds and commits the tiles daily.
 - `src/lib/colors.json`: land-use classes → categories → colours
 - `src/components/map/Map.svelte`: map, analysis circle, live land-use analysis; Stadtteil/Bezirk mode (district layers, selection, framing)
 - `src/lib/districts.js`: Stadtteil/Bezirk mode data (`static/districts.json`, keys `st:…`/`bz:…`, facts line, mainland geometry); step 1 UI in `src/components/search/FindStep.svelte` + `DistrictSearch.svelte`
+- `src/routes/buch/` + `src/components/book/` + `src/lib/book.js`: the book to leaf through (`/buch`; options, URL hash `#p=…&k=st:…&s=…`, page list). Cards are drawn by `src/lib/postcardFrontDraw.js`, which `PostcardFront.svelte` uses too
 - `src/components/puzzle/`: the UI as jigsaw pieces (design J): `PuzzleColumn` (desktop sidebar), `PuzzleStrip` (phone/tablet header + swipeable steps), `PuzzlePiece` (one piece; outline from `src/lib/puzzle.js`), `AboutPiece` (lineage, credits, imprint)
 - `src/components/postcard/`: front (d3 treemap + mini-map) and back (map disk, legend, QR); `PostcardDesk` (desktop: card taped on the map, front/back tabs), `MobileCard` (phone: thumbnail → full-screen card)
 - `src/routes/styles.css`: brand colours (`--sp-*`) and the shared Zine classes (`.zine-input`, `.zine-opts`, `.zine-box`, `.zine-pills`, `.zine-tape`, `.zine-go`)
@@ -71,6 +72,8 @@ rebuilds and commits the tiles daily.
   preprocessor parses any `<style>…</style>` it finds, even inside comments. Inject SVG font CSS from JS.
 - **svg2pdf ignores a nested SVG's own `<style>`** (for `<image href="*.svg">`). Use presentation
   attributes in SVGs that end up on the card (see `static/stadtpuzzeln-logo-horizontal.svg`).
+- **Front drawing lives in `postcardFrontDraw.js`** (no store access), shared by the app and the book. The book's
+  cards have class `book-card`, not `postcard`, so they never clash with the export lookups.
 - **Every postcard SVG exists exactly once in the DOM** (exports look them up by id/class). Desktop
   renders both sides in `PostcardDesk`, phone in `MobileCard`; the layouts are `{#if}` branches.
 - **No d3 transitions on the card:** they stalled at ~4 % opacity in headless Chromium and an export can
