@@ -21,7 +21,11 @@ https://observablehq.com/@d3/treemap
     mapCenter,
     showCoordinates,
     circleRadius,
+    analysisMode,
+    selectedDistrict,
+    districtData,
   } from "$lib/stores.js";
+  import { districtFacts, mainlandGeometry } from "$lib/districts.js";
   import {
     categories,
     postcardMargin,
@@ -99,9 +103,9 @@ https://observablehq.com/@d3/treemap
       .attr("font-family", FONT_STACK_MONO)
       .attr("font-size", 12)
       .attr("fill", "#1b1b1b")
-      .text((appText.postcard?.front?.subtitle ?? "").replace("{r}", String($circleRadius ?? "")));
-    if ($showCoordinates && $mapCenter) {
-      const line = coordinatesLineText($mapCenter);
+      .text(subtitleText());
+    const line = $analysisMode === "circle" ? coordinatesLineText($mapCenter) : districtFacts($selectedDistrict, $districtData, appText, $lang);
+    if ($showCoordinates && line) {
       const fs = 10.5;
       const w = textWidth(line, { fontSize: fs, fontFamily: FONT_STACK_MONO });
       g.append("rect")
@@ -166,7 +170,21 @@ https://observablehq.com/@d3/treemap
   }
 
   $: dataUpdated($areaSizes);
-  $: $svg, $textVis, $locationText, $showCoordinates, $mapCenter, $circleRadius, appText, fontsReady, drawTitleBlock();
+  $: $svg, $textVis, $locationText, $showCoordinates, $mapCenter, $circleRadius, $analysisMode, $selectedDistrict, $districtData, appText, fontsReady, drawTitleBlock();
+
+  function subtitleText() {
+    const f = appText.postcard?.front ?? {};
+    if ($analysisMode === "stadtteil") return f.subtitleStadtteil ?? "";
+    if ($analysisMode === "bezirk") return f.subtitleBezirk ?? "";
+    return (f.subtitle ?? "").replace("{r}", String($circleRadius ?? ""));
+  }
+
+  /** The district in d3-geo winding (clockwise exterior rings), mainland only. */
+  function districtForMiniMap(d) {
+    const g = mainlandGeometry(d.geometry);
+    return { type: "Feature", properties: {},
+      geometry: { type: "MultiPolygon", coordinates: g.coordinates.map((rings) => rings.map((r) => [...r].reverse())) } };
+  }
 
   function resolveTitleText(customText, autoText) {
     if (customText && customText.trim()) return customText;
@@ -309,8 +327,26 @@ https://observablehq.com/@d3/treemap
       .attr("stroke-opacity", 1)
       .attr("vector-effect", "non-scaling-stroke");
 
-    // Red dot for the location: the analysis circle itself would be < 1 px at this scale.
-    const marker = projection([Number($mapCenter[0]), Number($mapCenter[1])]);
+    // Stadtteil/Bezirk: the district itself, filled pink.
+    const district = $analysisMode !== "circle" && $selectedDistrict?.mode === $analysisMode ? $selectedDistrict : null;
+    let districtTiny = false;
+    if (district) {
+      const shape = districtForMiniMap(district);
+      const [[bx0, by0], [bx1, by1]] = path.bounds(shape);
+      // small Stadtteile are a speck at this scale: mark them with the dot as well
+      districtTiny = Math.max(bx1 - bx0, by1 - by0) < 6;
+      map
+        .append("path")
+        .attr("class", "mini-map-district")
+        .attr("d", path(shape))
+        .attr("fill", "#f6c")
+        .attr("stroke", "#1b1b1b")
+        .attr("stroke-width", 0.6)
+        .attr("vector-effect", "non-scaling-stroke");
+    }
+
+    // Dot for the location: the analysis circle itself would be < 1 px at this scale.
+    const marker = district && !districtTiny ? null : projection([Number($mapCenter[0]), Number($mapCenter[1])]);
     if (marker) {
       map
         .append("circle")

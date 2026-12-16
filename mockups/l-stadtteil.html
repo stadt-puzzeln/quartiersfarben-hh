@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Viddelfarven – L Stadtteil &amp; Bezirk</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" />
+<style>
+  /* J — Paul's combination (round 4): the three steps as interlocking jigsaw pieces (from I)
+     + the map and postcard elements of C "Zine" (round 1): overprinted wordmark, double-dashed
+     circle with a veil outside, radius under a strip of yellow tape, legend as paper labels,
+     postcard taped onto the map with tabs above it, highlighted title, dashed coordinates box. */
+  @font-face { font-family: "Fira Mono"; src: url("../src/assets/fonts/FiraMono.ttf"); }
+  :root { --y: #fc0; --p: #f6c; --b: #069; --ink: #1b1b1b; --paper: #f6f1e7; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: "Fira Mono", monospace; color: var(--ink); font-size: 14px; overflow: hidden; }
+  button, input { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  input { cursor: text; outline: none; }
+  .paper { background-color: var(--paper); background-image: radial-gradient(rgba(0,0,0,.06) 1px, transparent 1.2px); background-size: 6px 6px; }
+
+
+  .tools { position: fixed; left: 486px; top: 22px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+  .zoom { display: flex; gap: 6px; }
+  .zoom button { width: 36px; height: 36px; font-size: 19px; border: 1.5px solid var(--ink); }
+  .tape { display: inline-block; background: rgba(255, 204, 0, .85); padding: 2px 8px; font-size: 12.5px; transform: rotate(-2deg); box-shadow: 0 1px 1px rgba(0,0,0,.15); }
+  .pills { display: inline-flex; border: 1.5px solid var(--ink); background: #fff; }
+  .pills button { padding: 5px 11px; font-size: 13px; }
+  .pills button + button { border-left: 1.5px dashed var(--ink); }
+  .pills button.on { background: var(--p); }
+
+  .legend { position: fixed; left: 486px; bottom: 18px; right: 450px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; font-size: 12px; border: 1.5px solid var(--ink); }
+  .legend i { width: 11px; height: 11px; background: var(--c); }
+  .legend span.zero { opacity: .45; border-style: dashed; }
+
+  /* brand piece (C's overprinted wordmark) */
+  .brandrow { display: flex; align-items: center; gap: 12px; }
+  .brandrow img { height: 40px; }
+  .wm { display: flex; flex-direction: column; font-family: "Archivo"; font-weight: 900; font-stretch: 110%; font-size: 30px; line-height: .9; letter-spacing: -.02em; }
+  .wm span:first-child { color: var(--p); mix-blend-mode: multiply; }
+  .wm span:last-child { color: var(--b); mix-blend-mode: multiply; margin: -3px 0 0 14px; }
+  .brandrow .lang { margin-left: auto; border: 1.5px dashed var(--ink); padding: 3px 9px; font-size: 12.5px; }
+  .intro { margin: 0; font-size: 12.5px; line-height: 1.55; }
+  .topright { position: fixed; right: 32px; top: 22px; display: flex; gap: 8px; align-items: center; }
+  .topright small { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; margin-right: 4px; background: #fff; padding: 2px 4px; }
+  .topright button { border: 1.5px solid var(--ink); padding: 5px 11px; font-size: 13px; position: relative; }
+  .topright button.on { background: var(--p); }
+  .topright button.on::before { content: ""; position: absolute; left: 50%; top: -7px; width: 34px; height: 12px; transform: translateX(-50%) rotate(-4deg); background: rgba(255, 204, 0, .8); }
+  .topright button.soon { border-style: dashed; color: #555; }
+  .topright button.soon em { font-style: normal; font-size: 10.5px; margin-left: 4px; }
+
+  /* the column: puzzle pieces flush left, top to bottom (I) */
+  .column { position: fixed; left: 0; top: 0; bottom: 0; width: 470px; overflow-y: auto; overflow-x: hidden; }
+  .pieces { position: relative; width: 400px; }
+  .piece { position: absolute; left: 0; width: 400px; }
+  .piece.step { cursor: pointer; }
+  .piece svg.shape { position: absolute; left: -50px; top: -50px; overflow: visible; pointer-events: none; }
+  .piece .body { position: relative; padding: 20px 56px 0 28px; display: flex; flex-direction: column; gap: 10px; }
+  .piece h2 { margin: 0; font-family: "Archivo"; font-size: 22px; font-weight: 800; letter-spacing: -.01em; display: flex; gap: 10px; align-items: baseline; }
+  .piece h2 .n { font-weight: 900; font-size: 30px; line-height: 1; }
+  .piece .hint { font-size: 12.5px; margin: -4px 0 0; }
+  .piece .u { border-bottom: 1.5px solid currentColor; padding: 4px 0; width: 100%; font-size: 14.5px; }
+  .piece .u::placeholder { color: inherit; opacity: .55; }
+  .piece .opts { display: flex; gap: 14px; font-size: 13px; align-items: center; }
+  .piece .opts button { opacity: .6; }
+  .piece .opts button.on { opacity: 1; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+  .piece .go { align-self: flex-start; margin-top: 2px; font-family: "Archivo"; font-weight: 800; font-size: 18px; display: flex; gap: 10px; align-items: center; }
+  .piece.active.blue { color: #fff; }
+  .shape .fill { transition: opacity .25s; }
+  .piece.step:not(.active) .shape .fill { opacity: 0; }
+  .piece.step:not(.active) .body > :not(h2) { opacity: .75; }
+
+  /* project piece: where it comes from, data, legal */
+  .about h3 { margin: 0; font-family: "Archivo"; font-size: 16px; font-weight: 800; }
+  .chain { display: flex; flex-direction: column; gap: 3px; font-size: 12px; margin: 2px 0 4px; }
+  .chain a { color: inherit; text-decoration: none; display: grid; grid-template-columns: 18px 132px 1fr; white-space: nowrap; align-items: center; }
+  .chain a b { font-weight: 700; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
+  .chain a span { color: #555; }
+  .chain a svg { display: block; }
+  .chain a.here b { text-decoration: none; background: rgba(255,102,204,.55); padding: 0 3px; margin-left: -3px; }
+  .small { font-size: 11px; line-height: 1.5; color: #444; margin: 0; }
+  .small a { color: inherit; }
+  .legal { display: flex; gap: 10px; font-size: 11.5px; flex-wrap: wrap; }
+  .legal a { color: inherit; }
+
+  /* postcard taped onto the map, tabs above (C) */
+  .desk { position: fixed; right: 40px; top: 50%; transform: translateY(-50%) rotate(1.4deg); width: 380px; display: flex; flex-direction: column; gap: 10px; }
+  .tabs { display: flex; gap: 6px; }
+  .tabs button { border: 1.5px solid var(--ink); padding: 5px 10px; font-size: 13px; }
+  .tabs button.on { background: var(--b); color: #fff; }
+  .tabs button.soon { border-style: dashed; color: #555; }
+  .card { position: relative; background: #fff; aspect-ratio: 105/148; box-shadow: 0 14px 30px rgba(0,0,0,.35); }
+  .card.back { aspect-ratio: 148/105; }
+  .desk:has(.card.back) { width: 500px; }
+  .card::before, .card::after { content: ""; position: absolute; width: 90px; height: 24px; background: rgba(255, 204, 0, .7); z-index: 2; top: -10px; }
+  .card::before { left: 30px; transform: rotate(-8deg); }
+  .card::after { right: 30px; transform: rotate(6deg); }
+  .card svg, .card img { width: 100%; height: 100%; display: block; }
+  .card img { object-fit: cover; }
+
+  /* L: Stadtteil / Bezirk mode — the map is an SVG: basemap image + district outlines */
+  #map { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; background: #e8ecef; }
+  #map .other { fill: transparent; stroke: #069; stroke-width: 1.8; stroke-dasharray: 3 3; stroke-opacity: .75; cursor: pointer; }
+  #map .other:hover { fill: rgba(255, 102, 204, .25); stroke-opacity: 1; }
+  #map .veil { fill: rgba(255,255,255,.6); fill-rule: evenodd; pointer-events: none; }
+  #map .sel-w { fill: none; stroke: #fff; stroke-width: 2.4; stroke-dasharray: 6 4; pointer-events: none; }
+  #map .sel-k { fill: none; stroke: #1b1b1b; stroke-width: 2.4; stroke-dasharray: 6 4; stroke-dashoffset: 5; pointer-events: none; }
+  .maplabel { position: fixed; transform: translate(-50%, -100%) rotate(-2deg); background: rgba(255, 204, 0, .9); padding: 3px 10px; font-family: "Archivo"; font-weight: 800; font-size: 17px; pointer-events: none; white-space: nowrap; box-shadow: 0 1px 1px rgba(0,0,0,.15); }
+  .hoverlabel { position: fixed; pointer-events: none; background: #fff; border: 1.5px solid var(--ink); padding: 2px 7px; font-size: 12px; display: none; }
+  .area { background: #fff; border: 1.5px solid var(--ink); padding: 4px 9px; font-size: 12.5px; }
+  .modes { display: inline-flex; border: 1.5px solid var(--ink); background: #fff; align-self: flex-start; }
+  .modes button { padding: 4px 10px; font-size: 13px; }
+  .modes button + button { border-left: 1.5px dashed var(--ink); }
+  .modes button.on { background: var(--ink); color: #fff; }
+  .modes .new { font-size: 9.5px; vertical-align: 5px; color: var(--p); font-weight: 700; margin-left: 2px; }
+  .modes button.on .new { color: var(--y); }
+  .sugg { position: absolute; left: 28px; right: 56px; top: 100%; margin-top: 2px; z-index: 5; background: #fff; border: 1.5px solid var(--ink); list-style: none; padding: 4px 0; margin: 0; font-size: 13px; display: none; }
+  .sugg li { padding: 4px 10px; cursor: pointer; display: flex; justify-content: space-between; gap: 10px; }
+  .sugg li small { color: #666; }
+  .sugg li:hover, .sugg li.on { background: rgba(255,102,204,.35); }
+  .search { position: relative; display: flex; flex-direction: column; gap: 0; }
+  .series { font-size: 12.5px; color: inherit; }
+  .mock { position: fixed; left: 50%; transform: translateX(-50%); bottom: 8px; z-index: 99; display: flex; gap: 4px; align-items: center; font: 12px system-ui, sans-serif; background: #222; color: #ddd; padding: 6px 8px; border-radius: 6px; opacity: .92; }
+  .mock button { color: #ddd; padding: 3px 7px; border-radius: 4px; font: inherit; }
+  .mock button.on { background: #555; color: #fff; }
+  .mock i { width: 1px; height: 16px; background: #666; margin: 0 4px; }
+  .legend { bottom: 18px; }
+  .mock { top: 70px; bottom: auto; left: auto; right: 32px; transform: none; }
+</style>
+</head>
+<body>
+<svg id="map"></svg>
+<div class="maplabel" id="maplabel"></div>
+<div class="hoverlabel" id="hoverlabel"></div>
+
+<div class="topright"><small>Thema</small>
+  <button class="on paper">Flächennutzung</button><button class="soon paper">Straßenbäume<em>bald</em></button><button class="soon paper">Geschosse<em>bald</em></button>
+</div>
+
+<div class="tools">
+  <div class="zoom"><button class="paper">+</button><button class="paper">−</button></div>
+  <span class="tape" id="tapeLabel">Stadtteil</span>
+  <div class="area" id="area"></div>
+</div>
+
+<nav class="column"><div class="pieces" id="pieces">
+  <div class="piece" data-h="160"><div class="body">
+    <div class="brandrow"><img src="../static/stadtpuzzeln-mark.svg" alt="Stadt.puzzeln" /><div class="wm"><span>Viddel</span><span>farven</span></div><button class="lang paper">DE</button></div>
+    <p class="intro">Jedes Viertel hat seine eigenen Farben. <b>Viddelfarven</b> zeigt, wie die Fläche rund um deinen Ort genutzt wird, und macht daraus eine Postkarte.</p>
+  </div></div>
+  <div class="piece step pink active" data-h="190"><div class="body">
+    <h2><span class="n">1</span>Ort finden</h2>
+    <div class="modes" id="modes"><button data-m="kreis">Umkreis</button><button data-m="stadtteil" class="on">Stadtteil<span class="new">neu</span></button><button data-m="bezirk">Bezirk<span class="new">neu</span></button></div>
+    <div class="search"><input class="u" id="q" autocomplete="off" /><ul class="sugg" id="sugg"></ul></div>
+    <p class="hint" id="hint" style="margin:0">… oder auf der Karte antippen.</p>
+  </div></div>
+  <div class="piece step blue" data-h="150"><div class="body">
+    <h2><span class="n">2</span>Karte gestalten</h2>
+    <input class="u" id="title" />
+    <div class="opts"><span>Rückseite</span><span id="backHint">Stadtteil-Ausschnitt</span></div>
+  </div></div>
+  <div class="piece step yellow" data-h="170"><div class="body">
+    <h2><span class="n">3</span>Herunterladen</h2>
+    <div class="opts" data-seg><button class="on">PDF</button><button>PNG</button><button>SVG</button><label style="font-size:12.5px"><input type="checkbox" /> für die Druckerei</label></div>
+    <button class="go"><svg width="22" height="22" viewBox="-6 -6 42 42"><path class="pp" fill="currentColor" /></svg>Postkarte holen</button>
+    <a class="series" href="l-serie.html">Alle 104 Stadtteile als Serie ansehen →</a>
+  </div></div>
+  <div class="piece about" data-h="fill"><div class="body">
+    <h3>Ein Puzzle aus vier Städten</h3>
+    <p class="small">Mockup M5: Stadtteil- und Bezirksgrenzen und die Flächenanteile kommen aus <code>static/districts.json</code> (ALKIS × Verwaltungsgrenzen, UDP Hamburg, LGV, dl-de/by-2-0), Stand <span id="upd"></span>. Hintergrund: GeoBasisKarten Hamburg grau-blau.</p>
+  </div></div>
+</div></nav>
+
+<div class="legend" id="legend"></div>
+
+<div class="desk">
+  <div class="tabs" id="tabs"><button class="on paper" data-side="front">Vorderseite</button><button class="paper" data-side="back">Rückseite</button></div>
+  <div class="card" id="cardbox"><svg id="card"></svg></div>
+</div>
+
+<div class="mock" id="mock"><span>Mockup · Rückseite:</span><button data-v="A" class="on">A Kartenausschnitt</button><button data-v="B">B Umriss</button><i></i><span>Beispiel:</span>
+  <button data-ex="stadtteil:Ottensen">Ottensen</button><button data-ex="stadtteil:Wilhelmsburg">Wilhelmsburg</button><button data-ex="stadtteil:Hamburg-Altstadt">Altstadt</button><button data-ex="stadtteil:Volksdorf">Volksdorf</button><button data-ex="bezirk:Altona">Bezirk Altona</button></div>
+
+<script src="assets/minimap.js"></script>
+<script src="assets/districts.js"></script>
+<script src="common.js"></script>
+<script src="zine.js"></script>
+<script src="district.js"></script>
+<script src="l-stadtteil.js"></script>
+</body>
+</html>

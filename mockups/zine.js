@@ -50,7 +50,7 @@
 
   /** Back (148 × 105 mm, same unit scale as the front): left = map disk, question, legend;
    *  right = greeting, stamp box, address lines, QR + URL. */
-  function back(svg, place, { title = "", url = "viddelfarven.stadtpuzzeln.de" } = {}) {
+  function back(svg, place, { title = "", url = "viddelfarven.stadtpuzzeln.de", drawMap = null, blurb = null } = {}) {
     const W = 625.83, H = 444, MID = W / 2;
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     svg.replaceChildren();
@@ -60,6 +60,7 @@
     // left: logo, map disk with the double-dashed ring and a strip of tape
     el("image", { href: "../static/stadtpuzzeln-logo-horizontal.svg", x: 22, y: 20, height: 30, width: 120 }, svg);
     const cx = 96, cy = 196, r = 76;
+    if (drawMap) drawMap(svg, { cx, cy, r, el }); else {
     const clip = el("clipPath", { id: "disk" }, el("defs", {}, svg));
     el("circle", { cx, cy, r }, clip);
     el("image", { href: "assets/map.jpg", x: cx - 150, y: cy - 94, width: 300, height: 188, preserveAspectRatio: "xMidYMid slice", "clip-path": "url(#disk)" }, svg);
@@ -67,6 +68,7 @@
     el("circle", { cx, cy, r: r + 3, fill: "none", stroke: INK, "stroke-width": 1.2, "stroke-dasharray": "4 3" }, svg);
     el("circle", { cx, cy, r: 3, fill: INK, stroke: "#fff", "stroke-width": 1.6 }, svg);
     el("rect", { x: cx + 28, y: cy - r - 6, width: 58, height: 14, fill: TAPE, transform: `rotate(28 ${cx + 57} ${cy - r + 1})` }, svg);
+    }
 
     // legend next to the disk: only what's in the circle, as paper labels
     const L = ranked(place);
@@ -104,7 +106,7 @@
     const u = el("text", { x: MID + 96, y: H - 22 - 54, "font-family": "Fira Mono", "font-weight": 700, "font-size": 8, fill: INK }, svg);
     u.textContent = url;
     const ba = { "font-family": "Fira Mono", "font-size": 6.6, fill: "#333" };
-    const blurb = "Hamburg ist groß und vielfältig: Wald, Wiesen und Wasser treffen auf Industrie, Verkehr und urbanes Leben. Erkunden Sie Ihre Nachbarschaft und machen Sie daraus eine Postkarte.";
+    blurb = blurb || "Hamburg ist groß und vielfältig: Wald, Wiesen und Wasser treffen auf Industrie, Verkehr und urbanes Leben. Erkunden Sie Ihre Nachbarschaft und machen Sie daraus eine Postkarte.";
     textLines(svg, wrap(svg, blurb, W - 22 - (MID + 96), ba), MID + 96, H - 22 - 40, 9, ba);
   }
 

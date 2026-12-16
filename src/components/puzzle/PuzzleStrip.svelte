@@ -6,7 +6,7 @@
 <script>
   import { base } from "$app/paths";
   import PuzzlePiece from "./PuzzlePiece.svelte";
-  import Search from "$components/search/Search.svelte";
+  import FindStep from "$components/search/FindStep.svelte";
   import PostcardTextInput from "$components/postcard/PostcardTextInput.svelte";
   import ShowCoordinatesToggle from "$components/ShowCoordinatesToggle.svelte";
   import PrintAndDownload from "$components/PrintAndDownload.svelte";
@@ -86,8 +86,7 @@
           style="width:{pw}px;height:{pieceHeight}px">
           {#if i === 0}
             <h2 class="zine-step-title"><span class="n">1</span>{appText.steps.find}</h2>
-            <div class="gap"><Search /></div>
-            <p class="hint">{appText.steps.findHint}</p>
+            <FindStep />
           {:else if i === 1}
             <h2 class="zine-step-title"><span class="n">2</span>{appText.steps.design}</h2>
             <div class="gap"><PostcardTextInput /></div>
@@ -211,10 +210,6 @@
   }
   .gap {
     margin-top: 10px;
-  }
-  .hint {
-    margin: 8px 0 0;
-    font-size: 12px;
   }
   /* Download piece: keep it short on the phone. */
   .slot :global(.hint-format) {

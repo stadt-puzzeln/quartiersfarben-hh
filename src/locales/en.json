@@ -47,14 +47,17 @@
   "postcard": {
     "front": {
       "footer": "",
-      "subtitle": "Land use within {r} m"
+      "subtitle": "Land use within {r} m",
+      "subtitleStadtteil": "Land use across the whole quarter",
+      "subtitleBezirk": "Land use across the whole borough"
     },
     "back": {
       "headline": "How much space do we really need to live, get around, and take a deep breath?",
       "urlLine": "viddelfarven.stadtpuzzeln.de",
       "promoBlurb": "The front shows how the land around this spot is used: each colour one use, each field as large as its share. Get your own neighbourhood as a postcard via the QR code.",
       "greeting": "Greetings from",
-      "headlineSource": "– Kiezcolors, CityLAB Berlin"
+      "headlineSource": "– Kiezcolors, CityLAB Berlin",
+      "promoBlurbDistrict": "The front shows how the land in {name} is used: each colour a use, each field as large as its share. Get your own place as a postcard via the QR code."
     }
   },
   "map": {
@@ -110,5 +113,24 @@
     "landuse": "Land use",
     "trees": "Street trees",
     "floors": "Floors"
+  },
+  "mode": {
+    "aria": "What should the postcard show?",
+    "circle": "Radius",
+    "stadtteil": "Quarter",
+    "bezirk": "Borough"
+  },
+  "district": {
+    "searchLabel": "Search a quarter or borough",
+    "placeholderStadtteil": "Search a quarter, e.g. Ottensen",
+    "placeholderBezirk": "Search a borough, e.g. Altona",
+    "hint": "… or tap it on the map.",
+    "noMatch": "No match",
+    "loadError": "Couldn't load the quarters.",
+    "bezirkTitle": "Bezirk {name}",
+    "factsStadtteil": "Bezirk {b} · {a}",
+    "factsBezirk": "{n} quarters · {a}",
+    "factsToggle": "Borough & area",
+    "factsToggleBezirk": "Area"
   }
 }

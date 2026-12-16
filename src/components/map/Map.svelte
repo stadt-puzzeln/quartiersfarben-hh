@@ -48,7 +48,22 @@
     textVis,
     showCoordinates,
     analysisMap,
+    analysisMode,
+    selectedDistrict,
+    districtData,
   } from "$lib/stores.js";
+  import {
+    loadDistricts,
+    districtsOf,
+    findDistrict,
+    modeOfKey,
+    mainlandGeometry,
+    geometryBounds,
+    containsPoint,
+    districtTitle,
+    districtFacts,
+    DISTRICT_LAYER_IDS,
+  } from "$lib/districts.js";
 
   import en from "$locales/en.json";
   import de from "$locales/de.json";
@@ -190,7 +205,7 @@
   }
 
   function keepAnalysisPointInsideCity() {
-    if (!map) return false;
+    if (!map || isDistrictMode) return false;
     const currentAnalysisPoint = getViewportCenterLngLat(map);
     const clampedAnalysisPoint = clampAnalysisPointToCity(currentAnalysisPoint);
     if (isSamePoint(currentAnalysisPoint, clampedAnalysisPoint)) return false;
@@ -200,6 +215,7 @@
 
   function zoomInWithinCity() {
     if (!map) return;
+    if (isDistrictMode) return void map.zoomIn({ duration: 200 });
     const currentAnalysisPoint = getViewportCenterLngLat(map);
     const clampedAnalysisPoint = clampAnalysisPointToCity(currentAnalysisPoint);
     if (!isSamePoint(currentAnalysisPoint, clampedAnalysisPoint)) {
@@ -210,6 +226,7 @@
 
   function zoomOutWithinCity() {
     if (!map) return;
+    if (isDistrictMode) return void map.zoomOut({ duration: 200 });
     const currentAnalysisPoint = getViewportCenterLngLat(map);
     const clampedAnalysisPoint = clampAnalysisPointToCity(currentAnalysisPoint);
     if (!isSamePoint(currentAnalysisPoint, clampedAnalysisPoint)) {
@@ -223,7 +240,7 @@
   // Constrain zoom for the chosen radius BEFORE recounting, so the analysis
   // circle always fits the viewport (queryRenderedFeatures only sees on-screen
   // features — a circle overflowing the map would silently undercount).
-  $: applyRadiusZoomConstraint(map, $circleRadius);
+  $: applyRadiusZoomConstraint(map, $circleRadius, $analysisMode);
 
   $: drawAndCount(map, $circleRadius);
 
@@ -242,6 +259,17 @@
     if (parsed.text !== undefined) $textVis = parsed.text;
     if (parsed.coords !== undefined) $showCoordinates = parsed.coords;
     if (parsed.lang !== undefined) $lang = parsed.lang;
+    if (parsed.district !== undefined) {
+      const mode = modeOfKey(parsed.district);
+      pendingDistrictKey = mode ? parsed.district : null;
+      $analysisMode = mode ?? "circle";
+      // already loaded (hashchange): select right away
+      const d = findDistrict($districtData, pendingDistrictKey);
+      if (d) {
+        pendingDistrictKey = null;
+        $selectedDistrict = d;
+      }
+    }
   }
 
   /** A link describes the whole card: parameters it leaves out mean "default". */
@@ -251,9 +279,13 @@
       text: defaultTextOnCard,
       coords: false,
       lang: defaultLanguage,
+      district: null,
       ...parsed,
     };
   }
+
+  /** District key from a permalink (&d=st:02609), applied once districts.json is loaded. */
+  let pendingDistrictKey = null;
 
   $circleRadius = analysisRadiusInMeters;
   if (typeof window !== "undefined") {
@@ -272,6 +304,7 @@
       text: get(textVis),
       coords: get(showCoordinates),
       lang: get(lang),
+      district: get(analysisMode) !== "circle" ? get(selectedDistrict)?.key : undefined,
     });
     if (window.location.hash !== next) {
       window.history.replaceState(
@@ -283,7 +316,7 @@
   }
 
   // Card changes without a map move (radius, text, coordinates, language) update the link too.
-  $: $circleRadius, $textVis, $showCoordinates, $lang, syncAnalysisUrlFromMap();
+  $: $circleRadius, $textVis, $showCoordinates, $lang, $selectedDistrict, $analysisMode, syncAnalysisUrlFromMap();
 
   /** Format a radius (m) for the control: 1000 → "1 km", else "N m". */
   function formatRadius(m) {
@@ -316,11 +349,13 @@
   /** Clamp the map's max zoom so the current radius circle fits (auto-zooms out if needed). */
   function applyRadiusZoomConstraint(map, radius) {
     if (!map) return;
+    if (get(analysisMode) !== "circle") return void map.setMaxZoom(mapMaxZoom);
     map.setMaxZoom(maxZoomForRadius(map, radius));
   }
 
   const drawAndCount = function (map, radius = get(circleRadius)) {
     if (!map || !map.getLayer("landuse")) return;
+    if (get(analysisMode) !== "circle") return; // shares come precomputed (districts.json)
 
     const canvas = document.getElementById("myCanvas");
 
@@ -366,6 +401,178 @@
     drawCanvasCircle(map, canvas, radius);
   };
 
+  // ---- Stadtteil / Bezirk mode (M5) ---------------------------------------------------
+  // The shares come from districts.json; the map shows all districts of the mode as dashed
+  // outlines (click to pick one), the chosen one double-dashed with a veil around it.
+
+  /** Below z10 there are no land-use tiles; the grey-blue map still shows. Fits Bergedorf. */
+  const DISTRICT_MIN_ZOOM = 9.5;
+  const EMPTY_FC = { type: "FeatureCollection", features: [] };
+  let mapReady = false;
+  let hoveredKey = null;
+  let districtError = false;
+
+  $: isDistrictMode = $analysisMode !== "circle";
+  $: districtFactsText = isDistrictMode ? districtFacts($selectedDistrict, $districtData, appText, $lang) : "";
+  // The title follows the language ("Bezirk …").
+  $: if (isDistrictMode && $selectedDistrict) $locationText = districtTitle($selectedDistrict, appText);
+
+  function ensureDistrictLayers() {
+    if (map.getSource("districts")) return;
+    map.addSource("districts", { type: "geojson", data: EMPTY_FC, promoteId: "key" });
+    map.addSource("district-veil", { type: "geojson", data: EMPTY_FC });
+    map.addSource("district-sel", { type: "geojson", data: EMPTY_FC });
+    map.addLayer({ id: "district-veil", type: "fill", source: "district-veil",
+      paint: { "fill-color": "#fff", "fill-opacity": 0.55 } });
+    map.addLayer({ id: "district-hit", type: "fill", source: "districts",
+      paint: { "fill-color": "#f6c", "fill-opacity": ["case", ["boolean", ["feature-state", "hover"], false], 0.3, 0] } });
+    map.addLayer({ id: "district-lines", type: "line", source: "districts",
+      paint: { "line-color": "#069", "line-width": 1.6, "line-opacity": 0.8, "line-dasharray": [2, 2] } });
+    // double-dashed edge like the circle: ink just outside, white on the line
+    map.addLayer({ id: "district-sel-ink", type: "line", source: "district-sel",
+      paint: { "line-color": "#1b1b1b", "line-width": 2, "line-offset": 2.5, "line-dasharray": [3.5, 2.5] } });
+    map.addLayer({ id: "district-sel-white", type: "line", source: "district-sel",
+      paint: { "line-color": "#fff", "line-width": 2, "line-dasharray": [3.5, 2.5] } });
+
+    map.on("click", "district-hit", (e) => {
+      const key = e.features?.[0]?.properties?.key;
+      const d = findDistrict(get(districtData), key);
+      if (d) $selectedDistrict = d;
+    });
+    map.on("mousemove", "district-hit", (e) => {
+      const f = e.features?.[0];
+      if (!f || f.properties.key === hoveredKey) return;
+      setHover(f.properties.key);
+      map.getCanvas().style.cursor = "pointer";
+      map.getCanvas().title = f.properties.name;
+    });
+    map.on("mouseleave", "district-hit", () => {
+      setHover(null);
+      map.getCanvas().style.cursor = "";
+      map.getCanvas().title = "";
+    });
+  }
+
+  function setHover(key) {
+    if (hoveredKey) map.setFeatureState({ source: "districts", id: hoveredKey }, { hover: false });
+    hoveredKey = key;
+    if (key) map.setFeatureState({ source: "districts", id: key }, { hover: true });
+  }
+
+  function setDistrictLayersVisible(visible) {
+    for (const id of DISTRICT_LAYER_IDS)
+      if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", visible ? "visible" : "none");
+  }
+
+  /** Room for the UI around the district: puzzle column + card (desktop), header + strip (phone). */
+  function districtPadding() {
+    const { width, height } = map.getContainer().getBoundingClientRect();
+    let p = get(isMobile)
+      ? { top: 140, bottom: 40, left: 24, right: 24 }
+      : { top: 90, bottom: 80, left: sidebarWidthLgPx + 70, right: Math.min(600, width * 0.4) };
+    // never ask for more padding than there is map
+    const fx = Math.min(1, (width - 80) / (p.left + p.right));
+    const fy = Math.min(1, (height - 80) / (p.top + p.bottom));
+    return { top: p.top * fy, bottom: p.bottom * fy, left: p.left * fx, right: p.right * fx };
+  }
+
+  function fitToDistrict(d, duration = 700) {
+    map.fitBounds(geometryBounds(mainlandGeometry(d.geometry)), {
+      padding: districtPadding(),
+      duration,
+      maxZoom: mapMaxZoom,
+    });
+  }
+
+  /** World polygon with the district cut out (the veil). */
+  function veilFeature(g) {
+    const polys = g.type === "Polygon" ? [g.coordinates] : g.coordinates;
+    const world = [[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]];
+    return { type: "Feature", properties: {},
+      geometry: { type: "Polygon", coordinates: [world, ...polys.map((rings) => [...rings[0]].reverse())] } };
+  }
+
+  /** Mode switch (also on load, once the style is ready). */
+  let appliedMode = "circle";
+  async function applyMode(mode) {
+    if (!map || !mapReady) return;
+    const previous = appliedMode;
+    appliedMode = mode;
+    if (mode === "circle") {
+      if (previous === "circle") return; // nothing to undo (first load)
+      setDistrictLayersVisible(false);
+      map.setMinZoom(mapMinZoom);
+      map.setMaxBounds(mapBounds);
+      applyRadiusZoomConstraint(map, get(circleRadius));
+      requestAnimationFrame(() => {
+        drawAndCount(map);
+        syncAnalysisUrlFromMap();
+      });
+      return;
+    }
+    const canvas = document.getElementById("myCanvas");
+    canvas?.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);
+    map.setMaxBounds(null); // Neuwerk lies outside mapBounds
+    map.setMinZoom(DISTRICT_MIN_ZOOM);
+    map.setMaxZoom(mapMaxZoom);
+
+    let data = get(districtData);
+    if (!data) {
+      try {
+        data = await loadDistricts();
+        districtError = false;
+      } catch (e) {
+        console.error(e);
+        districtError = true;
+        return;
+      }
+      $districtData = data;
+    }
+    if (get(analysisMode) !== mode) return; // switched again while loading
+
+    ensureDistrictLayers();
+    const list = districtsOf(data, mode);
+    map.getSource("districts").setData({
+      type: "FeatureCollection",
+      features: list.map((d) => ({ type: "Feature", properties: { key: d.key, name: d.name }, geometry: d.geometry })),
+    });
+    setDistrictLayersVisible(true);
+
+    const current = get(selectedDistrict);
+    const centre = getViewportCenterLngLat(map);
+    const pick =
+      findDistrict(data, pendingDistrictKey) ??
+      (current?.mode === mode ? current : null) ??
+      (current && mode === "bezirk" ? findDistrict(data, `bz:${current.bezirk}`) : null) ??
+      list.find((d) => containsPoint(d.geometry, centre)) ??
+      list[0];
+    pendingDistrictKey = null;
+    if (pick === current) showSelection(pick);
+    else $selectedDistrict = pick;
+  }
+
+  /** Puts the selected district on the map and its shares on the card. */
+  function showSelection(d) {
+    if (!map || !mapReady || !d || d.mode !== get(analysisMode) || !map.getSource("districts")) return;
+    const sel = { type: "Feature", properties: {}, geometry: d.geometry };
+    map.getSource("district-sel").setData(sel);
+    map.getSource("district-veil").setData(veilFeature(d.geometry));
+    const notSelected = ["!=", ["get", "key"], d.key];
+    map.setFilter("district-hit", notSelected);
+    map.setFilter("district-lines", notSelected);
+
+    const [[w, s], [e, n]] = geometryBounds(mainlandGeometry(d.geometry));
+    $mapCenter = [((w + e) / 2).toFixed(5), ((s + n) / 2).toFixed(5)];
+    $locationText = districtTitle(d, appText);
+    $totalSize = d.m2;
+    $areaSizes = d.sizes;
+    fitToDistrict(d);
+    syncAnalysisUrlFromMap();
+  }
+
+  $: applyMode($analysisMode, mapReady);
+  $: showSelection($selectedDistrict, mapReady);
+
   onMount(() => {
     map = new maplibregl.Map({
       container: "map", // container id
@@ -383,6 +590,7 @@
       canvasContextAttributes: { preserveDrawingBuffer: true },
     });
     analysisMap.set(map);
+    if (import.meta.env.DEV) window.__map = map; // debugging / headless checks
 
     function resizeMap() {
       if (map) map.resize();
@@ -416,7 +624,7 @@
       if (!parsed) return;
       applyCardParamsFromHash(withCardDefaults(parsed));
       blockAnalysisHashSync = false;
-      if (parsed.zoom !== undefined) {
+      if (parsed.zoom !== undefined && !parsed.district) {
         jumpToClampedAnalysisView({ zoom: parsed.zoom, center: [parsed.lng, parsed.lat] });
       }
       requestAnimationFrame(() => {
@@ -441,6 +649,7 @@
     });
 
     map.on("load", function () {
+      mapReady = true;
       resizeMap();
       applyRadiusZoomConstraint(map, get(circleRadius));
       applyBasemapVisibility(get(basemapId));
@@ -458,7 +667,13 @@
 
       function finishCircleViewportAlign() {
         const parsed = parseAnalysisHash(window.location.hash);
-        if (parsed?.zoom !== undefined) {
+        const district = get(analysisMode) !== "circle" ? get(selectedDistrict) : null;
+        if (district) {
+          // districts.json may already be there: frame the district, not the link's view
+          fitToDistrict(district, 0);
+        } else if (get(analysisMode) !== "circle") {
+          // still loading: the selection will frame itself
+        } else if (parsed?.zoom !== undefined) {
           jumpToClampedAnalysisView({ zoom: parsed.zoom, center: [parsed.lng, parsed.lat] });
         } else {
           jumpToClampedAnalysisView();
@@ -485,15 +700,13 @@
 
       map.on("moveend", function () {
         keepAnalysisPointInsideCity();
-        const canvas = document.getElementById("myCanvas");
-        drawCanvasCircle(map, canvas, $circleRadius);
+        if (!isDistrictMode) drawCanvasCircle(map, document.getElementById("myCanvas"), $circleRadius);
         scheduleLanduseRecompute(100);
       });
 
       map.on("zoomend", function () {
         keepAnalysisPointInsideCity();
-        const canvas = document.getElementById("myCanvas");
-        drawCanvasCircle(map, canvas, $circleRadius);
+        if (!isDistrictMode) drawCanvasCircle(map, document.getElementById("myCanvas"), $circleRadius);
         scheduleLanduseRecompute(100);
       });
     });
@@ -528,12 +741,21 @@
       <button type="button" class="zine-box" on:click={zoomInWithinCity} aria-label="Zoom in">+</button>
       <button type="button" class="zine-box" on:click={zoomOutWithinCity} aria-label="Zoom out">−</button>
     </div>
-    <span class="zine-tape" aria-hidden="true">{appText.map.radius}</span>
-    <div role="group" aria-label={appText.map.radiusAria} class="zine-pills">
-      {#each analysisRadiusOptions as r}
-        <button type="button" on:click={() => setRadius(r)} aria-pressed={$circleRadius === r}>{formatRadius(r)}</button>
-      {/each}
-    </div>
+    {#if isDistrictMode}
+      <span class="zine-tape" aria-hidden="true">{appText.mode[$analysisMode]}</span>
+      {#if districtError}
+        <div class="zine-box facts">{appText.district.loadError}</div>
+      {:else if districtFactsText}
+        <div class="zine-box facts">{districtFactsText}</div>
+      {/if}
+    {:else}
+      <span class="zine-tape" aria-hidden="true">{appText.map.radius}</span>
+      <div role="group" aria-label={appText.map.radiusAria} class="zine-pills">
+        {#each analysisRadiusOptions as r}
+          <button type="button" on:click={() => setRadius(r)} aria-pressed={$circleRadius === r}>{formatRadius(r)}</button>
+        {/each}
+      </div>
+    {/if}
   </div>
 
   <div class="themes pointer-events-auto" role="group" aria-label={appText.themes.label}>
@@ -585,6 +807,11 @@
   }
   .zoom .zine-box:hover {
     background-color: #fff;
+  }
+  .facts {
+    background: #fff;
+    padding: 4px 9px;
+    font-size: 12.5px;
   }
 
   .themes {

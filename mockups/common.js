@@ -86,7 +86,7 @@
     const cells = binary(entries(place).map(([k, v]) => ({ k, v })), 4, 4, W - 4, 502, []);
     for (const c of cells) {
       const x = c.x0 + 4, y = c.y0 + 4, w = c.x1 - c.x0 - 8, h = c.y1 - c.y0 - 8;
-      el("rect", { x, y, width: w, height: h, fill: CATS[c.k][1] }, svg);
+      el("rect", { x, y, width: Math.max(1, w), height: Math.max(1, h), fill: CATS[c.k][1] }, svg);
       if (w > 30 && h > 26) {
         const t = el("text", { x: x + w - 6, y: y + h - 8, "text-anchor": "end", "font-family": "Fira Mono", "font-size": 10, fill: "#111" }, svg);
         t.textContent = c.v + "%";
@@ -157,5 +157,5 @@
     document.body.appendChild(box);
   }
 
-  window.QF2 = { CATS, ORDER, PLACES, entries, ranked, renderCard, sentence, placeSwitcher, piecePath };
+  window.QF2 = { CATS, ORDER, PLACES, entries, ranked, renderCard, sentence, placeSwitcher, piecePath, miniMapPoint };
 })();

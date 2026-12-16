@@ -6,7 +6,7 @@
 <script>
   import { base } from "$app/paths";
   import PuzzlePiece from "./PuzzlePiece.svelte";
-  import Search from "$components/search/Search.svelte";
+  import FindStep from "$components/search/FindStep.svelte";
   import PostcardTextInput from "$components/postcard/PostcardTextInput.svelte";
   import ShowCoordinatesToggle from "$components/ShowCoordinatesToggle.svelte";
   import PrintAndDownload from "$components/PrintAndDownload.svelte";
@@ -51,8 +51,7 @@
     <PuzzlePiece edges={{ t: -1, b: 1, r: 1 }} {k} color="pink" active={activeStep === 1}
       on:focusin={activate(1)} on:pointerdown={activate(1)}>
       <h2 class="zine-step-title"><span class="n">1</span>{appText.steps.find}</h2>
-      <div class="gap"><Search /></div>
-      <p class="hint">{appText.steps.findHint}</p>
+      <FindStep />
     </PuzzlePiece>
 
     <PuzzlePiece edges={{ t: -1, b: 1, r: -1 }} {k} color="blue" active={activeStep === 2}
@@ -127,9 +126,5 @@
   }
   .gap {
     margin-top: 12px;
-  }
-  .hint {
-    margin: 8px 0 0;
-    font-size: 12.5px;
   }
 </style>

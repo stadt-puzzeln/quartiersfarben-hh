@@ -1,4 +1,5 @@
 import { getViewportCenterLngLat } from "./viewportAnalysisCenter.js";
+import { modeOfKey } from "$lib/districts.js";
 import {
   analysisRadiusInMeters,
   analysisRadiusOptions,
@@ -16,13 +17,15 @@ import {
 //   t     text on the front (default: empty → the Stadtteil name is shown)
 //   c     1 = show coordinates on the card
 //   lang  "de" | "en" (default defaultLanguage)
+//   d     Stadtteil / Bezirk mode (M5): "st:<Stadtteil key>" or "bz:<Bezirk id>"
+//         (default: none → circle mode). The map part is then just the current view.
 
 const SUPPORTED_LANGS = ["de", "en"];
 /** Keeps shared links sane; the front title shrinks to fit anyway. */
 const MAX_TEXT_LENGTH = 120;
 
 /**
- * @typedef {{ radius?: number, text?: string, coords?: boolean, lang?: string }} CardParams
+ * @typedef {{ radius?: number, text?: string, coords?: boolean, lang?: string, district?: string | null }} CardParams
  * @typedef {{ zoom: number, lat: number, lng: number }} MapView
  */
 
@@ -45,6 +48,8 @@ export function parseAnalysisHash(hashStr) {
   if (params.has("c")) card.coords = params.get("c") === "1";
   const lang = params.get("lang");
   if (lang && SUPPORTED_LANGS.includes(lang)) card.lang = lang;
+  const d = params.get("d");
+  if (d && modeOfKey(d)) card.district = d;
 
   const parts = path.split("/");
   const [zoom, lat, lng] = parts.slice(0, 3).map((p) => parseFloat(p));
@@ -75,6 +80,7 @@ export function formatAnalysisHash(map, card = {}) {
   if (text) extra.push(`t=${encodeURIComponent(text.slice(0, MAX_TEXT_LENGTH))}`);
   if (card.coords) extra.push("c=1");
   if (card.lang && card.lang !== defaultLanguage) extra.push(`lang=${card.lang}`);
+  if (card.district) extra.push(`d=${card.district}`);
 
   return `#${zoom}/${rLat}/${rLng}${extra.map((e) => `&${e}`).join("")}`;
 }
