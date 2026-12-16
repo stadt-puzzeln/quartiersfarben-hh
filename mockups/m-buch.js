@@ -10,22 +10,94 @@
   const stOf = (b) => inBezirk(b).sort((x, y) => coll.compare(x.name, y.name));
   const N = D.stadtteile.length;
 
+  // ---- options (the "Anpassen" panel) ---------------------------------------------------
+  const opt = {
+    title: "", // empty = automatic "Hamburg in N Postkarten"
+    sub: "",
+    dedication: "",
+    scope: "all", // "all" | "bz:<id>" | "custom"
+    custom: new Set(["Ottensen", "Altona-Altstadt", "St. Pauli", "Sternschanze", "Eimsbüttel", "Wilhelmsburg", "Finkenwerder"]),
+    order: "bezirk", // "bezirk" | "az"
+    bezirkCards: true,
+    layout: "karten", // "karten" = fronts only | "info" = card + info page per Stadtteil
+    fit: "full", // "full" = card scaled to the page (A6 → A5) | "taped" = real size on the page
+    intro: true,
+    compare: true,
+  };
+  const selected = () => D.stadtteile.filter((s) =>
+    opt.scope === "all" ? true : opt.scope === "custom" ? opt.custom.has(s.name) : "bz:" + s.bezirk === opt.scope);
+  const cardCount = () => {
+    const st = selected();
+    const bz = opt.bezirkCards && opt.order === "bezirk" ? bezirke.filter((b) => st.some((s) => s.bezirk === b.id)).length : 0;
+    return st.length + bz + (opt.scope === "all" ? 1 : 0);
+  };
+  const autoTitle = () => {
+    if (opt.scope.startsWith("bz:")) return `${bezirke.find((b) => "bz:" + b.id === opt.scope).name} in ${cardCount()} Postkarten`;
+    if (opt.scope === "custom") return `Mein Hamburg in ${cardCount()} Postkarten`;
+    return `Hamburg in ${cardCount()} Postkarten`;
+  };
+  const title = () => opt.title.trim() || autoTitle();
+
   // ---- page list ---------------------------------------------------------------------
-  // Page 1 is a right-hand page (the cover); then spreads. Bezirk openers and Stadtteil cards
-  // always sit on a left page, their partner on the right.
-  /** @type {{ kind: string, d?: any, part?: number, runner?: string }[]} */
-  const pages = [{ kind: "cover" }, { kind: "intro" }, { kind: "hamburg" }, { kind: "toc", part: 0 }, { kind: "toc", part: 1 }];
-  const firstPage = new Map(); // name → page index (for the contents and the jump list)
-  for (const b of bezirke) {
-    firstPage.set("bz:" + b.id, pages.length);
-    pages.push({ kind: "opener", d: b, runner: b.name }, { kind: "card", d: b, mode: "bezirk", runner: b.name });
-    for (const s of stOf(b)) {
-      firstPage.set(s.name, pages.length);
-      pages.push({ kind: "card", d: s, mode: "stadtteil", runner: b.name }, { kind: "info", d: s, runner: b.name });
+  // Page 1 is a right-hand page (the cover); then spreads. In the info layout a Stadtteil card
+  // always sits on a left page with its info page on the right (blank pages pad when needed).
+  /** @type {{ kind: string, d?: any, part?: number, runner?: string, rows?: any[] }[]} */
+  let pages = [];
+  let firstPage = new Map(); // key → page index (contents, chips, jump list)
+  function build() {
+    const st = selected();
+    const groups = opt.order === "bezirk"
+      ? bezirke.map((b) => ({ b, st: stOf(b).filter((s) => st.includes(s)) })).filter((g) => g.st.length)
+      : [{ b: null, st: st.slice().sort((x, y) => coll.compare(x.name, y.name)) }];
+    // contents rows (header rows count double), split into pages
+    const rows = [];
+    for (const g of groups) {
+      if (g.b) rows.push({ bz: g.b });
+      for (const s of g.st) rows.push({ s });
     }
+    if (opt.compare) rows.push({ cmp: true });
+    const tocPages = [];
+    let cur = [], used = 0;
+    for (const r of rows) {
+      const cap = tocPages.length === 0 ? 72 : 82, h = r.s ? 1 : 2;
+      if (used + h > cap) { tocPages.push(cur); cur = []; used = 0; }
+      cur.push(r); used += h;
+    }
+    tocPages.push(cur);
+
+    pages = [{ kind: "cover" }];
+    if (opt.dedication.trim()) pages.push({ kind: "dedication" });
+    if (opt.intro) pages.push({ kind: "intro" });
+    if (pages.length % 2 === 0 && tocPages.length > 1) pages.push({ kind: "blank" }); // contents as a spread
+    tocPages.forEach((rows, part) => pages.push({ kind: "toc", part, rows }));
+    if (opt.scope === "all") pages.push({ kind: "hamburg" });
+    firstPage = new Map();
+    const left = () => { if (opt.layout === "info" && pages.length % 2 === 0) pages.push({ kind: "blank" }); };
+    for (const g of groups) {
+      const runner = g.b ? g.b.name : "";
+      if (g.b && opt.bezirkCards) {
+        left();
+        firstPage.set("bz:" + g.b.id, pages.length);
+        if (opt.layout === "info") pages.push({ kind: "opener", d: g.b, runner });
+        pages.push({ kind: "card", d: g.b, mode: "bezirk", runner });
+      }
+      for (const s of g.st) {
+        left();
+        if (g.b && !firstPage.has("bz:" + g.b.id)) firstPage.set("bz:" + g.b.id, pages.length);
+        firstPage.set(s.name, pages.length);
+        pages.push({ kind: "card", d: s, mode: "stadtteil", runner });
+        if (opt.layout === "info") pages.push({ kind: "info", d: s, runner });
+      }
+    }
+    if (opt.compare) {
+      if (pages.length % 2 === 0) pages.push({ kind: "blank" });
+      firstPage.set("compare", pages.length);
+      pages.push({ kind: "compare", part: 0, runner: "Vergleich" }, { kind: "compare", part: 1, runner: "Vergleich" });
+    }
+    if (pages.length % 2 === 1) pages.push({ kind: "blank" }); // back cover on its own (left) page
+    pages.push({ kind: "back" });
+    firstPage.set("toc", pages.findIndex((p) => p.kind === "toc"));
   }
-  firstPage.set("compare", pages.length);
-  pages.push({ kind: "compare", part: 0, runner: "Vergleich" }, { kind: "compare", part: 1, runner: "Vergleich" }, { kind: "back" });
 
   // ---- facts -------------------------------------------------------------------------
   /** The land use where this Stadtteil ranks highest among all 104 (share ≥ 3 %). */
@@ -83,10 +155,12 @@
   // ---- page renderers ---------------------------------------------------------------
   function render(el, i) {
     const p = pages[i];
-    el.className = `page ${el.dataset.side} paper ${p ? (p.kind === "compare" ? "cmp" : p.kind) : "blank"}`;
-    if (!p) { el.className = `page ${el.dataset.side} blank`; el.innerHTML = ""; return; }
-    const folio = i > 0 && p.kind !== "back" && p.kind !== "compare" ? `<span class="folio">${i + 1}</span>` : "";
-    const runner = p.runner ? `<span class="runner">${p.runner}</span>` : "";
+    if (!p) { el.className = `page ${el.dataset.side} void`; el.innerHTML = ""; return; }
+    const full = p.kind === "card" && opt.fit === "full";
+    el.className = `page ${el.dataset.side} paper ${p.kind === "compare" ? "cmp" : p.kind}${full ? " full" : ""}`;
+    if (p.kind === "blank") { el.innerHTML = ""; return; }
+    const folio = i > 0 && !full && !["back", "compare", "cover"].includes(p.kind) ? `<span class="folio">${i + 1}</span>` : "";
+    const runner = p.runner && !full ? `<span class="runner">${p.runner}</span>` : "";
     el.innerHTML = `${runner}<div class="pg"></div>${folio}`;
     const pg = el.querySelector(".pg");
     RENDER[p.kind](pg, p);
@@ -94,10 +168,17 @@
 
   const RENDER = {
     cover(pg) {
+      const lines = splitTitle(title());
+      const longest = Math.max(...lines.map((l) => l.length));
+      const st = selected();
+      const cols = Math.max(8, Math.ceil(Math.sqrt(st.length * 1.3)));
       pg.innerHTML = `<div><span class="tape">Viddelfarven</span></div>
-        <h1><span class="a">Hamburg</span><span class="b">in ${N + 7}</span><span>Postkarten</span></h1>
-        <div class="mosaic">${D.stadtteile.map((s) => { const k = ORDER.reduce((a, c) => ((s.mix[c] || 0) > (s.mix[a] || 0) ? c : a)); return `<i style="background:${CATS[k][1]}" title="${s.name}"></i>`; }).join("")}</div>
-        <p class="sub">Wie Hamburg seine Fläche nutzt: alle 7 Bezirke und ${N} Stadtteile, jede Farbe eine Nutzung.</p>`;
+        <h1 style="font-size:${Math.min(52, Math.floor(560 / longest))}px">${lines.map((l, i) => `<span class="${["a", "b", ""][i] || ""}">${esc(l)}</span>`).join("")}</h1>
+        <div class="mosaic" style="grid-template-columns:repeat(${cols},1fr)">${st.map((s) => { const k = ORDER.reduce((a, c) => ((s.mix[c] || 0) > (s.mix[a] || 0) ? c : a)); return `<i style="background:${CATS[k][1]}" title="${s.name}"></i>`; }).join("")}</div>
+        <p class="sub">${esc(opt.sub.trim() || autoSub())}</p>`;
+    },
+    dedication(pg) {
+      pg.innerHTML = `<p class="dedi">${esc(opt.dedication).replace(/\n/g, "<br>")}</p>`;
     },
     intro(pg) {
       pg.innerHTML = `<h2 style="font-size:24px;font-weight:900">So liest du die Karten</h2>
@@ -107,12 +188,12 @@
         <p style="font-size:10px;color:#555;margin-top:auto">Daten: Urban Data Platform Hamburg (LGV), dl-de/by-2-0 · Karten: GeoBasisKarten Hamburg (LGV) · Idee: Kiezcolors (CityLAB Berlin), Grätzlfarben (TU Wien), Quartierfarben (Basel)</p>`;
     },
     toc(pg, p) {
-      const half = p.part === 0 ? bezirke.slice(0, 4) : bezirke.slice(4);
+      const a = (key, name, cls = "") => `<a class="${cls}" data-page="${firstPage.get(key)}"><span>${name}</span><span>${firstPage.get(key) + 1}</span></a>`;
+      const few = selected().length < 30;
       pg.innerHTML = `${p.part === 0 ? `<h2 style="font-size:24px;font-weight:900;margin-bottom:4px">Inhalt</h2>` : ""}
-        <div class="toc" style="columns:2;column-gap:16px;font-size:9.5px;line-height:1.3">${half.map((b) =>
-          `<div style="break-inside:avoid"><a class="bz" data-page="${firstPage.get("bz:" + b.id)}"><span>${b.name}</span><span>${firstPage.get("bz:" + b.id) + 1}</span></a>
-          ${stOf(b).map((s) => `<a data-page="${firstPage.get(s.name)}"><span>${s.name}</span><span>${firstPage.get(s.name) + 1}</span></a>`).join("")}</div>`).join("")}
-          ${p.part === 1 ? `<a class="bz" data-page="${firstPage.get("compare")}"><span>Vergleich</span><span>${firstPage.get("compare") + 1}</span></a>` : ""}</div>`;
+        <div class="toc" style="columns:${few ? 1 : 2};column-gap:16px;font-size:${few ? 12 : 9.5}px;line-height:${few ? 1.55 : 1.3}">${p.rows.map((r) =>
+          r.bz ? (firstPage.has("bz:" + r.bz.id) ? a("bz:" + r.bz.id, r.bz.name, "bz") : "")
+          : r.s ? a(r.s.name, r.s.name) : a("compare", "Vergleich", "bz")).join("")}</div>`;
     },
     hamburg(pg) {
       pg.innerHTML = `<div class="cardbox"><svg></svg></div>`;
@@ -129,7 +210,7 @@
       mapClip(svg, b, st, 352, Math.max(200, box.height - 150), { label: false });
     },
     card(pg, p) {
-      pg.innerHTML = `<div class="cardbox"><svg></svg></div>`;
+      pg.innerHTML = opt.fit === "full" ? `<svg preserveAspectRatio="xMidYMid slice"></svg>` : `<div class="cardbox"><svg></svg></div>`;
       front(pg.querySelector("svg"), p.d, p.mode);
     },
     info(pg, p) {
@@ -140,12 +221,12 @@
       mapClip(pg.querySelector("svg"), s, nb, 352, 250);
     },
     compare(pg, p) {
-      const sorted = D.stadtteile.slice().sort((a, b) => (b.mix[sortKey] || 0) - (a.mix[sortKey] || 0));
-      const half = 44; // the left page also carries the title and the sort buttons
+      const sorted = selected().sort((a, b) => (b.mix[sortKey] || 0) - (a.mix[sortKey] || 0));
+      const half = Math.min(44, Math.ceil(sorted.length / 2)); // the left page also carries the title and the sort buttons
       const rows = p.part === 0 ? sorted.slice(0, half) : sorted.slice(half);
       const off = p.part === 0 ? 0 : half;
       pg.innerHTML = (p.part === 0
-        ? `<h2>Hamburg im Vergleich</h2><div class="note">Alle ${N} Stadtteile, sortiert nach ${CATS[sortKey][0]}:</div>
+        ? `<h2>Im Vergleich</h2><div class="note">${sorted.length === N ? "Alle " : ""}${sorted.length} Stadtteile, sortiert nach ${CATS[sortKey][0]}:</div>
            <div class="sortby">${ORDER.map((k) => `<button data-k="${k}" class="${k === sortKey ? "on" : ""}"><i style="background:${CATS[k][1]}"></i>${CATS[k][0]}</button>`).join("")}</div>`
         : `<div class="note" style="margin-top:8px">… Fortsetzung</div>`) +
         `<div class="bars">${rows.map((s, i) => `<div>${off + i + 1}. ${s.name}</div><div class="cb">${[sortKey, ...ORDER.filter((k) => k !== sortKey)].filter((k) => s.mix[k]).map((k) => `<i style="width:${s.mix[k]}%;background:${CATS[k][1]}"></i>`).join("")}</div><div class="r">${s.mix[sortKey] || 0} %</div>`).join("")}</div>`;
@@ -157,6 +238,25 @@
         <img src="../static/qr.svg" width="90" height="90" alt="" /></div>`;
     },
   };
+
+  const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  /** Up to three cover lines of similar length (pink, blue, ink). */
+  function splitTitle(t) {
+    const words = t.split(/\s+/);
+    if (words.length <= 3) return words;
+    const target = t.length / 3, lines = [""];
+    for (const w of words) {
+      const l = lines[lines.length - 1];
+      if (l && l.length + w.length / 2 > target && lines.length < 3) lines.push(w);
+      else lines[lines.length - 1] = l ? l + " " + w : w;
+    }
+    return lines;
+  }
+  function autoSub() {
+    const n = selected().length;
+    if (opt.scope === "all") return `Wie Hamburg seine Fläche nutzt: alle 7 Bezirke und ${N} Stadtteile, jede Farbe eine Nutzung.`;
+    return `Wie ${n === 1 ? "ein Stadtteil" : n + " Stadtteile"} ihre Fläche nutzen, jede Farbe eine Nutzung.`;
+  }
 
   /** Hamburg card: subtitle and facts box (renderCard writes coordinates there). */
   function fixFront(svg, subtitle, facts) {
@@ -175,7 +275,7 @@
   let sortKey = "greenspace";
   let spread = 0; // spread k shows pages 2k-1 (left) and 2k (right)
   let page = 0; // single-page mode
-  const spreads = Math.ceil((pages.length + 1) / 2);
+  const spreads = () => Math.ceil((pages.length + 1) / 2);
   let busy = false;
 
   function pageEl(side, i) {
@@ -200,11 +300,13 @@
   function updateNav() {
     const i = single() ? page : 2 * spread;
     const p = pages[Math.min(i, pages.length - 1)] ?? pages[i - 1];
+    const lp = single() ? null : pages[2 * spread - 1];
     $("prev").disabled = single() ? page === 0 : spread === 0;
-    $("next").disabled = single() ? page === pages.length - 1 : spread === spreads - 1;
+    $("next").disabled = single() ? page === pages.length - 1 : spread === spreads() - 1;
     const nums = single() ? `Seite ${page + 1}` : spread === 0 ? "Umschlag" : `Seite ${2 * spread}–${Math.min(2 * spread + 1, pages.length)}`;
-    const what = p?.d ? (p.mode === "bezirk" || p.kind === "opener" ? "Bezirk " + p.d.name : p.d.name) : { toc: "Inhalt", intro: "Einleitung", hamburg: "Hamburg", compare: "Vergleich", cover: "", back: "Rückseite" }[p?.kind] ?? "";
-    $("where").textContent = `${nums}${what ? " · " + what : ""}`;
+    const what = p?.kind === "blank" ? "" : p?.d ? (p.mode === "bezirk" || p.kind === "opener" ? "Bezirk " + p.d.name : p.d.name) : { toc: "Inhalt", intro: "Einleitung", dedication: "Widmung", hamburg: "Hamburg", compare: "Vergleich", cover: "", back: "Rückseite" }[p?.kind] ?? "";
+    const both = lp?.kind === "card" && p?.kind === "card" ? `${lp.d.name} / ${p.d.name}` : "";
+    $("where").textContent = `${nums}${both || what ? " · " + (both || what) : ""}`;
     const bzNow = p?.runner;
     document.querySelectorAll("#chips .chip").forEach((c) => c.classList.toggle("on", c.textContent === bzNow));
     const sel = p?.kind === "card" && p.mode === "stadtteil" ? p.d.name : p?.kind === "info" ? p.d.name : "";
@@ -217,7 +319,7 @@
     if (busy) return;
     if (single()) { page = Math.max(0, Math.min(pages.length - 1, page + dir)); return draw(); }
     const to = spread + dir;
-    if (to < 0 || to >= spreads) return;
+    if (to < 0 || to >= spreads()) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { spread = to; return draw(); }
     busy = true;
     book.innerHTML = "";
@@ -248,7 +350,7 @@
   $("prev").onclick = () => turn(-1);
   $("next").onclick = () => turn(1);
   addEventListener("keydown", (e) => {
-    if (e.target.closest?.("select")) return;
+    if (e.target.closest?.("select, input, textarea")) return;
     if (e.key === "ArrowRight") turn(1);
     if (e.key === "ArrowLeft") turn(-1);
   });
@@ -266,13 +368,90 @@
     const s = e.target.closest(".sortby button");
     if (s) { sortKey = s.dataset.k; draw(); }
   });
-  document.querySelector("[data-go=toc]").onclick = () => goToPage(3);
-  $("chips").innerHTML = bezirke.map((b) => `<button class="chip" data-page="${firstPage.get("bz:" + b.id)}">${b.name}</button>`).join(" ");
-  $("chips").onclick = (e) => { const c = e.target.closest("[data-page]"); if (c) goToPage(+c.dataset.page); };
-  $("jump").innerHTML = `<option value="">Stadtteil aufschlagen …</option>` +
-    D.stadtteile.slice().sort((a, b) => coll.compare(a.name, b.name)).map((s) => `<option>${s.name}</option>`).join("");
+  document.querySelector("[data-go=toc]").onclick = () => goToPage(firstPage.get("toc"));
+  $("chips").onclick = (e) => { const c = e.target.closest("[data-key]"); if (c) goToPage(firstPage.get(c.dataset.key)); };
   $("jump").onchange = (e) => { if (e.target.value) goToPage(firstPage.get(e.target.value)); };
+  function refreshJump() {
+    $("chips").innerHTML = bezirke.filter((b) => firstPage.has("bz:" + b.id))
+      .map((b) => `<button class="chip" data-key="bz:${b.id}">${b.name}</button>`).join(" ");
+    $("jump").innerHTML = `<option value="">Stadtteil aufschlagen …</option>` +
+      selected().sort((a, b) => coll.compare(a.name, b.name)).map((s) => `<option>${s.name}</option>`).join("");
+  }
 
+  // ---- the "Anpassen" panel ------------------------------------------------------------
+  const panel = $("panel");
+  $("customize").onclick = () => {
+    panel.hidden = !panel.hidden;
+    $("customize").classList.toggle("on", !panel.hidden);
+    document.body.classList.toggle("panel-open", !panel.hidden);
+  };
+  $("panel-close").onclick = () => $("customize").click();
+  function renderPanel() {
+    const pills = (name, items) => `<div class="pills" role="radiogroup">${items.map(([v, l]) =>
+      `<label><input type="radio" name="${name}" value="${v}" ${String(opt[name]) === v ? "checked" : ""}><span>${l}</span></label>`).join("")}</div>`;
+    $("panel-body").innerHTML = `
+      <label class="f">Titel<input name="title" value="${esc(opt.title)}" placeholder="${esc(autoTitle())}"></label>
+      <label class="f">Untertitel<input name="sub" value="${esc(opt.sub)}" placeholder="automatisch"></label>
+      <label class="f">Widmung <small>(eigene Seite nach dem Umschlag)</small><textarea name="dedication" rows="2" placeholder="z. B. Für Oma Inge, die jeden Stadtteil kennt">${esc(opt.dedication)}</textarea></label>
+      <div class="f">Welche Karten?
+        <select name="scope"><option value="all">Ganz Hamburg</option>${bezirke.map((b) => `<option value="bz:${b.id}">Bezirk ${b.name}</option>`).join("")}<option value="custom">Eigene Auswahl …</option></select></div>
+      ${opt.scope === "custom" ? `<div class="f pick"><input name="filter" placeholder="Stadtteil filtern …" value="${esc(filter)}">
+        <div class="picklist">${bezirke.map((b) => { const sts = stOf(b).filter((s) => matches(s.name)); if (!sts.length) return "";
+          const on = sts.filter((s) => opt.custom.has(s.name)).length;
+          return `<label class="bzrow"><input type="checkbox" data-bz="${b.id}" ${on === sts.length ? "checked" : ""}>${b.name} <small>${on}/${sts.length}</small></label>` +
+            sts.map((s) => `<label><input type="checkbox" data-st="${esc(s.name)}" ${opt.custom.has(s.name) ? "checked" : ""}>${s.name}</label>`).join(""); }).join("")}</div>
+        <small>${opt.custom.size} ausgewählt</small></div>` : ""}
+      <div class="f">Reihenfolge${pills("order", [["bezirk", "nach Bezirken"], ["az", "A–Z"]])}</div>
+      <div class="f">Karte auf der Seite${pills("fit", [["full", "seitenfüllend"], ["taped", "Originalgröße, aufgeklebt"]])}</div>
+      <div class="f">Seiten${pills("layout", [["karten", "nur Vorderseiten"], ["info", "+ Infoseite je Stadtteil"]])}</div>
+      <div class="f checks">
+        <label><input type="checkbox" name="bezirkCards" ${opt.bezirkCards ? "checked" : ""} ${opt.order === "az" ? "disabled" : ""}> Bezirkskarte als Kapitelanfang</label>
+        <label><input type="checkbox" name="intro" ${opt.intro ? "checked" : ""}> Einleitung „So liest du die Karten“</label>
+        <label><input type="checkbox" name="compare" ${opt.compare ? "checked" : ""}> Vergleich am Ende</label>
+      </div>
+      <p class="sum">${cardCount()} Karten · ${pages.length} Seiten</p>
+      <button class="zine-go" disabled title="Im Mockup noch ohne Funktion">Als PDF fürs Buch herunterladen</button>`;
+    panel.querySelector("[name=scope]").value = opt.scope;
+  }
+  let filter = "";
+  const fold = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const matches = (name) => !filter || fold(name).includes(fold(filter));
+  /** Rebuild the book and stay on (or near) the page that was open. */
+  function rebuild() {
+    const was = pages[single() ? page : Math.max(0, 2 * spread - 1)];
+    build();
+    const key = was?.d ? (was.mode === "bezirk" || was.kind === "opener" ? "bz:" + was.d.id : was.d.name) : null;
+    const i = key && firstPage.has(key) ? firstPage.get(key) : Math.min(single() ? page : 2 * spread, pages.length - 1);
+    if (single()) page = i; else spread = Math.floor((i + 1) / 2);
+    refreshJump();
+    draw();
+  }
+  let typing;
+  panel.addEventListener("input", (e) => {
+    const t = e.target;
+    if (t.name === "filter") { filter = t.value; renderPanel(); const f = panel.querySelector("[name=filter]"); f.focus(); f.setSelectionRange(f.value.length, f.value.length); return; }
+    if (["title", "sub", "dedication"].includes(t.name)) {
+      opt[t.name] = t.value;
+      clearTimeout(typing);
+      typing = setTimeout(() => { rebuild(); panel.querySelector(".sum").textContent = `${cardCount()} Karten · ${pages.length} Seiten`; }, 250);
+      return;
+    }
+  });
+  panel.addEventListener("change", (e) => {
+    const t = e.target;
+    if (t.dataset.st) { t.checked ? opt.custom.add(t.dataset.st) : opt.custom.delete(t.dataset.st); }
+    else if (t.dataset.bz) { const b = bezirke.find((x) => x.id === t.dataset.bz); for (const s of stOf(b).filter((s) => matches(s.name))) t.checked ? opt.custom.add(s.name) : opt.custom.delete(s.name); }
+    else if (t.type === "checkbox") opt[t.name] = t.checked;
+    else if (t.name && t.name in opt && !["title", "sub", "dedication"].includes(t.name)) opt[t.name] = t.value;
+    else return;
+    if (opt.scope === "custom" && !opt.custom.size) opt.custom.add("Ottensen");
+    rebuild();
+    renderPanel();
+  });
+
+  build();
+  refreshJump();
+  renderPanel();
   const m = location.hash.match(/p=(\d+)/);
   if (m) { const i = +m[1] - 1; if (single()) page = i; else spread = Math.floor((i + 1) / 2); }
   addEventListener("resize", draw);
