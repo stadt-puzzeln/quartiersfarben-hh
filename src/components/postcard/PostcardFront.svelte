@@ -5,13 +5,8 @@ https://github.com/d3/d3-hierarchy
 https://observablehq.com/@d3/treemap
  -->
 <script>
-  import {
-    hierarchy,
-    treemap as treemapLayout,
-    treemapBinary,
-  } from "d3-hierarchy";
-  import { select } from "d3-selection";
-  import { geoMercator, geoPath } from "d3-geo";
+  // Drawing lives in $lib/postcardFrontDraw.js (shared with the book, /buch); this component
+  // feeds it from the app's stores and keeps the SVG in the `svg` store for the exports.
   import {
     areaSizes,
     svg,
@@ -25,32 +20,15 @@ https://observablehq.com/@d3/treemap
     selectedDistrict,
     districtData,
   } from "$lib/stores.js";
-  import { districtFacts, mainlandGeometry } from "$lib/districts.js";
-  import {
-    categories,
-    postcardMargin,
-  } from "$lib/settings.js";
-  import { FONT_STACK_MONO } from "$lib/fontMono.js";
-  import { buildTreemapData } from "$lib/postcardTreemap.js";
-  import { FRONT } from "$lib/postcardFormat.js";
-  import { textWidth, loadFonts } from "$lib/svgTextWrap.js";
+  import { districtFacts } from "$lib/districts.js";
+  import { drawFrontBase, drawFrontTitle, TITLE_FONT_SIZE } from "$lib/postcardFrontDraw.js";
+  import { loadFonts } from "$lib/svgTextWrap.js";
   import { onMount } from "svelte";
 
-  import geojson from "$lib/borders.js";
-  import { miniMapOutline } from "$lib/geo/miniMapOutline.js";
+  import en from "$locales/en.json";
+  import de from "$locales/de.json";
 
-  /* Title block (M3 "Zine" look): mono title on a pink highlighter stroke, a light line
-     saying what the card shows, coordinates in a dashed blue box. Left-aligned. */
-  const TEXT_X = 14;
-  const TITLE_BASELINE = 548;
-  const TITLE_FONT_SIZE = 30;
-  const TITLE_FONT_MIN = 14;
-  /** Room on the right for the mini-map */
-  const TITLE_MAX_W = 444 - TEXT_X - 96;
-  const SUBTITLE_BASELINE = 570;
-  const COORDS_BASELINE = 604;
-  const HIGHLIGHT = "#f6c";
-  const COORDS_COLOR = "#069";
+  $: appText = $lang === "en" ? en : de;
 
   /** WGS84 degrees on postcard (5 digits after decimal point). */
   function formatCoordForLabel(value) {
@@ -63,114 +41,11 @@ https://observablehq.com/@d3/treemap
     return `${formatCoordForLabel(center[1])} N · ${formatCoordForLabel(center[0])} E`;
   }
 
-  function fitTitleSize(text) {
-    let size = TITLE_FONT_SIZE;
-    while (size > TITLE_FONT_MIN && textWidth(text, { fontSize: size, fontFamily: FONT_STACK_MONO }) > TITLE_MAX_W) {
-      size -= 0.5;
-    }
-    return size;
+  function resolveTitleText(customText, autoText) {
+    if (customText && customText.trim()) return customText;
+    if (autoText && autoText.trim()) return autoText;
+    return "";
   }
-
-  /** (Re)draws the title, subtitle and coordinates below the treemap. */
-  function drawTitleBlock() {
-    if (!$svg) return;
-    $svg.selectAll(".title-block").remove();
-    const g = $svg.append("g").attr("class", "title-block");
-    const title = resolveTitleText($textVis, $locationText);
-    if (title) {
-      const size = fitTitleSize(title);
-      const w = textWidth(title, { fontSize: size, fontFamily: FONT_STACK_MONO });
-      g.append("rect")
-        .attr("x", TEXT_X - 4)
-        .attr("y", TITLE_BASELINE - size * 0.42)
-        .attr("width", w + 8)
-        .attr("height", size * 0.5)
-        .attr("fill", HIGHLIGHT)
-        .attr("opacity", 0.75)
-        .attr("transform", `rotate(-0.6 ${TEXT_X} ${TITLE_BASELINE})`);
-      g.append("text")
-        .attr("class", "title-text")
-        .attr("x", TEXT_X)
-        .attr("y", TITLE_BASELINE)
-        .attr("font-family", FONT_STACK_MONO)
-        .attr("font-size", size)
-        .attr("fill", "#1b1b1b")
-        .text(title);
-    }
-    g.append("text")
-      .attr("x", TEXT_X)
-      .attr("y", SUBTITLE_BASELINE)
-      .attr("font-family", FONT_STACK_MONO)
-      .attr("font-size", 12)
-      .attr("fill", "#1b1b1b")
-      .text(subtitleText());
-    const line = $analysisMode === "circle" ? coordinatesLineText($mapCenter) : districtFacts($selectedDistrict, $districtData, appText, $lang);
-    if ($showCoordinates && line) {
-      const fs = 10.5;
-      const w = textWidth(line, { fontSize: fs, fontFamily: FONT_STACK_MONO });
-      g.append("rect")
-        .attr("x", TEXT_X - 6)
-        .attr("y", COORDS_BASELINE - fs - 3)
-        .attr("width", w + 12)
-        .attr("height", fs + 9)
-        .attr("fill", "none")
-        .attr("stroke", COORDS_COLOR)
-        .attr("stroke-width", 1)
-        .attr("stroke-dasharray", "3 2");
-      g.append("text")
-        .attr("class", "coordinates-text")
-        .attr("x", TEXT_X)
-        .attr("y", COORDS_BASELINE)
-        .attr("font-family", FONT_STACK_MONO)
-        .attr("font-size", fs)
-        .attr("fill", COORDS_COLOR)
-        .text(line);
-    }
-  }
-
-  let fontsReady = 0;
-  onMount(() => {
-    loadFonts([`${TITLE_FONT_SIZE}px "Fira Mono"`]).then(() => (fontsReady += 1));
-  });
-
-  let projection;
-  const borders = miniMapOutline(geojson());
-  /** Location marker on the mini-map (viewBox units; 3 ≈ 1.4 mm dot on A6) */
-  const MINI_MAP_MARKER_R = 3;
-
-  import en from "$locales/en.json";
-  import de from "$locales/de.json";
-
-  let appText = {};
-  $: {
-    if ($lang === "en") {
-      appText = en;
-    } else {
-      appText = de;
-    }
-  }
-
-  /** Horizontal inset for scale math — matches mx-[1.5rem] / sm:mx-[2rem] (DDS maps px-8 to 8px!) */
-
-  let treemap;
-  function sumByCount(d) {
-    return d.size;
-  }
-  /** Layout units; the viewBox maps exactly onto the trim size (see postcardFormat.js). */
-  const width = FRONT.vbW,
-    height = FRONT.vbH;
-
-  let visWrapper;
-
-  function dataUpdated(size) {
-    if (!size) return;
-    const data = buildTreemapData(size, categories, $lang);
-    redraw(data);
-    drawTitleBlock();
-  }
-
-  $: dataUpdated($areaSizes);
-  $: $svg, $textVis, $locationText, $showCoordinates, $mapCenter, $circleRadius, $analysisMode, $selectedDistrict, $districtData, appText, fontsReady, drawTitleBlock();
 
   function subtitleText() {
     const f = appText.postcard?.front ?? {};
@@ -179,199 +54,40 @@ https://observablehq.com/@d3/treemap
     return (f.subtitle ?? "").replace("{r}", String($circleRadius ?? ""));
   }
 
-  /** The district in d3-geo winding (clockwise exterior rings), mainland only. */
-  function districtForMiniMap(d) {
-    const g = mainlandGeometry(d.geometry);
-    return { type: "Feature", properties: {},
-      geometry: { type: "MultiPolygon", coordinates: g.coordinates.map((rings) => rings.map((r) => [...r].reverse())) } };
+  /** (Re)draws the title, subtitle and coordinates below the treemap. */
+  function drawTitleBlock() {
+    if (!$svg) return;
+    const line = $analysisMode === "circle" ? coordinatesLineText($mapCenter) : districtFacts($selectedDistrict, $districtData, appText, $lang);
+    drawFrontTitle($svg, {
+      title: resolveTitleText($textVis, $locationText),
+      subtitle: subtitleText(),
+      facts: $showCoordinates ? line : "",
+    });
   }
 
-  function resolveTitleText(customText, autoText) {
-    if (customText && customText.trim()) return customText;
-    if (autoText && autoText.trim()) return autoText;
-    return "";
-  }
+  let fontsReady = 0;
+  onMount(() => {
+    loadFonts([`${TITLE_FONT_SIZE}px "Fira Mono"`]).then(() => (fontsReady += 1));
+  });
 
-  function redraw(data) {
-    if ($svg) {
-      $svg.remove();
-    }
+  let visWrapper;
 
-
-    $svg = select(visWrapper)
-      .append("svg")
-      .attr("width", FRONT.widthMm + "mm")
-      .attr("height", FRONT.heightMm + "mm")
-      .attr("viewBox", `0 0 ${width} ${height}`)
-      .attr("xmlns", "http://www.w3.org/2000/svg")
-      .attr("class", "postcard inline")
-      // On screen: 1 layout unit = 1 CSS px. Exports set their own size (postcardExport.js).
-      .attr(
-        "style",
-        `print-color-adjust: exact; width: ${width}px; height: ${height}px;`,
-      ); // print-color-adjust preserves the background when printing
-
-    const bg = $svg
-      .append("rect")
-      .attr("x", 0)
-      .attr("y", 0)
-      .attr("width", width)
-      .attr("height", height)
-      .attr("fill", "#fff");
-
-    treemap = treemapLayout()
-      .tile(treemapBinary)
-      .size([width - 2 * postcardMargin, height - 112])
-      .round(true)
-      .paddingOuter(6)
-      .paddingInner(8);
-
-    const root = hierarchy(data);
-    treemap(root.sum(sumByCount));
-
-    let cell = $svg
-      .selectAll("g.cell")
-      .data(root.leaves())
-      .enter()
-      .append("g")
-      .attr("class", "cell")
-      .attr("transform", function (d) {
-        return (
-          "translate(" +
-          (d.x0 + postcardMargin) +
-          "," +
-          (d.y0 + postcardMargin) +
-          ")"
-        );
-      });
-
-    let rect = cell
-      .append("rect")
-      .attr("id", function (d) {
-        // return d.data.id;
-      })
-      .attr("width", function (d) {
-        return d.x1 - d.x0;
-      })
-      .attr("height", function (d) {
-        return d.y1 - d.y0;
-      })
-      .attr("fill", function (d) {
-        return d.data.color; // color(d.parent.data.id);
-      })
-      ;
-
-    let titleFunc = (d) =>
-      d.data.label +
-      ": " +
-      (d.data.size < 2 ? d.data.size.toFixed(1) : Math.round(d.data.size)) +
-      "%";
-    rect.append("title").text(titleFunc);
-
-    let txt = cell
-      .append("text")
-      .attr("x", function (d) {
-        return d.x1 - d.x0 - 5;
-      })
-      .attr("y", function (d) {
-        return d.y1 - d.y0 - 10;
-      })
-      .attr("text-anchor", "end")
-      .attr("font-family", FONT_STACK_MONO)
-      .attr("font-size", 10)
-      .text(function (d) {
-        const w = d.x1 - d.x0;
-        const h = d.y1 - d.y0;
-        if (w < 26 || h < 26) return;
-        return Math.round(d.data.size).toString() + "%";
-      })
-      .attr("fill", function (d) {
-        return "#000000";
-      })
-      .style("cursor", "default");
-
-    txt.append("title").text(titleFunc);
-
-    $svg
-      .append("text")
-      .attr(
-        "transform",
-        "translate(" +
-          width / 2 +
-          "," +
-          (height * 0.95 - 0 * postcardMargin) +
-          ")",
-      )
-      .attr("text-anchor", "middle")
-      .attr("font-family", FONT_STACK_MONO)
-      .attr("font-size", 9)
-      .attr("fill", "#1b1b1b")
-      .text(appText.postcard.front.footer);
-
-    const mapWidth = 60; // in viewBox units
-    const mapHeight = 60;
-    const map = $svg.append("g").attr("class", "mini-map");
-
-    projection = geoMercator().fitSize([mapWidth, mapHeight], borders);
-    const path = geoPath().projection(projection);
-
-    map
-      .selectAll("path")
-      .data(borders.features)
-      .enter()
-      .append("path")
-      .attr("d", path)
-      .attr("stroke", "#1b1b1b")
-      .attr("fill", "none")
-      .attr("stroke-width", 0.7)
-      .attr("stroke-opacity", 1)
-      .attr("vector-effect", "non-scaling-stroke");
-
-    // Stadtteil/Bezirk: the district itself, filled pink.
+  function dataUpdated(size) {
+    if (!size) return;
+    if ($svg) $svg.remove();
     const district = $analysisMode !== "circle" && $selectedDistrict?.mode === $analysisMode ? $selectedDistrict : null;
-    let districtTiny = false;
-    if (district) {
-      const shape = districtForMiniMap(district);
-      const [[bx0, by0], [bx1, by1]] = path.bounds(shape);
-      // small Stadtteile are a speck at this scale: mark them with the dot as well
-      districtTiny = Math.max(bx1 - bx0, by1 - by0) < 6;
-      map
-        .append("path")
-        .attr("class", "mini-map-district")
-        .attr("d", path(shape))
-        .attr("fill", "#f6c")
-        .attr("stroke", "#1b1b1b")
-        .attr("stroke-width", 0.6)
-        .attr("vector-effect", "non-scaling-stroke");
-    }
-
-    // Dot for the location: the analysis circle itself would be < 1 px at this scale.
-    const marker = district && !districtTiny ? null : projection([Number($mapCenter[0]), Number($mapCenter[1])]);
-    if (marker) {
-      map
-        .append("circle")
-        .attr("class", "mini-map-marker")
-        .attr("cx", marker[0])
-        .attr("cy", marker[1])
-        .attr("r", MINI_MAP_MARKER_R)
-        .attr("fill", "#fff")
-        .attr("stroke", "#1b1b1b")
-        .attr("stroke-width", 1);
-      map
-        .append("circle")
-        .attr("cx", marker[0])
-        .attr("cy", marker[1])
-        .attr("r", 1.2)
-        .attr("fill", "#1b1b1b");
-    }
-
-    // Park in bottom-right, inside postcard margin
-    map.attr(
-      "transform",
-      `translate(${width - postcardMargin - mapWidth - 10},
-                   ${height - postcardMargin - mapHeight - 10})`,
-    );
+    $svg = drawFrontBase(visWrapper, {
+      sizes: size,
+      lang: $lang,
+      footer: appText.postcard.front.footer,
+      district,
+      center: $mapCenter,
+    });
+    drawTitleBlock();
   }
+
+  $: dataUpdated($areaSizes);
+  $: $svg, $textVis, $locationText, $showCoordinates, $mapCenter, $circleRadius, $analysisMode, $selectedDistrict, $districtData, appText, fontsReady, drawTitleBlock();
 </script>
 
 <div class="postcard-wrap">

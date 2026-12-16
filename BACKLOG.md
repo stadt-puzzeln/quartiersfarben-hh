@@ -123,7 +123,8 @@ As a **second page / second postcard** next to the land-use card. Both datasets 
 - [x] **Precompute** (2026-12-15): `scripts/district_stats.py` → `static/districts.json` (104 Stadtteile, 7 Bezirke, all of Hamburg; shares per category + simplified outlines), daily in CI after the tiles. Was: precompute the statistics offline in the ETL (Python/geopandas: ALKIS parcels × district polygons → `districts.json` with category shares per district, later per theme). The live analysis in the browser only sees the viewport, so it can't handle large districts. This is the "takes time to calculate" part, and it runs once per data update in CI instead of in the browser.
 - [x] Postcard variant (2026-12-16): front says "Flächennutzung im ganzen Stadtteil/Bezirk", the box shows Bezirk + area instead of coordinates, the mini-map fills the district pink; back = map clip in the district's shape (Paul: variant A) with a dashed outline
 - [ ] **Batch export** of all districts as print-ready PDFs (Node + headless browser, reusing the M2 pipeline)
-- [ ] **Book:** decide the format, then cover, table of contents by Bezirk, one page per Stadtteil, and a **comparison page** (Paul: yes; mockup `l-serie.html?t=compare`: all Stadtteile as stacked bars, sortable by a land use). The series page needs no phone layout
+- [x] **Book to leaf through** (2026-12-16, route `/buch`, mockup `m-buch.html`): A5 portrait (Paul). Default = Paul's model: cover, intro, contents, then only the card fronts scaled to A5 (A6 and A5 share the aspect ratio), Bezirk card as chapter opener, comparison at the end. "Anpassen": title, subtitle, dedication, all / one Bezirk / own selection, order, full-page or taped real size, optional info page per Stadtteil (map clip, shares, rank line). State in the URL hash; step 1 links to the book at the selected card
+- [ ] **Book print file:** PDF of the book (A5 pages, bleed) once binding and print shop are settled (hardcover loses a few mm of the full-page cards in the gutter)
 
 ## M6 — Online shop (automated) · P3 · L
 
@@ -143,7 +144,7 @@ Builds on what S0 teaches us. The app is a static site today, so this needs a sm
 
 ## Housekeeping / tech debt (rolling)
 
-- [x] **Deploy the site** (live 2026-12-15): https://viddelfarven.stadtpuzzeln.de on Paul's Dokploy server (Dockerfile + nginx, auto-deploy on push to `main`, Let's Encrypt). Export smoke test passes against the live site; steps in [`docs/deploy.md`](docs/deploy.md)
+- [x] **Deploy the site** (live 2026-12-15): https://viddelfarven.stadtpuzzeln.de on Paul's Dokploy server (Dockerfile + nginx, deployed manually by Paul, Let's Encrypt). Export smoke test passes against the live site; steps in [`docs/deploy.md`](docs/deploy.md)
 - [x] Lockfiles: npm only; `yarn.lock` removed (2026-12-15)
 - [ ] Idea: QR code per card that opens exactly this place (permalink), instead of the static home page link
 - [x] Contact & links (2026-12-16): contact is info@stadtpuzzeln.de; no Instagram/Facebook (won't be set up, maybe Mastodon later); no links to stadtpuzzeln.de while the site is rebuilt (`brandLogoHref` empty → logo without link)
@@ -159,5 +160,5 @@ Builds on what S0 teaches us. The app is a static site today, so this needs a sm
 1. **Printer:** which print shop, and what does it need (bleed 2 or 3 mm, crop marks, PDF/X, CMYK, both pages in the same orientation, paper)? Is it always A6?
 2. **Kiosk:** what hardware, browser (probably not Chrome) and printer, and where does it run? Front only, or the back too?
 3. **Datasets:** a second page of the same card, or separate cards per theme?
-4. **Book:** what format, what level (Stadtteile / Bezirke), what print run?
+4. **Book:** A5 portrait (decided). Open: binding (softcover/hardcover), print shop, print run.
 5. **Shop:** prices, Kleinunternehmer status, who handles postage (you or the printer)?
