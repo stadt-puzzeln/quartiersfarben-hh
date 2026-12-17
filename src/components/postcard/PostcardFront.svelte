@@ -19,6 +19,8 @@ https://observablehq.com/@d3/treemap
     analysisMode,
     selectedDistrict,
     districtData,
+    theme,
+    themeCategories,
   } from "$lib/stores.js";
   import { districtFacts } from "$lib/districts.js";
   import { drawFrontBase, drawFrontTitle, TITLE_FONT_SIZE } from "$lib/postcardFrontDraw.js";
@@ -48,7 +50,9 @@ https://observablehq.com/@d3/treemap
   }
 
   function subtitleText() {
-    const f = appText.postcard?.front ?? {};
+    const front = appText.postcard?.front ?? {};
+    // themes other than land use bring their own subtitles (postcard.front.<theme>)
+    const f = front[$theme] ?? front;
     if ($analysisMode === "stadtteil") return f.subtitleStadtteil ?? "";
     if ($analysisMode === "bezirk") return f.subtitleBezirk ?? "";
     return (f.subtitle ?? "").replace("{r}", String($circleRadius ?? ""));
@@ -82,12 +86,13 @@ https://observablehq.com/@d3/treemap
       footer: appText.postcard.front.footer,
       district,
       center: $mapCenter,
+      cats: $themeCategories,
     });
     drawTitleBlock();
   }
 
-  $: dataUpdated($areaSizes);
-  $: $svg, $textVis, $locationText, $showCoordinates, $mapCenter, $circleRadius, $analysisMode, $selectedDistrict, $districtData, appText, fontsReady, drawTitleBlock();
+  $: dataUpdated($areaSizes, $themeCategories);
+  $: $svg, $textVis, $locationText, $showCoordinates, $mapCenter, $circleRadius, $analysisMode, $selectedDistrict, $districtData, $theme, appText, fontsReady, drawTitleBlock();
 </script>
 
 <div class="postcard-wrap">

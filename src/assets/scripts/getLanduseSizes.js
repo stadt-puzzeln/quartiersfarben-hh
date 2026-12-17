@@ -1,7 +1,6 @@
 import intersect from "@turf/intersect";
 import area from "@turf/area";
 import bbox from "@turf/bbox";
-import { landuseFieldname } from "$lib/settings";
 
 /**
  * @param {[number, number, number, number]} a [minLng, minLat, maxLng, maxLat]
@@ -43,7 +42,13 @@ function screenBBoxForAnalysisPolygon(map, polygonGeom) {
   ];
 }
 
-export default function (map, polygonGeom, landuses) {
+/**
+ * Area per category inside `polygonGeom`, from the features rendered on the theme's layer.
+ * @param {import('maplibre-gl').Map} map
+ * @param {import('geojson').Polygon | import('geojson').MultiPolygon} polygonGeom
+ * @param {{ layer: string, categoryOf: (props: any) => string | undefined }} theme see $lib/themes.js
+ */
+export default function (map, polygonGeom, theme) {
   const sizes = {};
   let sumSizes = 0;
 
@@ -54,11 +59,13 @@ export default function (map, polygonGeom, landuses) {
   });
 
   const screenBbox = screenBBoxForAnalysisPolygon(map, polygonGeom);
-  const landuse = map.queryRenderedFeatures(screenBbox, { layers: ["landuse"] });
+  const landuse = map.getLayer(theme.layer)
+    ? map.queryRenderedFeatures(screenBbox, { layers: [theme.layer] })
+    : [];
 
   landuse.forEach(function (feature) {
-    const nutzung = feature.properties?.[landuseFieldname];
-    if (nutzung == null || !landuses[nutzung]) return;
+    const category = theme.categoryOf(feature.properties);
+    if (!category) return;
 
     const fb = bbox(feature);
     if (!bboxesOverlap(analysisBbox, fb)) return;
@@ -72,7 +79,6 @@ export default function (map, polygonGeom, landuses) {
     });
     if (intersection) {
       const size = area(intersection);
-      const category = landuses[nutzung].category;
       if (!sizes[category]) {
         sizes[category] = {};
         sizes[category].m = size;

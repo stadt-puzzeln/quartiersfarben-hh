@@ -12,9 +12,8 @@ import firaMonoCss from "$assets/postcard-back-font-fira-mono.txt?raw";
 import archivoCss from "$assets/postcard-font-archivo.txt?raw";
 import firaMonoTtfUrl from "$assets/fonts/FiraMono.ttf?url";
 import archivoTtfUrl from "$assets/fonts/ArchivoExtraBold.ttf?url";
-import { areaSizes, svg as frontSvgStore } from "./stores.js";
+import { areaSizes, themeCategories, svg as frontSvgStore } from "./stores.js";
 import {
-  categories,
   printExport,
   downloadFilename,
   backsideSuffix,
@@ -108,7 +107,7 @@ async function sideSvg(side) {
       // No map snapshot (map not ready / WebGL unavailable): land-use donut instead.
       disk?.remove();
       if (pie) {
-        renderLandusePieIntoGroup(pie, get(areaSizes), categories);
+        renderLandusePieIntoGroup(pie, get(areaSizes), get(themeCategories));
         pie.parentElement?.setAttribute("visibility", "visible");
       }
     }

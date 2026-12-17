@@ -19,9 +19,11 @@ on:
 permissions:
   contents: write
 
+# Shared with build-street-tiles.yml: both commit static/districts.json, so they run one
+# after the other (each checks out the other's commit).
 concurrency:
-  group: build-tiles
-  cancel-in-progress: true
+  group: data-build
+  cancel-in-progress: false
 
 jobs:
   tiles:

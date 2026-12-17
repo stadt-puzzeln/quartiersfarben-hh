@@ -3,7 +3,8 @@
   import maplibregl from "maplibre-gl";
   import { onMount, tick } from "svelte";
   import { get } from "svelte/store";
-  import mapStyle from "./mapStyle.js";
+  import mapStyle, { THEME_LAYER_IDS } from "./mapStyle.js";
+  import { THEMES, themeOf } from "$lib/themes.js";
   import MapKey from "./MapKey.svelte";
   import BasemapSwitch from "./BasemapSwitch.svelte";
   import { BASEMAP_LAYER_IDS, basemapAttribution } from "$lib/basemapTiles.js";
@@ -15,7 +16,6 @@
   import cityBorders from "$lib/borders.js";
   import { circleLocationNeighbourhood } from "$lib/cityConfig.js";
   import {
-    landuses,
     mapBounds,
     sidebarWidthLgPx,
     initialMapCenter,
@@ -51,6 +51,7 @@
     analysisMode,
     selectedDistrict,
     districtData,
+    theme,
   } from "$lib/stores.js";
   import {
     loadDistricts,
@@ -259,6 +260,7 @@
     if (parsed.text !== undefined) $textVis = parsed.text;
     if (parsed.coords !== undefined) $showCoordinates = parsed.coords;
     if (parsed.lang !== undefined) $lang = parsed.lang;
+    if (parsed.theme !== undefined) $theme = parsed.theme;
     if (parsed.district !== undefined) {
       const mode = modeOfKey(parsed.district);
       pendingDistrictKey = mode ? parsed.district : null;
@@ -280,6 +282,7 @@
       coords: false,
       lang: defaultLanguage,
       district: null,
+      theme: "landuse",
       ...parsed,
     };
   }
@@ -305,6 +308,7 @@
       coords: get(showCoordinates),
       lang: get(lang),
       district: get(analysisMode) !== "circle" ? get(selectedDistrict)?.key : undefined,
+      theme: get(theme),
     });
     if (window.location.hash !== next) {
       window.history.replaceState(
@@ -316,7 +320,7 @@
   }
 
   // Card changes without a map move (radius, text, coordinates, language) update the link too.
-  $: $circleRadius, $textVis, $showCoordinates, $lang, $selectedDistrict, $analysisMode, syncAnalysisUrlFromMap();
+  $: $circleRadius, $textVis, $showCoordinates, $lang, $selectedDistrict, $analysisMode, $theme, syncAnalysisUrlFromMap();
 
   /** Format a radius (m) for the control: 1000 → "1 km", else "N m". */
   function formatRadius(m) {
@@ -394,7 +398,7 @@
       $locationText = "";
     }
 
-    const { sizes, sumSizes } = getLanduseSizes(map, polygonGeom, landuses);
+    const { sizes, sumSizes } = getLanduseSizes(map, polygonGeom, themeOf(get(theme)));
     $areaSizes = sizes;
     $totalSize = sumSizes;
 
@@ -564,13 +568,44 @@
     const [[w, s], [e, n]] = geometryBounds(mainlandGeometry(d.geometry));
     $mapCenter = [((w + e) / 2).toFixed(5), ((s + n) / 2).toFixed(5)];
     $locationText = districtTitle(d, appText);
-    $totalSize = d.m2;
-    $areaSizes = d.sizes;
+    const shares = districtShares(d, get(theme));
+    $totalSize = shares.m2;
+    $areaSizes = shares.sizes;
     fitToDistrict(d);
     syncAnalysisUrlFromMap();
   }
 
   $: applyMode($analysisMode, mapReady);
+
+  // ---- Theme (M4) ---------------------------------------------------------------------
+  // Only the selected theme's layer is shown and counted; district shares come per theme
+  // from districts.json (land use: `sizes`, street space: `street.sizes`).
+
+  /** @returns {{ m2: number, sizes: Record<string, { m: number, p: number }> }} */
+  function districtShares(d, t) {
+    if (t === "street") return { m2: d.street?.m2 ?? 0, sizes: d.street?.sizes ?? {} };
+    return { m2: d.m2, sizes: d.sizes };
+  }
+
+  function applyTheme(t) {
+    if (!map || !mapReady) return;
+    const active = themeOf(t).layer;
+    for (const id of THEME_LAYER_IDS)
+      if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", id === active ? "visible" : "none");
+    if (get(analysisMode) !== "circle") {
+      const d = get(selectedDistrict);
+      if (d) {
+        const shares = districtShares(d, t);
+        $totalSize = shares.m2;
+        $areaSizes = shares.sizes;
+      }
+      return;
+    }
+    // the layer's tiles have to be rendered before they can be counted
+    drawAndCount(map);
+    map.once("idle", () => drawAndCount(map));
+  }
+  $: applyTheme($theme, mapReady);
   $: showSelection($selectedDistrict, mapReady);
 
   onMount(() => {
@@ -760,7 +795,9 @@
 
   <div class="themes pointer-events-auto" role="group" aria-label={appText.themes.label}>
     <span class="label">{appText.themes.label}</span>
-    <button type="button" class="zine-box is-on" aria-pressed="true">{appText.themes.landuse}</button>
+    {#each Object.keys(THEMES) as id (id)}
+      <button type="button" class="zine-box" class:is-on={$theme === id} aria-pressed={$theme === id} on:click={() => ($theme = id)}>{appText.themes[id]}</button>
+    {/each}
     <button type="button" class="zine-box is-soon" aria-disabled="true">{appText.themes.trees}<small>{appText.card.soon}</small></button>
     <button type="button" class="zine-box is-soon" aria-disabled="true">{appText.themes.floors}<small>{appText.card.soon}</small></button>
   </div>

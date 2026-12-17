@@ -124,6 +124,8 @@ __marimo__
 landuse.geojson
 landuse.svg
 static/tiles/*
+street.geojson
+static/tiles-street/*
 
 # macOS
 .DS_Store

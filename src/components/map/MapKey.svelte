@@ -1,14 +1,13 @@
 <!-- Map legend as paper labels (M3 design). Categories that don't occur inside the circle
      are shown faded with a dashed border. -->
 <script>
-  import { lang, isMobile, areaSizes } from "$lib/stores.js";
-  import { categories } from "$lib/settings.js";
+  import { lang, isMobile, areaSizes, themeCategories } from "$lib/stores.js";
 
   $: present = (key) => ($areaSizes?.[key]?.p ?? 0) >= 0.5;
 </script>
 
 <ul class="map-legend zine pointer-events-auto" class:desktop={!$isMobile}>
-  {#each Object.entries(categories) as [key, { color, name, name_en }] (key)}
+  {#each Object.entries($themeCategories) as [key, { color, name, name_en }] (key)}
     <li class="zine-paper" class:absent={$areaSizes && !present(key)}>
       <i style="background:{color}"></i>{$lang === "de" ? name : name_en}
     </li>
