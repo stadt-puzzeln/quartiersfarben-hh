@@ -1,0 +1,64 @@
+name: Build street-space tiles
+
+# Rebuilds the street-space vector tiles (M4 theme "Wem gehört die Straße?") from the
+# Feinkartierung Straße (Urban Data Platform Hamburg) and the per-district street shares in
+# static/districts.json, and commits them. The data changes rarely (the LGV updates it a few
+# times a year), so this runs monthly, on demand, and when the street ETL changes. The daily
+# land-use run keeps the street shares of districts.json as they are.
+
+on:
+  schedule:
+    - cron: "0 5 1 * *" # 1st of the month, 05:00 UTC
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/etl_street.py"
+      - "src/lib/themes/street.json"
+      - ".github/workflows/build-street-tiles.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-build
+  cancel-in-progress: false
+
+jobs:
+  tiles:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install GDAL (ogr2ogr)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gdal-bin
+
+      - name: Fetch street-space data
+        run: uv run scripts/etl_street.py
+
+      - name: Build vector tiles
+        run: OUT=static/tiles-street LAYER=street-data MINZOOM=12 bash scripts/build_tiles.sh street.geojson
+
+      # district_stats.py needs the land-use parcels too
+      - name: Fetch land-use data
+        run: uv run etl.py
+
+      - name: Shares per Stadtteil / Bezirk
+        run: uv run scripts/district_stats.py
+
+      - name: Commit tiles
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f static/tiles-street static/districts.json
+          if git diff --cached --quiet; then
+            echo "No tile changes."
+          else
+            git commit -m "chore: rebuild street-space tiles [skip ci]"
+            git push
+          fi

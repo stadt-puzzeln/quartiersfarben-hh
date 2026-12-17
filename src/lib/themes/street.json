@@ -1,0 +1,81 @@
+{
+  "_comment": "Theme 'Wem gehört die Straße?' (M4). categories: order = treemap/legend order. mapping: Feinkartierung Straße `nutzung` -> category key (null = leave out). Used by scripts/etl_street.py and the app (src/lib/themes.js).",
+  "categories": {
+    "car": {
+      "name": "Fahrbahn",
+      "name_en": "Carriageway",
+      "color": "#a1a4a4"
+    },
+    "parking": {
+      "name": "Parken",
+      "name_en": "Car parking",
+      "color": "#6f7474"
+    },
+    "walk": {
+      "name": "Gehweg",
+      "name_en": "Footway",
+      "color": "#e9cf9b"
+    },
+    "bike": {
+      "name": "Radverkehr",
+      "name_en": "Cycling",
+      "color": "#4fb3e0"
+    },
+    "shared": {
+      "name": "Geteilt",
+      "name_en": "Shared space",
+      "color": "#c9b6e4"
+    },
+    "transit": {
+      "name": "Bus & Haltestellen",
+      "name_en": "Bus & stops",
+      "color": "#ffcc00"
+    },
+    "green": {
+      "name": "Grün",
+      "name_en": "Green verge",
+      "color": "#b2d0bb"
+    },
+    "other": {
+      "name": "Sonstiges",
+      "name_en": "Other",
+      "color": "#ecefec"
+    }
+  },
+  "mapping": {
+    "Fahrbahn": "car",
+    "Parkplätze Kfz": "parking",
+    "Gehweg": "walk",
+    "Fußgängerzone": "walk",
+    "Treppe": "walk",
+    "Radweg": "bike",
+    "Radfahrstreifen": "bike",
+    "Schutzstreifen": "bike",
+    "Parkplätze Radverkehr": "bike",
+    "gemeinsamer Geh- und Radweg": "shared",
+    "Gehweg, Radverkehr frei": "shared",
+    "Verkehrsberuhigter Bereich": "shared",
+    "Mischverkehrsfläche": "shared",
+    "Überfahrt": "shared",
+    "Haltestelle": "transit",
+    "Bussonderstreifen": "transit",
+    "Busbuchten": "transit",
+    "Fahrgastunterstand": "transit",
+    "Gleiskörper": "transit",
+    "Grünfläche": "green",
+    "sonstige bzw. nicht-Verkehrsflächen": "other",
+    "private Nutzung": "other",
+    "öffentliche Nutzung": "other",
+    "unbekannte Nutzung": "other",
+    "Feldweg": "other",
+    "landwirtschaftliche Nutzung": "other",
+    "Protected Bike Lane": "bike",
+    "Parkplätze E-Scooter": "bike",
+    "Bankett": "green",
+    "Feuerwehrzufahrt": "other",
+    "Uferfläche": "other",
+    "Uferbefestigung": "other",
+    "": "other",
+    "Wasserfläche": null
+  }
+}

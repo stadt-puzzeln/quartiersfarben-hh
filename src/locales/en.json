@@ -49,7 +49,12 @@
       "footer": "",
       "subtitle": "Land use within {r} m",
       "subtitleStadtteil": "Land use across the whole quarter",
-      "subtitleBezirk": "Land use across the whole borough"
+      "subtitleBezirk": "Land use across the whole borough",
+      "street": {
+        "subtitle": "Street space within {r} m",
+        "subtitleStadtteil": "Street space across the whole quarter",
+        "subtitleBezirk": "Street space across the whole borough"
+      }
     },
     "back": {
       "headline": "How much space do we really need to live, get around, and take a deep breath?",
@@ -111,6 +116,7 @@
   "themes": {
     "label": "Theme",
     "landuse": "Land use",
+    "street": "Street space",
     "trees": "Street trees",
     "floors": "Floors"
   },

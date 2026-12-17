@@ -1,24 +1,26 @@
 #!/usr/bin/env bash
 #
-# Build the land-use vector tiles for Viddelfarven Hamburg.
+# Build vector tiles for Viddelfarven Hamburg.
 #
-# Input : landuse.geojson (produced by `uv run etl.py`)
-# Output: static/tiles/{z}/{x}/{y}.pbf  (layer name: landuse-data)
+# Default: landuse.geojson (`uv run etl.py`) → static/tiles/{z}/{x}/{y}.pbf, layer landuse-data.
+# Street theme: OUT=static/tiles-street LAYER=street-data MINZOOM=12 \
+#               scripts/build_tiles.sh street.geojson   (input from `uv run scripts/etl_street.py`)
 #
 # Uses GDAL's MVT driver (ogr2ogr) instead of tippecanoe, so no extra tooling
 # is required. GDAL emits gzip-compressed .pbf; since the app serves tiles as
 # plain static files (no Content-Encoding), we decompress them to raw MVT.
 #
-# Usage: scripts/build_tiles.sh [landuse.geojson]
+# Usage: [OUT=… LAYER=… MINZOOM=… MAXZOOM=…] scripts/build_tiles.sh [input.geojson]
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 IN="${1:-$ROOT/landuse.geojson}"
-OUT="$ROOT/static/tiles"
+OUT="${OUT:-$ROOT/static/tiles}"
+LAYER="${LAYER:-landuse-data}"
 MINZOOM="${MINZOOM:-10}"
 MAXZOOM="${MAXZOOM:-14}"
 
-[ -f "$IN" ] || { echo "Input '$IN' not found — run 'uv run etl.py' first." >&2; exit 1; }
+[ -f "$IN" ] || { echo "Input '$IN' not found — run the ETL first." >&2; exit 1; }
 command -v ogr2ogr >/dev/null 2>&1 || { echo "ogr2ogr (GDAL) not found on PATH." >&2; exit 1; }
 
 rm -rf "$OUT"
@@ -26,7 +28,7 @@ echo "Building vector tiles z${MINZOOM}–z${MAXZOOM} from $IN …"
 ogr2ogr -f MVT "$OUT" "$IN" \
   -dsco "MINZOOM=${MINZOOM}" -dsco "MAXZOOM=${MAXZOOM}" \
   -dsco MAX_SIZE=2000000 -dsco MAX_FEATURES=500000 \
-  -nln landuse-data
+  -nln "$LAYER"
 
 echo "Decompressing tiles to raw MVT …"
 python3 - "$OUT" <<'PY'

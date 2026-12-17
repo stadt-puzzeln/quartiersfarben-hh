@@ -1,5 +1,6 @@
-import { writable, readable } from "svelte/store";
+import { writable, readable, derived } from "svelte/store";
 import * as settings from "./settings.js";
+import { DEFAULT_THEME, themeOf } from "./themes.js";
 
 export let areaSizes = writable();
 export let circleRadius = writable();
@@ -33,3 +34,9 @@ export let selectedDistrict = writable(null);
 
 /** districts.json once loaded (see loadDistricts), or null */
 export let districtData = writable(null);
+
+/** Card theme (M4, see $lib/themes.js): "landuse" | "street" */
+export let theme = writable(DEFAULT_THEME);
+
+/** Categories of the selected theme (treemap, legend, pie) */
+export const themeCategories = derived(theme, (t) => themeOf(t).categories);

@@ -19,7 +19,7 @@ Tick items off here as they land, and add new findings at the bottom.
 | M2 | Export & print: PNG/PDF, real sizes, kiosk  | P1   | M    | M1         |
 | M3 | New design: **HTML/CSS/JS mockup first**, then build | P1 | M | –     |
 | S0 | Shop phase 0: order by e-mail (manual)      | P1   | S    | M2         |
-| M4 | More datasets: trees, building floors       | P2   | L    | M2, M3     |
+| M4 | More datasets: street space, trees, …       | P2   | L    | M2, M3     |
 | M5 | Districts instead of circles → book         | P2   | L    | M2         |
 | M6 | Online shop (automated) + DSGVO             | P3   | L    | S0, M2     |
 
@@ -111,7 +111,13 @@ As a **second page / second postcard** next to the land-use card. Both datasets 
 | Anzahl der Geschosse | `alkis_vereinfacht/GebaeudeBauwerk` | ~425k building parts (polygons) | `anzahlgs` (number of floors), `funktion` |
 | _(alternative)_ 3D buildings | `lod2_hamburg` | – | real heights |
 
-- [ ] **T0 – "Theme" abstraction** (do this first). Today everything is hard-wired to land use. A theme should bundle: ETL → tile layer → aggregation inside the area → postcard renderer → legend and colours.
+Decisions (2026-12-17, after research of the UDP catalogue and mockup `n-themen.html` with real data): **street space** goes into the app first. **Gastro** (café/bar/restaurant/kiosk Viddel from OSM; works only per Stadtteil or 500 m) stays on hold, Paul may prefer icons. **Animals** (Artenkataster, 2×2 km grid; live API broken, the archived JSON zip works) and **trees** only with drawings, which need an illustrator. Not pursued: roof landscapes (not exciting for laypeople), street names, facade materials (too little data). Back side stays the same for every theme for now.
+
+- [x] **T0 – "Theme" abstraction** (2026-12-17): `src/lib/themes.js` (categories, map layer, `categoryOf`), stores `theme` / `themeCategories`. Map layer, live analysis (`getLanduseSizes`), map key, front treemap, back legend + pie and exports follow the theme. District shares per theme in `districts.json` (`street: {m2, sizes}`). Theme buttons in the existing theme bar; permalink `&th=street`. The book stays land use.
+- [x] **T-Street – "Wem gehört die Straße?"** (2026-12-17): Feinkartierung Straße (`feinkartierung_strasse/strassenflaechen`, ~1.1 M surfaces, Bezirks- and Hauptverkehrsstraßen, LGV, last change 2025/26). `scripts/etl_street.py` maps `nutzung` → 8 categories (`src/lib/themes/street.json`) and merges them per 200 m cell → `street.geojson` → `static/tiles-street` (layer `street-data`, z12–14, ~60 MB). Monthly CI job `build-street-tiles.yml`. On the map the street layer lies above the grey-blue background map (80 %), the colours are too pale underneath
+- [ ] Street theme: Paul reviews categories, colours and names (e.g. Bankett → Grün, Überfahrt → Geteilt); no data on Neuwerk (card stays empty)
+- [ ] Street theme: own front facts line ("x % fürs Auto · y % zu Fuß") and later an own back side
+- [ ] **T-Gastro** (on hold), **T-Animals** + **T1 trees** (drawings first)
 - [ ] **T1 – Street trees:** extend the ETL and tiles (point layer). Card idea: mix of tree genera within the radius as a treemap/legend, number of trees, oldest tree.
 - [ ] **T2 – Building floors:** card idea: area-weighted distribution in floor classes (1 / 2 / 3–4 / 5–7 / 8+) or average height.
 - [ ] UX: theme switcher on the map, plus a multi-page download (from the M3 mockup)

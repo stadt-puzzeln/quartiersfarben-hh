@@ -48,7 +48,12 @@
       "footer": "",
       "subtitle": "Flächennutzung im Umkreis von {r} m",
       "subtitleStadtteil": "Flächennutzung im ganzen Stadtteil",
-      "subtitleBezirk": "Flächennutzung im ganzen Bezirk"
+      "subtitleBezirk": "Flächennutzung im ganzen Bezirk",
+      "street": {
+        "subtitle": "Straßenraum im Umkreis von {r} m",
+        "subtitleStadtteil": "Straßenraum im ganzen Stadtteil",
+        "subtitleBezirk": "Straßenraum im ganzen Bezirk"
+      }
     },
     "back": {
       "headline": "Wie viel Platz brauchen wir eigentlich, um zu wohnen, uns fortzubewegen und mal tief durchzuatmen?",
@@ -110,6 +115,7 @@
   "themes": {
     "label": "Thema",
     "landuse": "Flächennutzung",
+    "street": "Straßenraum",
     "trees": "Straßenbäume",
     "floors": "Geschosse"
   },

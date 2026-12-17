@@ -63,7 +63,7 @@ function districtForMiniMap(d) {
  *   `sizeStyle` false leaves the on-screen size to CSS (the book scales cards to its pages).
  * @returns {import("d3-selection").Selection<SVGSVGElement, unknown, null, undefined>}
  */
-export function drawFrontBase(container, { sizes, lang, footer = "", district = null, center = null, className = "postcard inline", sizeStyle = true }) {
+export function drawFrontBase(container, { sizes, lang, footer = "", district = null, center = null, className = "postcard inline", sizeStyle = true, cats = categories }) {
   const svg = select(container)
     .append("svg")
     .attr("width", FRONT.widthMm + "mm")
@@ -83,7 +83,7 @@ export function drawFrontBase(container, { sizes, lang, footer = "", district = 
     .round(true)
     .paddingOuter(6)
     .paddingInner(8);
-  const root = hierarchy(buildTreemapData(sizes, categories, lang));
+  const root = hierarchy(buildTreemapData(sizes, cats, lang));
   layout(root.sum((d) => d.size));
 
   const cell = svg

@@ -24,6 +24,7 @@ Data: Hamburg Urban Data Platform, OGC API Features at `https://api.hamburg.de/d
 | Fetch land-use data | `uv run etl.py` → `landuse.geojson` (ALKIS `NutzungFlurstueck`, ~330k parcels) |
 | Shares per Stadtteil/Bezirk | `uv run scripts/district_stats.py` → `static/districts.json` (needs `landuse.geojson`; ~20 s, CI runs it daily after the tiles) |
 | Build vector tiles | `scripts/build_tiles.sh` → `static/tiles/{z}/{x}/{y}.pbf` (GDAL `ogr2ogr`, layer `landuse-data`) |
+| Street-space theme data | `uv run scripts/etl_street.py` → `street.geojson` (~7 min), then `OUT=static/tiles-street LAYER=street-data MINZOOM=12 bash scripts/build_tiles.sh street.geojson`; `district_stats.py` adds the street shares (CI: monthly) |
 | Export smoke test | `npm run build`, `node_modules/.bin/vite preview --port 5199 --strictPort &`, then `uv run scripts/export_smoke.py` → `export-check/` |
 | PDF fonts (TTF) | `uv run scripts/extract_pdf_fonts.py` → `src/assets/fonts/*.ttf` (from the embedded web-font CSS) |
 | Docker image (deploy) | `docker build -t viddelfarven .` → nginx serving `build/` (see [`docs/deploy.md`](docs/deploy.md), Dokploy) |
@@ -37,6 +38,7 @@ rebuilds and commits the tiles daily.
 - `src/lib/settings.js`: app config (bounds, center, radius options, postcard size + `printExport`, category order)
 - `src/lib/postcardFormat.js`: postcard geometry derived from the size in settings (viewBoxes, units per mm, `@page` size)
 - `src/lib/colors.json`: land-use classes → categories → colours
+- `src/lib/themes.js` + `src/lib/themes/*.json`: card themes (M4: `landuse`, `street`): categories, map layer, how a feature maps to a category. Store `theme`, `themeCategories`
 - `src/components/map/Map.svelte`: map, analysis circle, live land-use analysis; Stadtteil/Bezirk mode (district layers, selection, framing)
 - `src/lib/districts.js`: Stadtteil/Bezirk mode data (`static/districts.json`, keys `st:…`/`bz:…`, facts line, mainland geometry); step 1 UI in `src/components/search/FindStep.svelte` + `DistrictSearch.svelte`
 - `src/routes/buch/` + `src/components/book/` + `src/lib/book.js`: the book to leaf through (`/buch`; options, URL hash `#p=…&k=st:…&s=…`, page list). Cards are drawn by `src/lib/postcardFrontDraw.js`, which `PostcardFront.svelte` uses too
@@ -46,7 +48,7 @@ rebuilds and commits the tiles daily.
 - `src/lib/postcardExport.js`: one export pipeline (side SVG → frame with bleed/crop marks → SVG/PNG/PDF) + kiosk print
 - `src/components/PrintAndDownload.svelte`: download options (format, sides, print-shop options) / kiosk print button
 - `src/lib/postcardMapDisk.js`: map disk on the back (raster snapshot; print resolution on export)
-- `src/lib/geo/analysisUrlHash.js`: permalink hash `#zoom/lat/lng&r=…&t=…&c=1&lang=…&d=st:02204`
+- `src/lib/geo/analysisUrlHash.js`: permalink hash `#zoom/lat/lng&r=…&t=…&c=1&lang=…&d=st:02204&th=street`
 - `Dockerfile`, `docker/nginx.conf`, `docs/deploy.md`: deployment with Dokploy (Paul deploys manually; a push to `main` is not live yet)
 - `docs/kiosk.md`: kiosk machine setup (printer paper, Firefox/Chromium silent printing)
 - `src/lib/geo/hamburgGeocode.js`: address search (Zentraler AdressService, `gages_vereinfacht`)
@@ -72,6 +74,10 @@ rebuilds and commits the tiles daily.
   preprocessor parses any `<style>…</style>` it finds, even inside comments. Inject SVG font CSS from JS.
 - **svg2pdf ignores a nested SVG's own `<style>`** (for `<image href="*.svg">`). Use presentation
   attributes in SVGs that end up on the card (see `static/stadtpuzzeln-logo-horizontal.svg`).
+- **Categories follow the theme:** components read `$themeCategories` (stores.js), not `categories` from
+  settings (that is the land-use theme only; the book and the about piece use it on purpose).
+  A new theme needs: an entry in `themes.js`, a layer in `mapStyle.js` (+ `THEME_LAYER_IDS`), its tiles,
+  shares in `districts.json`, `themes.<id>` and `postcard.front.<id>` texts in the locales.
 - **Front drawing lives in `postcardFrontDraw.js`** (no store access), shared by the app and the book. The book's
   cards have class `book-card`, not `postcard`, so they never clash with the export lookups.
 - **Every postcard SVG exists exactly once in the DOM** (exports look them up by id/class). Desktop

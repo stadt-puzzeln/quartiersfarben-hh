@@ -16,10 +16,10 @@
     locationText,
     analysisMode,
     selectedDistrict,
+    themeCategories,
   } from "$lib/stores.js";
   import { geoMercator, geoPath } from "d3-geo";
   import { mainlandGeometry } from "$lib/districts.js";
-  import { categories } from "$lib/settings";
   import { BACK } from "$lib/postcardFormat.js";
   import { wrapText, textWidth, loadFonts } from "$lib/svgTextWrap.js";
   import {
@@ -101,7 +101,7 @@
   });
 
   /** Land uses inside the circle (same ≥ 1 % rule as the treemap), largest first. */
-  $: labels = Object.entries(categories)
+  $: labels = Object.entries($themeCategories)
     .map(([key, c]) => ({ key, color: c.color, name: $lang === "en" ? c.name_en : c.name, p: $areaSizes?.[key]?.p ?? 0 }))
     .filter((d) => Math.round(d.p) >= 1)
     .sort((a, b) => b.p - a.p);
@@ -149,7 +149,7 @@
   }
 
   $: if (browser && pieGroup && !$postcardBackMapDiskReady) {
-    renderLandusePieIntoGroup(pieGroup, $areaSizes, categories);
+    renderLandusePieIntoGroup(pieGroup, $areaSizes, $themeCategories);
   }
 </script>
 
