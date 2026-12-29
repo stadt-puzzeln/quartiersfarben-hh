@@ -84,6 +84,24 @@ export const printExport = {
   pngDpi: 300,
 };
 
+/**
+ * The printed book (/buch): A5 softcover, perfect binding. Inside and cover are separate files.
+ * Bleed: printExport.bleedMm. Values to confirm with the print shop.
+ */
+export const bookPrint = {
+  widthMm: 148,
+  heightMm: 210,
+  /** Full-page cards keep this distance at the spine (the binding hides a few mm) … */
+  cardGutterMm: 8,
+  /** … and at the outer edge (cutting tolerance). */
+  cardOuterMm: 3,
+  /** Thickness of one leaf and of the cover card, for the estimated spine width. */
+  leafMm: 0.12,
+  coverMm: 0.3,
+  /** Perfect binding: number of inside pages must be a multiple of this. */
+  pageMultiple: 4,
+};
+
 export const postcardMargin = 0; // in layout units,
 
 /** Dot marking the location on the front's Hamburg mini-map. */

@@ -6,6 +6,7 @@
   import { base } from "$app/paths";
   import BookPage from "$components/book/BookPage.svelte";
   import BookPanel from "$components/book/BookPanel.svelte";
+  import BookPrint from "$components/book/BookPrint.svelte";
   import { loadDistricts } from "$lib/districts.js";
   import { bezirkeInOrder, buildPages, formatBookHash, parseBookHash, selected, byName } from "$lib/book.js";
   import { loadFonts } from "$lib/svgTextWrap.js";
@@ -29,6 +30,10 @@
   let fontsReady = 0;
   let panelOpen = false;
   let copied = false;
+  /** the print pages, while they are in the document: { part, spineMm } */
+  let printing = null;
+  let printBusy = false;
+  let printMissing = 0;
 
   let innerWidth = 1200;
   $: single = innerWidth <= 900;
@@ -41,6 +46,8 @@
   let turning = null;
 
   function rebuild() {
+    printing = null;
+    printMissing = 0;
     if (!data) return;
     ({ pages, firstPage } = buildPages(data, opt));
   }
@@ -137,6 +144,40 @@
     }
   }
 
+  /** Loads an SVG <image>; false if the map server didn't deliver it. */
+  function imageLoaded(el) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve(true);
+      img.onerror = () => resolve(false);
+      img.src = el.getAttribute("href");
+    }).then((ok) => (ok && el.decode ? el.decode().then(() => true, () => false) : ok));
+  }
+
+  /** Renders the print pages and opens the browser's print dialog ("save as PDF"). They stay in
+   *  the document until the book changes: `afterprint` fires too early in some mobile browsers. */
+  async function printBook({ part, spineMm }) {
+    printBusy = true;
+    printMissing = 0;
+    try {
+      printing = { part, spineMm };
+      await tick(); // the print font is declared with the print pages
+      await loadFonts(['30px "Fira Mono"', '900 20px "Archivo Print"']);
+      const images = [...document.querySelectorAll(".book-print image")];
+      const loaded = await Promise.all(images.map(imageLoaded));
+      printMissing = loaded.filter((ok) => !ok).length;
+    } finally {
+      printBusy = false;
+    }
+    if (!printing) return; // the book was changed meanwhile
+    if (printMissing) {
+      printing = null;
+      return;
+    }
+    await tick();
+    window.print();
+  }
+
   $: ctx = { data, opt, appText, lang: $lang, firstPage, sortKey, fontsReady };
 
   // status line below the book
@@ -165,10 +206,11 @@
 <svelte:window bind:innerWidth on:keydown={onKey} on:hashchange={applyHash} />
 
 <svelte:head>
-  <title>{t.pageTitle} | {documentTitle}</title>
+  <!-- the browser suggests the title as the PDF's file name -->
+  <title>{printing ? `Viddelfarven ${t.title} – ${t.print[printing.part]}` : `${t.pageTitle} | ${documentTitle}`}</title>
 </svelte:head>
 
-<div class="book-app zine" class:panel-open={panelOpen}>
+<div class="book-app zine" class:panel-open={panelOpen} class:printing>
   <header class="bar">
     <div class="zine-wordmark wm"><span>Viddel</span><span>farven</span></div>
     <a class="chip" href="{base}/{$lang !== defaultLanguage ? `#lang=${$lang}` : ''}">{t.back}</a>
@@ -224,11 +266,15 @@
   <p class="keys">{t.hintKeys}</p>
 
   {#if panelOpen && data}
-    <BookPanel bind:opt {data} {appText} pageCount={pages.length} on:change={onOptionsChanged} on:close={() => (panelOpen = false)} on:share={share}>
+    <BookPanel bind:opt {data} {appText} {pages} {printBusy} {printMissing} on:print={(e) => printBook(e.detail)} on:change={onOptionsChanged} on:close={() => (panelOpen = false)} on:share={share}>
       {#if copied}<p class="copied" role="status">{t.panel.copied}</p>{/if}
     </BookPanel>
   {/if}
 </div>
+
+{#if printing}
+  <BookPrint {pages} {ctx} part={printing.part} spineMm={printing.spineMm} />
+{/if}
 
 <style>
   .book-app {
@@ -295,6 +341,9 @@
 
   .panel-open .stage, .panel-open .nav { padding-right: 360px; }
 
+  @media print {
+    .book-app.printing { display: none; }
+  }
   @media (max-width: 1500px) {
     .book-app { --pw: min(420px, calc((100vh - 190px) * 148 / 210)); }
   }

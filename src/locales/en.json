@@ -215,6 +215,20 @@
       "share": "Copy link to this book",
       "copied": "Link copied"
     },
+    "print": {
+      "label": "Print / PDF",
+      "all": "Whole book",
+      "inside": "Inside pages",
+      "cover": "Cover",
+      "noteAll": "A5 pages to read or print at home.",
+      "noteInside": "For the print shop: {n} A5 pages with {b} mm bleed, softcover.",
+      "noteCover": "For the print shop: back, spine and front on one sheet, with {b} mm bleed.",
+      "spine": "Spine width in mm",
+      "spineHint": "(estimate; the print shop knows the exact value)",
+      "go": "Print / save as PDF",
+      "busy": "Preparing the pages …",
+      "mapError": "{n} map images could not be loaded. Please try again."
+    },
     "fromApp": "All quarters as a book"
   }
 }

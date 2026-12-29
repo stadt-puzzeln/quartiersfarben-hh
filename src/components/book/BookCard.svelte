@@ -13,6 +13,8 @@
   export let footer = "";
   export let lang = "de";
   export let full = true;
+  /** on paper: the whole card fits its box (BookPrint may inset it with --card-l/--card-r), no shadow */
+  export let print = false;
   /** bump to redraw once the web fonts are in (title width is measured) */
   export let fontsReady = 0;
 
@@ -38,14 +40,14 @@
       sizeStyle: false,
     });
     // the full-page card fills the A5 page (A5 is 0.7 % taller than a scaled A6)
-    if (full) svg.attr("preserveAspectRatio", "xMidYMid slice");
+    if (full && !print) svg.attr("preserveAspectRatio", "xMidYMid slice");
     drawFrontTitle(svg, { title, subtitle, facts });
   }
 
-  $: mounted, d, title, subtitle, facts, footer, lang, full, fontsReady, draw();
+  $: mounted, d, title, subtitle, facts, footer, lang, full, print, fontsReady, draw();
 </script>
 
-<div class="card" class:full class:taped={!full} bind:this={el}></div>
+<div class="card" class:full class:taped={!full} class:print bind:this={el}></div>
 
 <style>
   .card :global(svg) {
@@ -55,7 +57,7 @@
   }
   .full {
     position: absolute;
-    inset: 0;
+    inset: 0 var(--card-r, 0) 0 var(--card-l, 0);
     background: #fff;
   }
   .taped {
@@ -66,6 +68,7 @@
     transform: rotate(-1deg);
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
   }
+  .taped.print { box-shadow: none; outline: 0.5px solid rgba(0, 0, 0, 0.25); }
   .taped::before,
   .taped::after {
     content: "";

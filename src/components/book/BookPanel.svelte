@@ -2,17 +2,32 @@
      Edits `opt` in place and dispatches "change" (the page list is rebuilt by the route). -->
 <script>
   import { createEventDispatcher } from "svelte";
-  import { autoTitle, bezirkeInOrder, cardCount, stadtteileOf } from "$lib/book.js";
+  import { autoTitle, bezirkeInOrder, cardCount, estimatedSpineMm, insidePages, stadtteileOf } from "$lib/book.js";
+  import { printExport } from "$lib/settings.js";
 
   export let opt;
   export let data;
   export let appText;
-  export let pageCount = 0;
+  /** @type {import("$lib/book.js").BookPage[]} */
+  export let pages = [];
+  /** pages are being prepared for printing */
+  export let printBusy = false;
+  /** map images that failed to load for the last print */
+  export let printMissing = 0;
 
   const dispatch = createEventDispatcher();
   const STARTER = ["Ottensen", "Altona-Altstadt", "St. Pauli", "Sternschanze", "Eimsbüttel"];
   $: t = appText.book.panel;
+  $: tp = appText.book.print;
   $: bezirke = bezirkeInOrder(data);
+
+  /** @type {import("$lib/book.js").PrintPart} */
+  let part = "all";
+  /** own spine width; empty = estimate */
+  let spineInput = null;
+  $: spineMm = spineInput > 0 ? Math.min(60, spineInput) : estimatedSpineMm(pages);
+  $: printNote = { all: tp.noteAll, inside: tp.noteInside, cover: tp.noteCover }[part]
+    .replace("{n}", String(insidePages(pages).length)).replace("{b}", String(printExport.bleedMm));
 
   let filter = "";
   const fold = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -110,9 +125,26 @@
     <label><input type="checkbox" bind:checked={opt.compare} on:change={changed} /> {t.compare}</label>
   </div>
 
-  <p class="sum">{t.summary.replace("{c}", String(cardCount(data, opt))).replace("{p}", String(pageCount))}</p>
+  <p class="sum">{t.summary.replace("{c}", String(cardCount(data, opt))).replace("{p}", String(pages.length))}</p>
   <button type="button" class="zine-go share" on:click={() => dispatch("share")}>{t.share}</button>
   <slot />
+
+  <div class="f print">
+    <span id="lbl-print">{tp.label}</span>
+    <div class="pills" role="radiogroup" aria-labelledby="lbl-print">
+      {#each ["all", "inside", "cover"] as v}
+        <button type="button" role="radio" aria-checked={part === v} on:click={() => (part = v)}>{tp[v]}</button>
+      {/each}
+    </div>
+    <small>{printNote}</small>
+    {#if part === "cover"}
+      <label>{tp.spine} <small>{tp.spineHint}</small>
+        <input class="in" type="number" min="1" max="60" step="0.1" bind:value={spineInput} placeholder={String(estimatedSpineMm(pages))} />
+      </label>
+    {/if}
+  </div>
+  <button type="button" class="zine-go share" disabled={printBusy} on:click={() => dispatch("print", { part, spineMm })}>{printBusy ? tp.busy : tp.go}</button>
+  {#if printMissing}<p class="err" role="alert">{tp.mapError.replace("{n}", String(printMissing))}</p>{/if}
 </aside>
 
 <style>
@@ -144,6 +176,8 @@
   .picklist .bzrow { font-weight: 700; margin-top: 6px; }
   .picklist label:not(.bzrow) { padding-left: 14px; }
   .sum { color: var(--sp-blue); margin: 12px 0 8px; }
+  .print { border-top: 1.5px dashed var(--sp-ink); margin-top: 16px; padding-top: 12px; }
+  .err { color: #b00020; margin: 6px 0 0; }
   .share { width: 100%; justify-content: center; font-size: 14px; background: var(--sp-yellow); border: 2px solid var(--sp-ink); padding: 8px; }
 
   @media (max-width: 900px) {

@@ -214,6 +214,20 @@
       "share": "Link zu diesem Buch kopieren",
       "copied": "Link kopiert"
     },
+    "print": {
+      "label": "Drucken / PDF",
+      "all": "Ganzes Buch",
+      "inside": "Innenteil",
+      "cover": "Umschlag",
+      "noteAll": "A5-Seiten zum Lesen oder Ausdrucken.",
+      "noteInside": "Für die Druckerei: {n} A5-Seiten mit {b} mm Beschnitt, Softcover.",
+      "noteCover": "Für die Druckerei: Rückseite, Rücken und Titel auf einem Bogen, mit {b} mm Beschnitt.",
+      "spine": "Rückenbreite in mm",
+      "spineHint": "(geschätzt; den genauen Wert nennt die Druckerei)",
+      "go": "Drucken / als PDF sichern",
+      "busy": "Seiten werden vorbereitet …",
+      "mapError": "{n} Kartenbilder konnten nicht geladen werden. Bitte noch einmal versuchen."
+    },
     "fromApp": "Alle Stadtteile als Buch"
   }
 }
