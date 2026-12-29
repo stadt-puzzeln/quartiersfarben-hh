@@ -16,6 +16,8 @@
   /** "l" | "r" */
   export let side = "r";
   export let flip = false;
+  /** on paper: no buttons, links or shadows; the sheet (BookPrint) draws the background */
+  export let print = false;
   /** { data, opt, appText, lang, firstPage, sortKey, fontsReady } */
   export let ctx;
 
@@ -26,7 +28,7 @@
   $: t = appText.book;
   $: catName = (k) => (lang === "en" ? categories[k].name_en : categories[k].name);
   $: full = (page?.kind === "card" || page?.kind === "hamburg") && opt.fit === "full";
-  $: showFolio = page && index > 0 && !full && !["back", "compare", "cover", "blank"].includes(page.kind);
+  $: showFolio = page && index > 0 && !full && !["back", "compare", "cover", "blank", "title"].includes(page.kind);
   $: kindClass = page ? page.kind : "void";
 
   // cover
@@ -34,7 +36,7 @@
   $: lines = splitTitle(title);
   $: titleSize = Math.min(52, Math.floor(560 / Math.max(...lines.map((l) => l.length), 1)));
   $: chosen = selected(data, opt);
-  $: mosaicCols = Math.max(8, Math.ceil(Math.sqrt(chosen.length * 1.3)));
+  $: mosaicCols = Math.max(8, Math.ceil(Math.sqrt(chosen.length * 1.6)));
 
   const go = (key) => dispatch("go", firstPage.get(key));
   const pageNo = (key) => (firstPage.get(key) ?? 0) + 1;
@@ -63,7 +65,7 @@
   $: mainland = (d) => ({ ...d, geometry: mainlandGeometry(d.geometry) });
 </script>
 
-<div class="page {side} {kindClass}" class:paper={page && !full} class:full class:flip>
+<div class="page {side} {kindClass}" class:paper={page && !full} class:full class:flip class:print>
   {#if page && page.kind !== "blank"}
     {#if page.runner && !full}<span class="runner">{page.runner}</span>{/if}
     <div class="pg">
@@ -75,6 +77,11 @@
         <div class="mosaic" style="grid-template-columns:repeat({mosaicCols},1fr)">
           {#each chosen as s (s.key)}<i style="background:{categories[dominant(s)].color}" title={s.name}></i>{/each}
         </div>
+        <p class="sub">{opt.sub.trim() || autoSub(data, opt, t)}</p>
+      {:else if page.kind === "title"}
+        <h1 style="font-size:{Math.round(titleSize * 0.6)}px">
+          {#each lines as l, i}<span class={["a", "b", ""][i] ?? ""}>{l}</span>{/each}
+        </h1>
         <p class="sub">{opt.sub.trim() || autoSub(data, opt, t)}</p>
       {:else if page.kind === "dedication"}
         <p class="dedi">{opt.dedication}</p>
@@ -104,23 +111,23 @@
           {/each}
         </div>
       {:else if page.kind === "hamburg"}
-        <BookCard d={data.hamburg} {lang} {full} {fontsReady}
+        <BookCard d={data.hamburg} {lang} {full} {print} {fontsReady}
           title="Hamburg" subtitle={t.hamburgSubtitle}
           facts={t.hamburgFacts.replace("{n}", String(data.stadtteile.length)).replace("{a}", formatKm2(data.hamburg.m2, lang))} />
       {:else if page.kind === "card"}
-        <BookCard d={page.d} {lang} {full} {fontsReady} {...cardProps(page.d)} />
-        {#if !full}<a class="maplink" href={mapLink(page.d)}>{t.openMap} ↗</a>{/if}
+        <BookCard d={page.d} {lang} {full} {print} {fontsReady} {...cardProps(page.d)} />
+        {#if !full && !print}<a class="maplink" href={mapLink(page.d)}>{t.openMap} ↗</a>{/if}
       {:else if page.kind === "opener"}
         <span class="tape">{t.bezirk}</span>
         <h2 class="big">{page.d.name}</h2>
         <div class="facts">{districtFacts(page.d, data, appText, lang)}</div>
         <div class="clipbox grow">
-          <BookMapClip d={mainland(page.d)} others={stadtteileOf(data, page.d)} width={352} height={380} />
+          <BookMapClip d={mainland(page.d)} others={stadtteileOf(data, page.d)} width={352} height={380} {print} />
         </div>
       {:else if page.kind === "info"}
         <h2 class="name">{page.d.name}</h2>
-        <div class="facts">{districtFacts(page.d, data, appText, lang)} · <a href={mapLink(page.d)}>{t.openMap} ↗</a></div>
-        <div class="clipbox"><BookMapClip d={page.d} others={data.stadtteile.filter((o) => o !== page.d)} /></div>
+        <div class="facts">{districtFacts(page.d, data, appText, lang)}{#if !print} · <a href={mapLink(page.d)}>{t.openMap} ↗</a>{/if}</div>
+        <div class="clipbox"><BookMapClip d={page.d} others={data.stadtteile.filter((o) => o !== page.d)} {print} /></div>
         <div class="labels">
           {#each legend(page.d) as k}<div><i style="background:{categories[k].color}"></i>{catName(k)}<b>{pct(page.d, k)} %</b></div>{/each}
         </div>
@@ -131,13 +138,15 @@
           <div class="note">
             {(sorted.length === data.stadtteile.length ? t.compareNoteAll : t.compareNote).replace("{n}", String(sorted.length)).replace("{cat}", catName(sortKey))}
           </div>
-          <div class="sortby" role="radiogroup" aria-label={t.compare}>
-            {#each CATS as k}
-              <button type="button" role="radio" aria-checked={k === sortKey} on:click={() => dispatch("sort", k)}>
-                <i style="background:{categories[k].color}"></i>{catName(k)}
-              </button>
-            {/each}
-          </div>
+          {#if !print}
+            <div class="sortby" role="radiogroup" aria-label={t.compare}>
+              {#each CATS as k}
+                <button type="button" role="radio" aria-checked={k === sortKey} on:click={() => dispatch("sort", k)}>
+                  <i style="background:{categories[k].color}"></i>{catName(k)}
+                </button>
+              {/each}
+            </div>
+          {/if}
         {:else}
           <div class="note more">{t.compareMore}</div>
         {/if}
@@ -181,6 +190,7 @@
   .page.void { background: transparent; box-shadow: none; }
   .page.full { background: #fff; }
   .flip { transform: rotateY(180deg); }
+  .page.print { left: 0; background: none; box-shadow: none; }
   :global(.leaf) > .page { left: 0; backface-visibility: hidden; }
 
   .pg { position: absolute; inset: 0; padding: 34px 34px 40px; display: flex; flex-direction: column; }
@@ -199,17 +209,18 @@
 
   /* cover */
   .cover .pg { justify-content: space-between; }
-  .cover h1 { font-weight: 900; line-height: 0.95; letter-spacing: -0.02em; }
-  .cover h1 span { display: block; }
-  .cover h1 .a { color: var(--sp-pink); mix-blend-mode: multiply; }
-  .cover h1 .b { color: var(--sp-blue); mix-blend-mode: multiply; margin-left: 24px; }
+  h1 { font-weight: 900; line-height: 0.95; letter-spacing: -0.02em; }
+  h1 span { display: block; }
+  h1 .a { color: var(--sp-pink); mix-blend-mode: multiply; }
+  h1 .b { color: var(--sp-blue); mix-blend-mode: multiply; margin-left: 24px; }
+  .title .pg { justify-content: center; gap: 24px; }
   .sub { font-size: 15px; line-height: 1.5; margin: 0; }
   .mosaic { display: grid; gap: 2px; }
   .mosaic i { aspect-ratio: 105 / 148; display: block; }
   .dedi { margin: auto 10px; font-size: 16px; line-height: 1.6; font-style: italic; text-align: center; white-space: pre-line; }
 
   /* intro */
-  .txt { font-size: 12.5px; line-height: 1.6; }
+  .txt { font-size: 12.5px; line-height: 1.6; margin-top: 12px; }
   .credits { font-size: 10px; color: #555; margin-top: auto; }
 
   /* contents */
@@ -226,12 +237,14 @@
   .name { font-size: 30px; font-weight: 900; letter-spacing: -0.01em; }
   .facts { font-size: 12px; margin: 6px 0 14px; color: #333; }
   .opener .facts { font-size: 13px; margin: 10px 0 18px; }
-  .clipbox { height: 250px; }
-  .clipbox.grow { flex: 1; min-height: 0; height: auto; }
+  /* gives way when the legend and the rank line need the room */
+  .clipbox { flex: 0 1 250px; min-height: 0; }
+  .clipbox.grow { flex: 1; }
   .labels { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; font-size: 11px; margin-top: 12px; }
   .labels div { display: flex; align-items: center; gap: 6px; border: 1px solid var(--sp-ink); background: #fff; padding: 2px 6px; }
   .labels i { width: 9px; height: 9px; display: block; flex: none; }
   .labels b { margin-left: auto; font-weight: 400; }
+  .info .labels { margin-bottom: 12px; }
   .fact { margin-top: auto; font-size: 12.5px; line-height: 1.5; border: 1.5px dashed var(--sp-blue); color: var(--sp-blue); padding: 8px 10px; }
   /* opposite the folio */
   .maplink { position: absolute; bottom: 14px; font-size: 10px; }
@@ -254,9 +267,11 @@
 
   /* back cover */
   .backc { margin: auto; text-align: center; font-size: 13px; line-height: 1.6; }
+  .backc p { margin: 14px 0; }
+  .backc img { margin: 0 auto; }
   .wm { font-size: 28px; align-items: center; }
 
-  @media (max-width: 900px) {
+  @media screen and (max-width: 900px) {
     .pg { padding: 26px 22px 30px; }
   }
 </style>

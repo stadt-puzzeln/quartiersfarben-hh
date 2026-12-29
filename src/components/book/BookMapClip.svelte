@@ -9,6 +9,8 @@
   export let others = [];
   export let width = 352;
   export let height = 250;
+  /** on paper: 300 dpi instead of 2 px per unit (the 352 units are 124 mm wide on A5) */
+  export let print = false;
 
   const R = 6378137;
   const merc = ([lng, lat]) => [(R * lng * Math.PI) / 180, R * Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360))];
@@ -26,10 +28,11 @@
   // Web Mercator box of the whole SVG, for the WMS request
   $: tl = merc(projection.invert([0, 0]));
   $: br = merc(projection.invert([width, height]));
+  $: pxPerUnit = print ? 4.25 : 2;
   $: img =
     "https://geodienste.hamburg.de/HH_WMS_Geobasiskarten_GB?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap" +
     `&LAYERS=geobasiskarten_graublau&STYLES=&CRS=EPSG:3857&BBOX=${[tl[0], br[1], br[0], tl[1]].map((v) => v.toFixed(0)).join(",")}` +
-    `&WIDTH=${width * 2}&HEIGHT=${height * 2}&FORMAT=image/png`;
+    `&WIDTH=${width * pxPerUnit}&HEIGHT=${height * pxPerUnit}&FORMAT=image/png`;
 </script>
 
 <svg viewBox="0 0 {width} {height}" class="clip" role="img" aria-label={d.name}>

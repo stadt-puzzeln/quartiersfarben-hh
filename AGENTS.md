@@ -26,6 +26,7 @@ Data: Hamburg Urban Data Platform, OGC API Features at `https://api.hamburg.de/d
 | Build vector tiles | `scripts/build_tiles.sh` → `static/tiles/{z}/{x}/{y}.pbf` (GDAL `ogr2ogr`, layer `landuse-data`) |
 | Street-space theme data | `uv run scripts/etl_street.py` → `street.geojson` (~7 min), then `OUT=static/tiles-street LAYER=street-data MINZOOM=12 bash scripts/build_tiles.sh street.geojson`; `district_stats.py` adds the street shares (CI: monthly) |
 | Export smoke test | `npm run build`, `node_modules/.bin/vite preview --port 5199 --strictPort &`, then `uv run scripts/export_smoke.py` → `export-check/` |
+| Book PDFs for the print shop | `npm run build`, `vite preview` as above, then `uv run scripts/book_pdf.py [--hash '#s=bz:2&l=info'] [--spine 8.4]` → `book-print/` (`innenteil.pdf`, `umschlag.pdf` with bleed + TrimBox, `buch.pdf` to read); checks sizes, fonts, ppi and the page numbers in the contents |
 | PDF fonts (TTF) | `uv run scripts/extract_pdf_fonts.py` → `src/assets/fonts/*.ttf` (from the embedded web-font CSS) |
 | Docker image (deploy) | `docker build -t viddelfarven .` → nginx serving `build/` (see [`docs/deploy.md`](docs/deploy.md), Dokploy) |
 | Archivo font files | `uv run scripts/build_archivo_font.py <Archivo variable TTF>` → UI woff2, ExtraBold TTF (PDF), embedded CSS |
@@ -41,7 +42,7 @@ rebuilds and commits the tiles daily.
 - `src/lib/themes.js` + `src/lib/themes/*.json`: card themes (M4: `landuse`, `street`): categories, map layer, how a feature maps to a category. Store `theme`, `themeCategories`
 - `src/components/map/Map.svelte`: map, analysis circle, live land-use analysis; Stadtteil/Bezirk mode (district layers, selection, framing)
 - `src/lib/districts.js`: Stadtteil/Bezirk mode data (`static/districts.json`, keys `st:…`/`bz:…`, facts line, mainland geometry); step 1 UI in `src/components/search/FindStep.svelte` + `DistrictSearch.svelte`
-- `src/routes/buch/` + `src/components/book/` + `src/lib/book.js`: the book to leaf through (`/buch`; options, URL hash `#p=…&k=st:…&s=…`, page list). Cards are drawn by `src/lib/postcardFrontDraw.js`, which `PostcardFront.svelte` uses too
+- `src/routes/buch/` + `src/components/book/` + `src/lib/book.js`: the book to leaf through (`/buch`; options, URL hash `#p=…&k=st:…&s=…`, page list). Cards are drawn by `src/lib/postcardFrontDraw.js`, which `PostcardFront.svelte` uses too. Printing: `BookPrint.svelte` (all sheets, invisible on screen) + `window.print()`; sizes in `bookPrint` (settings)
 - `src/components/puzzle/`: the UI as jigsaw pieces (design J): `PuzzleColumn` (desktop sidebar), `PuzzleStrip` (phone/tablet header + swipeable steps), `PuzzlePiece` (one piece; outline from `src/lib/puzzle.js`), `AboutPiece` (lineage, credits, imprint)
 - `src/components/postcard/`: front (d3 treemap + mini-map) and back (map disk, legend, QR); `PostcardDesk` (desktop: card taped on the map, front/back tabs), `MobileCard` (phone: thumbnail → full-screen card)
 - `src/routes/styles.css`: brand colours (`--sp-*`) and the shared Zine classes (`.zine-input`, `.zine-opts`, `.zine-box`, `.zine-pills`, `.zine-tape`, `.zine-go`)
@@ -82,6 +83,11 @@ rebuilds and commits the tiles daily.
   cards have class `book-card`, not `postcard`, so they never clash with the export lookups.
 - **Every postcard SVG exists exactly once in the DOM** (exports look them up by id/class). Desktop
   renders both sides in `PostcardDesk`, phone in `MobileCard`; the layouts are `{#if}` branches.
+- **Printed book = softcover:** the cover is a separate sheet, so `insidePages()` puts a title page in place of page 1.
+  That keeps left/right pages and all page numbers as on screen. `buildPages()` must end with the back cover on
+  an odd index (left page). Bleed, spine and gutter: `bookPrint` / `printExport` in settings.
+- **Variable fonts become Type 3 glyphs in browser PDFs** (some print shops reject them): the printed book uses the
+  static `archivo-black.woff2`.
 - **No d3 transitions on the card:** they stalled at ~4 % opacity in headless Chromium and an export can
   catch them half-way. Fade-ins are CSS animations.
 - **MapLibre zoom uses 512-px tiles:** ground resolution at zoom 0 is 78 271.5 m/px, not 156 543.

@@ -10,6 +10,7 @@ Writes
   src/assets/fonts/archivo-variable.woff2    UI (variable wght 400–900, wdth 100–125, Latin subset)
   src/assets/postcard-font-archivo.txt      @font-face "Archivo ExtraBold" (base64 woff2) for SVG/PNG exports
   src/assets/fonts/ArchivoExtraBold.ttf     static ExtraBold for the PDF export (jsPDF needs TTF)
+  src/assets/fonts/archivo-black.woff2      static Black for the printed book (variable fonts end up as Type 3 in PDFs)
 """
 import base64
 import io
@@ -61,6 +62,8 @@ def main(src):
         '@font-face{font-family:"Archivo ExtraBold";font-style:normal;font-weight:400;'
         f"src:url(data:font/woff2;base64,{b64}) format(\"woff2\");}}\n"
     )
+    black = instancer.instantiateVariableFont(TTFont(src), {"wght": 900, "wdth": 100})
+    subset_font(black, "woff2").save(ROOT / "src" / "assets" / "fonts" / "archivo-black.woff2")
     for p in [ROOT / "src/assets/fonts/archivo-variable.woff2", ttf, ROOT / "src/assets/postcard-font-archivo.txt"]:
         print(p.relative_to(ROOT), p.stat().st_size // 1024, "KB")
 

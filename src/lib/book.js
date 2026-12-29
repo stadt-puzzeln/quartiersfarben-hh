@@ -4,7 +4,7 @@
 // Pages are numbered from 0 (the cover, a right-hand page). Spread k shows pages 2k-1 (left)
 // and 2k (right). The page list always ends with the back cover on a left page.
 
-import { categories } from "$lib/settings.js";
+import { bookPrint, categories } from "$lib/settings.js";
 
 /**
  * @typedef {{ title: string, sub: string, dedication: string, scope: string, custom: string[],
@@ -13,7 +13,7 @@ import { categories } from "$lib/settings.js";
  * scope: "all" | "bz:<id>" | "custom"; custom: Stadtteil ids (without the "st:" prefix)
  *
  * @typedef {{ kind: "cover" | "dedication" | "intro" | "blank" | "toc" | "hamburg" | "opener" |
- *   "card" | "info" | "compare" | "back", d?: any, part?: number, rows?: any[], runner?: string }} BookPage
+ *   "card" | "info" | "compare" | "back" | "title", d?: any, part?: number, rows?: any[], runner?: string }} BookPage
  */
 
 /** @returns {BookOptions} */
@@ -244,10 +244,37 @@ export function buildPages(data, opt) {
     firstPage.set("compare", pages.length);
     pages.push({ kind: "compare", part: 0 }, { kind: "compare", part: 1 });
   }
-  if (pages.length % 2 === 1) pages.push({ kind: "blank" });
+  // the back cover is a left page (odd index), so the book has an even number of pages
+  if (pages.length % 2 === 0) pages.push({ kind: "blank" });
   pages.push({ kind: "back" });
   return { pages, firstPage };
 }
 
 /** Rows per comparison page: the left page also carries the heading and the sort buttons */
 export const compareSplit = (n) => Math.min(44, Math.ceil(n / 2));
+
+// ---- print ---------------------------------------------------------------------------------
+
+/** What to print: the whole book as single A5 pages, or the two files for the print shop
+ *  @typedef {"all" | "inside" | "cover"} PrintPart */
+
+/**
+ * Inside pages of the softcover. The cover is a separate sheet, so a title page takes the place
+ * of page 1: left/right pages and all page numbers stay as on screen. Blank pages at the end
+ * fill up to a multiple of `bookPrint.pageMultiple`.
+ * @param {BookPage[]} pages from buildPages()
+ * @returns {BookPage[]}
+ */
+export function insidePages(pages) {
+  /** @type {BookPage[]} */
+  const inside = [{ kind: "title" }, ...pages.slice(1, -1)];
+  while (inside[inside.length - 1].kind === "blank") inside.pop();
+  while (inside.length % bookPrint.pageMultiple) inside.push({ kind: "blank" });
+  return inside;
+}
+
+/** Estimated spine width in mm (paper and cover card, see settings), one decimal */
+export function estimatedSpineMm(pages) {
+  const leaves = insidePages(pages).length / 2;
+  return Math.round((leaves * bookPrint.leafMm + 2 * bookPrint.coverMm) * 10) / 10;
+}

@@ -130,7 +130,8 @@ Decisions (2026-12-17, after research of the UDP catalogue and mockup `n-themen.
 - [x] Postcard variant (2026-12-16): front says "Flächennutzung im ganzen Stadtteil/Bezirk", the box shows Bezirk + area instead of coordinates, the mini-map fills the district pink; back = map clip in the district's shape (Paul: variant A) with a dashed outline
 - [ ] **Batch export** of all districts as print-ready PDFs (Node + headless browser, reusing the M2 pipeline)
 - [x] **Book to leaf through** (2026-12-16, route `/buch`, mockup `m-buch.html`): A5 portrait (Paul). Default = Paul's model: cover, intro, contents, then only the card fronts scaled to A5 (A6 and A5 share the aspect ratio), Bezirk card as chapter opener, comparison at the end. "Anpassen": title, subtitle, dedication, all / one Bezirk / own selection, order, full-page or taped real size, optional info page per Stadtteil (map clip, shares, rank line). State in the URL hash; step 1 links to the book at the selected card
-- [ ] **Book print file:** PDF of the book (A5 pages, bleed) once binding and print shop are settled (hardcover loses a few mm of the full-page cards in the gutter)
+- [x] **Book print file** (2026-12-29): softcover (Paul). "Anpassen" → "Drucken / PDF": whole book (A5 pages), or inside pages and cover (back + spine + front) for the print shop with 3 mm bleed, via the browser's print dialog. `scripts/book_pdf.py` writes the same files with TrimBox/BleedBox and checks them. Full-page cards keep 8 mm at the spine
+- [ ] **Book: settle with the print shop** (Paul takes the PDFs there): bleed, exact spine width, page count multiple of 2 or 4, RGB or CMYK/PDF-X, paper, price per print run. Then adjust `bookPrint` in `settings.js`
 
 ## M6 — Online shop (automated) · P3 · L
 
@@ -166,5 +167,5 @@ Builds on what S0 teaches us. The app is a static site today, so this needs a sm
 1. **Printer:** which print shop, and what does it need (bleed 2 or 3 mm, crop marks, PDF/X, CMYK, both pages in the same orientation, paper)? Is it always A6?
 2. **Kiosk:** what hardware, browser (probably not Chrome) and printer, and where does it run? Front only, or the back too?
 3. **Datasets:** a second page of the same card, or separate cards per theme?
-4. **Book:** A5 portrait (decided). Open: binding (softcover/hardcover), print shop, print run.
+4. **Book:** A5 portrait, softcover (decided). Open: print shop (not asked yet), print run.
 5. **Shop:** prices, Kleinunternehmer status, who handles postage (you or the printer)?

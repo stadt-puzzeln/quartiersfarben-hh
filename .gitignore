@@ -134,3 +134,6 @@ __pycache__/
 
 # local export smoke-test output (scripts/export_smoke.py)
 export-check/
+
+# book PDFs (scripts/book_pdf.py)
+book-print/
